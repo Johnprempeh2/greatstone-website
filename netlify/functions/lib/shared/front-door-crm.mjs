@@ -47,7 +47,7 @@ export function dealNote({ lead, contact, studioUrl } = {}) {
   ].join('');
 }
 
-async function call(cfg, fetchImpl, method, path, body) {
+export async function call(cfg, fetchImpl, method, path, body) {
   const res = await fetchImpl(cfg.base + path, {
     method,
     headers: { 'x-api-token': cfg.token, 'content-type': 'application/json', accept: 'application/json' },
@@ -60,7 +60,7 @@ async function call(cfg, fetchImpl, method, path, body) {
 }
 
 // Dedupe by email (CRM plan): the first exact match, else a new Person.
-async function upsertPerson(cfg, fetchImpl, contact) {
+export async function upsertPerson(cfg, fetchImpl, contact) {
   const q = `/persons/search?term=${encodeURIComponent(contact.contact_email)}&fields=email&exact_match=true&limit=1`;
   const found = await call(cfg, fetchImpl, 'GET', q);
   const hit = found && Array.isArray(found.items) && found.items[0] && found.items[0].item;
