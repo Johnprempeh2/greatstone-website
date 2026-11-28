@@ -79,7 +79,7 @@ export const css = workflowCss + ecosystemCss + `
 .b-dx-method-intro{max-width:860px;margin-bottom:clamp(48px,7vw,88px)}
 .b-dx-method-top.has-workflow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,560px);gap:48px;align-items:center;margin-bottom:clamp(48px,7vw,88px)}
 .b-dx-method-top.has-workflow .b-dx-method-intro{margin-bottom:0}
-.b-dx-method-top.has-ecosystem{grid-template-columns:minmax(0,1fr) minmax(0,600px);gap:64px}
+.b-dx-method-top.has-ecosystem{grid-template-columns:minmax(0,1fr) minmax(0,660px);gap:40px}
 .b-dx-method-top.has-ecosystem:has(.dxe-compare){grid-template-columns:minmax(0,1fr);gap:48px}
 .b-dx-method-top.has-workflow .b-dx-method-intro p:last-child{max-width:46ch}
 .b-dx-method-principle{max-width:none;margin:0 0 clamp(40px,6vw,72px);padding:clamp(22px,3vw,32px);background:var(--gs-card);border:1px solid var(--gs-border);border-radius:16px}

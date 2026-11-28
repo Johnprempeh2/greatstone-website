@@ -1,11 +1,13 @@
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import React from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createServer } from 'vite';
 
-// GRE-6554: both ecosystem hero options render their end state without script (no-JS, print, reduced motion),
-// every tool name is visible text, and the preview switch only reads known options.
+// GRE-6556: both round 2 heroes (Gravity, Field) render their end frame without script (no-JS, print, reduced
+// motion), use the official logo files unchanged and never fade, filter or rotate a logo, and the preview switch
+// only reads known options. The therapy-session note stays under step one.
 test('ecosystem hero options, the preview switch and the step one note', async () => {
   const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
   try {
@@ -16,28 +18,45 @@ test('ecosystem hero options, the preview switch and the step one note', async (
     assert.equal(eco.readHeroOption('?hero=compare&x=1'), 'compare');
     assert.equal(eco.readHeroOption('?hero=zzz'), null);
     assert.equal(eco.readHeroOption(''), null);
+    assert.equal(eco.ease(0), 0);
+    assert.ok(Math.abs(eco.ease(1) - 1) < 1e-6);
+
+    for (const tool of eco.TOOLS) {
+      assert.ok(readFileSync(new URL(`../../public/assets/dx-hero/logos/${tool.file}`, import.meta.url)).length > 0, `${tool.name}: logo file shipped`);
+    }
+    assert.match(readFileSync(new URL('../../docs/dx-hero-logo-sources.md', import.meta.url), 'utf8'), /chatgpt-black\.svg/);
 
     for (const concept of ['a', 'b']) {
       const html = renderToStaticMarkup(React.createElement(eco.EcosystemIllustration, { concept }));
-      assert.ok(!html.includes('is-play'), `${concept}: no motion class before the browser decides`);
-      assert.equal((html.match(/role="img"/g) || []).length, 2, `${concept}: one desktop and one phone drawing`);
-      assert.match(html, new RegExp(`aria-labelledby="dxe${concept}m-t dxe${concept}m-d"`));
-      for (const tool of eco.TOOLS) assert.equal((html.match(new RegExp(`>${tool}<`, 'g')) || []).length, 2, `${concept}: ${tool} named in both drawings`);
-      assert.equal((html.match(/greatstone-logo-web\.png/g) || []).length, 2, `${concept}: the real logo file, not a redrawn one`);
-      assert.match(html, new RegExp(eco.PLACEHOLDER_NOTE));
+      assert.equal((html.match(/role="img"/g) || []).length, 2, `${concept}: one desktop and one phone stage`);
+      assert.ok(html.includes(eco.CONCEPTS[concept].label), `${concept}: the stage names the tools`);
+      for (const tool of eco.TOOLS) assert.equal(html.split(`/assets/dx-hero/logos/${tool.file}`).length - 1, 2, `${concept}: ${tool.name} logo in both stages`);
+      assert.equal((html.match(/greatstone-logo-web\.png/g) || []).length, 2, `${concept}: the real wordmark`);
+      assert.equal((html.match(/stone-shared-still\.png/g) || []).length, 2, `${concept}: the real stone`);
+      assert.ok(!/<img[^>]*logos\/[^>]*(filter|rotate|opacity|mix-blend)/.test(html), `${concept}: no effect on a logo`);
       const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
       assert.equal(new Set(ids).size, ids.length, `${concept}: ids are unique`);
+      assert.match(html, /class="dxe-silo"[^>]*opacity:0/, `${concept}: the end frame hides the silos`);
     }
 
-    // the drawn tiles never overlap and stay inside the drawing
-    for (const size of ['desktop', 'mobile']) {
-      const orbit = eco.ORBIT[size], found = eco.FOUNDATION[size];
-      const boxes = [[eco.orbitSlots(orbit), orbit], [eco.foundationGrid(found), found]];
-      for (const [tiles, L] of boxes) {
-        tiles.forEach((t, i) => {
-          assert.ok(t.x >= 0 && t.y >= 0 && t.x + L.tw <= L.W && t.y + L.th <= L.H, `${size} tile ${i} inside`);
-          tiles.slice(i + 1).forEach((u) => assert.ok(t.x + L.tw <= u.x || u.x + L.tw <= t.x || t.y + L.th <= u.y || u.y + L.th <= t.y, `${size} tiles apart`));
+    // end frame: every chip sits inside its stage, never under 0.78 opacity, and chips on one ring never touch
+    for (const concept of ['a', 'b']) {
+      for (const size of ['desktop', 'mobile']) {
+        const { W, H } = eco.STAGE[size];
+        const { chips } = eco.frameAt(concept, size, 1);
+        chips.forEach((c, i) => {
+          const half = (c.s * c.sc) / 2;
+          assert.ok(c.x - half >= 0 && c.y - half >= 0 && c.x + half <= W && c.y + half <= H, `${concept} ${size} chip ${i} inside`);
+          assert.ok(c.op >= 0.78, `${concept} ${size} chip ${i} opacity`);
+          chips.slice(i + 1).forEach((d, j) => {
+            if (eco.TOOLS[i].ring !== eco.TOOLS[i + 1 + j].ring) return;
+            assert.ok(Math.hypot(c.x - d.x, c.y - d.y) >= half + (d.s * d.sc) / 2, `${concept} ${size} chips ${i} and ${i + 1 + j} apart`);
+          });
         });
+        // the start frame shows the scattered silos and no stone yet
+        const start = eco.frameAt(concept, size, 0);
+        assert.equal(start.core.op, 0);
+        assert.ok(start.chips.every((c) => c.silo.op === 1 && !c.lit));
       }
     }
 
