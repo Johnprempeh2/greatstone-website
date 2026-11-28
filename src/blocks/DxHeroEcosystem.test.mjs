@@ -56,6 +56,33 @@ test('shield orbit hero and the step one note', async () => {
           assert.ok(Math.hypot(c.x - d.x, c.y - d.y) >= half + (d.s * d.sc) / 2 + 4, `${size} chips ${i} and ${i + 1 + j} have room between them`);
         });
       });
+      // GRE-6567, John 28 Nov 23:34: the logos settle evenly on the drawn orbit lines, one size per orbit, clear of
+      // the stone and the shield, the outer orbit half a step round from the inner one.
+      const byOrbit = new Map();
+      chips.forEach((c, i) => {
+        const e = eco.endPoint(size, i), R = e.R, ry = R * S.sq;
+        assert.ok(Math.abs(((c.x - cx) / R) ** 2 + ((c.y - cy) / ry) ** 2 - 1) < 1e-6, `${size} chip ${i} sits on its orbit line`);
+        assert.equal(c.sc, 1); assert.equal(c.op, 1);
+        const stoneHalf = size === 'desktop' ? [62, 92] : [34, 50], m = c.s / 2 + 8;
+        assert.ok(Math.hypot((c.x - cx) / (stoneHalf[0] + m), (c.y - cy) / (stoneHalf[1] + m)) >= 1, `${size} chip ${i} clear of the stone`);
+        assert.ok(Math.hypot(c.x - cx, c.y - (cy - S.ring * S.W)) >= c.s / 2 + 17 * S.badge + 20, `${size} chip ${i} clear of the shield`);
+        if (!byOrbit.has(R)) byOrbit.set(R, []);
+        byOrbit.get(R).push({ s: c.s, a: e.a, x: c.x, y: c.y });
+      });
+      for (const list of byOrbit.values()) {
+        assert.equal(new Set(list.map((c) => c.s)).size, 1, `${size}: one logo size per orbit`);
+        const sorted = [...list].sort((a, b) => a.a - b.a);
+        const gaps = sorted.map((c, k) => { const d = sorted[(k + 1) % sorted.length]; return Math.hypot(c.x - d.x, c.y - d.y); });
+        // equal arc steps: neighbouring logos are close to evenly spaced in a straight line too
+        assert.ok(Math.max(...gaps) / Math.min(...gaps) < 1.25, `${size}: even gaps on each orbit`);
+      }
+      if (byOrbit.size === 2) {
+        const [inner, outer] = [...byOrbit.values()].map((l) => l.map((c) => c.a));
+        inner.forEach((a) => outer.forEach((b) => {
+          const d = Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)));
+          assert.ok(d > 0.25, `${size}: no outer logo sits straight behind an inner one`);
+        }));
+      }
       // the start frame shows the scattered silos, no stone and no ring yet
       const start = eco.frameAt(size, 0);
       assert.equal(start.core.op, 0);

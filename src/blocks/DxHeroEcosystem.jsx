@@ -27,8 +27,9 @@ export const TOOLS = [
 // Geometry from Prism's prototype (hero.html, v=1), opened up for more room around the stone and between logos
 // (John, 28 Nov): smaller chips and stone, wider and rounder orbits. Every number is in stage pixels; CSS scales the
 // stage to its column. orbits: radius as a share of W; sq: the perspective squash; ring: the security ring radius.
+// Inner orbit and squash set so the inner logos clear the stone (John, 28 Nov 23:34: settle in a nicer position).
 export const STAGE = {
-  desktop: { W: 660, H: 660, count: 12, orbits: [0.285, 0.41], sq: 0.54, ring: 0.475, chip: [60, 52], rails: 60, gap: 8, badge: 1 },
+  desktop: { W: 660, H: 660, count: 12, orbits: [0.31, 0.42], sq: 0.62, ring: 0.475, chip: [60, 52], rails: 60, gap: 8, badge: 1 },
   mobile: { W: 350, H: 380, count: 8, orbits: [0.36], sq: 0.74, ring: 0.465, chip: [40, 40], rails: 40, gap: 6, badge: 0.82 },
 };
 const SCATTER = {
@@ -57,20 +58,36 @@ export const pull = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 - t) ** 3 * (1 + 3 
 const centre = (S) => [S.W / 2, S.H / 2];
 const chipSize = (S, t) => S.chip[t.ring];
 
-// Tilted orbits with a perspective squash; the back half of each orbit sits behind the stone.
-const TILT = (-10 * Math.PI) / 180;
-function orbitPoint(S, R, a) {
-  const [cx, cy] = centre(S), x = R * Math.cos(a), y = R * S.sq * Math.sin(a);
-  return [cx + x * Math.cos(TILT) - y * Math.sin(TILT), cy + x * Math.sin(TILT) + y * Math.cos(TILT), Math.sin(a)];
+// Level orbits with a perspective squash; the back half of each orbit sits behind the stone.
+export function orbitPoint(S, R, a) {
+  const [cx, cy] = centre(S);
+  return [cx + R * Math.cos(a), cy + R * S.sq * Math.sin(a), Math.sin(a)];
 }
+// Angles that split an orbit into n equal lengths, starting `phase` steps after 3 o'clock, so the gaps between
+// logos look even on the squashed ellipse (equal angles bunch the logos at the left and right ends).
+function evenAngles(S, R, n, phase) {
+  const N = 720, len = [0];
+  for (let j = 1; j <= N; j++) {
+    const a0 = ((j - 1) / N) * TAU, a1 = (j / N) * TAU;
+    len.push(len[j - 1] + Math.hypot(R * (Math.cos(a1) - Math.cos(a0)), R * S.sq * (Math.sin(a1) - Math.sin(a0))));
+  }
+  return Array.from({ length: n }, (_, k) => {
+    const goal = ((k + phase) / n) * len[N];
+    let j = 1;
+    while (len[j] < goal) j++;
+    return ((j - 1 + (goal - len[j - 1]) / (len[j] - len[j - 1])) / N) * TAU;
+  });
+}
+// The end positions (John, 28 Nov 23:34): every logo sits on its orbit line at an even step, the outer orbit half a
+// step round from the inner one so no logo hides behind another. The phone has one orbit of eight.
 function orbitOf(S, t, i) {
-  if (S.orbits.length === 1) return { R: S.orbits[0] * S.W, a: (i / S.count) * TAU + 0.2 };
-  const k = t.ring ? i - 6 : i;
-  return { R: S.orbits[t.ring] * S.W, a: (k / 6) * TAU + (t.ring ? Math.PI / 6 + 0.18 : 0.18) };
+  if (S.orbits.length === 1) return { R: S.orbits[0] * S.W, a: evenAngles(S, S.orbits[0] * S.W, S.count, 0.5)[i] };
+  const R = S.orbits[t.ring] * S.W, k = t.ring ? i - 6 : i;
+  return { R, a: evenAngles(S, R, 6, t.ring ? 0.5 : 0)[k] };
 }
 export function endPoint(size, i) {
   const S = STAGE[size], { R, a } = orbitOf(S, TOOLS[i], i), [x, y, z] = orbitPoint(S, R, a);
-  return { x, y, a, R, z, sc: 0.8 + (0.28 * (z + 1)) / 2, op: 0.8 + (0.2 * (z + 1)) / 2 };
+  return { x, y, a, R, z, sc: 1, op: 1 };
 }
 
 // The security ring. Angles run clockwise from 12 o'clock, where the shield badge sits.
@@ -94,8 +111,8 @@ export function frameAt(size, p) {
     // pulled in: a straight line from the edge to the logo's place, no sweep around the centre
     const lt = pull(clamp((p - 0.04 - i * 0.015) / 0.72));
     const [x, y] = lt >= 1 ? [e.x, e.y] : [lerp(x0, e.x, lt), lerp(y0, e.y, lt)];
-    const front = lt <= 0.6 || e.z >= 0;
-    return { x, y, s, sc: lerp(1, e.sc, lt), op: lerp(0.92, e.op, lt), zIndex: front ? 30 : 10, lit: lt > 0.97 && !t.ring, silo: { x: x0, y: y0, rot, op: clamp(1 - p * 2.4) } };
+    // every logo stays in front: none overlaps the stone, so none is dimmed behind its halo
+    return { x, y, s, sc: lerp(1, e.sc, lt), op: lerp(0.92, e.op, lt), zIndex: 30, lit: lt > 0.97 && !t.ring, silo: { x: x0, y: y0, rot, op: clamp(1 - p * 2.4) } };
   });
   const co = ease(clamp((p - 0.4) / 0.5));
   return {
