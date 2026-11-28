@@ -17,6 +17,8 @@ test('shield orbit hero and the step one note', async () => {
 
     assert.equal(eco.ease(0), 0);
     assert.ok(Math.abs(eco.ease(1) - 1) < 1e-6);
+    assert.equal(eco.pull(0), 0); assert.equal(eco.pull(1), 1);
+    for (let t = 0; t < 1; t += 0.01) assert.ok(eco.pull(t + 0.01) >= eco.pull(t) && eco.pull(t) <= 1, 'the pull never overshoots');
     for (const tool of eco.TOOLS) {
       assert.ok(readFileSync(new URL(`../../public/assets/dx-hero/logos/${tool.file}`, import.meta.url)).length > 0, `${tool.name}: logo file shipped`);
     }
@@ -59,6 +61,19 @@ test('shield orbit hero and the step one note', async () => {
       assert.equal(start.core.op, 0);
       assert.equal(start.ring, 0);
       assert.ok(start.chips.every((c) => c.silo.op === 1 && !c.lit));
+      // GRE-6567: a pull, not a spin. Each logo travels a straight line from its edge to its place, always closing in.
+      assert.equal(eco.frameAt(size, 1).trails, 0, `${size}: no pull lines in the end frame`);
+      chips.forEach((e, i) => {
+        const s0 = start.chips[i], len = Math.hypot(e.x - s0.x, e.y - s0.y);
+        let last = Infinity;
+        for (let p = 0; p <= 1; p += 0.05) {
+          const c = eco.frameAt(size, p).chips[i], left = Math.hypot(e.x - c.x, e.y - c.y);
+          const off = Math.abs((e.x - s0.x) * (c.y - s0.y) - (e.y - s0.y) * (c.x - s0.x)) / len;
+          assert.ok(off < 0.5, `${size} chip ${i} stays on its straight line at ${p.toFixed(2)}`);
+          assert.ok(left <= last + 1e-9, `${size} chip ${i} never moves away from its place`);
+          last = left;
+        }
+      });
     }
 
     const page = renderToStaticMarkup(React.createElement(DxConsultancyMethod, { ...puck.defaultProps, illustration: 'ecosystem', firstStepNote: 'A therapy session note.' }));

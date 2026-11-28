@@ -3,10 +3,11 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 // The /consultancy hero: the shield orbit John picked (GRE-6551, 28 Nov 21:09; design by Prism on GRE-6561,
-// variant 1). Separate AI and business tools spiral onto tilted orbits around the Greatstone stone, then a security
-// ring closes around them: two arms leave the shield at the top and meet at the bottom. Logos only, no visible tool
+// variant 1). Separate AI and business tools are pulled in from the edges, in straight lines like a magnet, to their
+// places on tilted orbits around the Greatstone stone, then a security ring closes around them: two arms leave the shield at the top and meet at the bottom. Logos only, no visible tool
 // names and no Greatstone wordmark (John, 28 Nov). The markup IS the end frame, so no-JS, print and reduced motion
-// show the whole story. With motion allowed, the 3.0s pull-in plays once on load and never loops.
+// show the whole story. With motion allowed, the 3.0s pull-in plays once on load and never loops; nothing rotates
+// (John, 28 Nov 22:27: a pull, not a spin). Once settled, only the security ring breathes softly.
 // Logos are the brands' official files, byte for byte (sources: docs/dx-hero-logo-sources.md). Each sits on a light
 // chip; a logo is never recoloured, filtered, rotated or faded below 0.78.
 const LOGOS = '/assets/dx-hero/logos/';
@@ -50,6 +51,8 @@ export function ease(t) {
   const m = (lo + hi) / 2;
   return 3 * m * (1 - m) ** 2 + 3 * m * m * (1 - m) + m ** 3;
 }
+// The magnetic pull: starts gently, gathers speed as the stone draws it in, then settles with no overshoot.
+export const pull = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 - t) ** 3 * (1 + 3 * t));
 
 const centre = (S) => [S.W / 2, S.H / 2];
 const chipSize = (S, t) => S.chip[t.ring];
@@ -88,21 +91,16 @@ export function frameAt(size, p) {
   const chips = toolsFor(size).map((t, i) => {
     const s = chipSize(S, t), e = endPoint(size, i), [sx, sy, rot] = SCATTER[size][i];
     const x0 = sx * S.W, y0 = sy * S.H;
-    // spiral in: polar interpolation around the centre, sweeping at least a quarter turn
-    const lt = ease(clamp((p - i * 0.02) / 0.68));
-    const rr0 = Math.hypot(x0 - cx, y0 - cy), a0 = Math.atan2(y0 - cy, x0 - cx);
-    let a1 = Math.atan2(e.y - cy, e.x - cx);
-    while (a1 < a0 + Math.PI / 2) a1 += TAU;
-    if (a1 > a0 + 2.2 * Math.PI) a1 -= TAU;
-    const r = lerp(rr0, Math.hypot(e.x - cx, e.y - cy), lt), a = lerp(a0, a1, lt);
-    const [x, y] = lt >= 1 ? [e.x, e.y] : [cx + r * Math.cos(a), cy + r * Math.sin(a)];
-    const front = lt <= 0.5 || e.z >= 0;
+    // pulled in: a straight line from the edge to the logo's place, no sweep around the centre
+    const lt = pull(clamp((p - 0.04 - i * 0.015) / 0.72));
+    const [x, y] = lt >= 1 ? [e.x, e.y] : [lerp(x0, e.x, lt), lerp(y0, e.y, lt)];
+    const front = lt <= 0.6 || e.z >= 0;
     return { x, y, s, sc: lerp(1, e.sc, lt), op: lerp(0.92, e.op, lt), zIndex: front ? 30 : 10, lit: lt > 0.97 && !t.ring, silo: { x: x0, y: y0, rot, op: clamp(1 - p * 2.4) } };
   });
   const co = ease(clamp((p - 0.4) / 0.5));
   return {
     chips, core: { op: co, sc: lerp(0.9, 1, co) }, socket: clamp(1 - p * 1.6), spot: lerp(0.35, 1, ease(clamp(p / 0.9))),
-    orbits: clamp((p - 0.3) / 0.45), trails: clamp((p - 0.5) / 0.3), meridian: clamp((p - 0.75) / 0.25),
+    orbits: clamp((p - 0.3) / 0.45), trails: r2(Math.sin(Math.PI * clamp((p - 0.06) / 0.8))), meridian: clamp((p - 0.75) / 0.25),
     ring: ease(clamp((p - 0.66) / 0.3)), badge: clamp((p - 0.9) / 0.1),
   };
 }
@@ -131,14 +129,17 @@ function OrbitLines({ S, size, uid }) {
     </g>
     {/* the meridian: a faint ellipse that turns the ring into a protective globe */}
     <ellipse data-fx="meridian" cx={r1(cx)} cy={r1(cy)} rx={r1(mr * 0.34)} ry={r1(mr)} fill="none" stroke="#fff" strokeOpacity=".05" />
-    <g data-fx="trails">
+    {/* pull lines: faint straight streaks from each logo's place back towards where it came from. They show only
+        while the logos are drawn in, so the end frame has none. */}
+    <g data-fx="trails" style={{ opacity: 0 }}>
       {toolsFor(size).map((t, i) => {
-        const e = endPoint(size, i), len = 0.55, [tx, ty] = orbitPoint(S, e.R, e.a - len);
+        const e = endPoint(size, i), [sx, sy] = SCATTER[size][i], dx = sx * S.W - e.x, dy = sy * S.H - e.y;
+        const k = Math.min(1, (S.W * 0.2) / Math.hypot(dx, dy)), tx = e.x + dx * k, ty = e.y + dy * k;
         return <g key={i}>
           <defs><linearGradient id={`${uid}-tr${i}`} gradientUnits="userSpaceOnUse" x1={r1(tx)} y1={r1(ty)} x2={r1(e.x)} y2={r1(e.y)}>
-            <stop offset="0" stopColor="#c8ff00" stopOpacity="0" /><stop offset="1" stopColor="#c8ff00" stopOpacity={r2(0.5 * e.op)} />
+            <stop offset="0" stopColor="#c8ff00" stopOpacity="0" /><stop offset="1" stopColor="#c8ff00" stopOpacity=".4" />
           </linearGradient></defs>
-          <path d={arc(e.R, e.a - len, e.a, 24)} fill="none" stroke={`url(#${uid}-tr${i})`} strokeWidth={S.W < 500 ? 1.5 : 2} strokeLinecap="round" />
+          <path d={`M${r1(tx)} ${r1(ty)}L${r1(e.x)} ${r1(e.y)}`} fill="none" stroke={`url(#${uid}-tr${i})`} strokeWidth={S.W < 500 ? 1.2 : 1.6} strokeLinecap="round" />
         </g>;
       })}
     </g>
@@ -252,6 +253,8 @@ export const css = `
 .dxe-fx{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent);mask-image:radial-gradient(closest-side,#000 70%,transparent)}
 .dxe-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:5}
 .dxe-rail,.dxe-badge{transform-box:fill-box;transform-origin:center}
+@media(prefers-reduced-motion:no-preference){.dxe:not(.is-playing) .dxe-ring{animation:dxe-breathe 6s ease-in-out infinite}}
+@keyframes dxe-breathe{50%{opacity:.7}}
 .dxe-spot{position:absolute;left:50%;top:50%;width:120%;height:120%;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(closest-side,rgba(27,80,57,.62),rgba(14,49,34,.32) 45%,transparent 75%)}
 .dxe-socket{position:absolute;left:50%;top:50%;width:calc(var(--u) * 170);height:calc(var(--u) * 170);transform:translate(-50%,-50%);border-radius:50%;border:1px dashed rgba(255,255,255,.12);z-index:1}
 .dxe-core{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;z-index:20}
