@@ -83,6 +83,12 @@ test('shield orbit hero and the step one note', async () => {
           assert.ok(d > 0.25, `${size}: no outer logo sits straight behind an inner one`);
         }));
       }
+      // each logo is pulled in from its own side: no two straight pull-in lines cross
+      const startChips = eco.frameAt(size, 0).chips, side = (a, b, c) => Math.sign((b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x));
+      chips.forEach((e1, i) => chips.slice(i + 1).forEach((e2, j) => {
+        const a = startChips[i], b = e1, c = startChips[i + 1 + j], d = e2;
+        assert.ok(!(side(a, b, c) * side(a, b, d) < 0 && side(c, d, a) * side(c, d, b) < 0), `${size}: pull-in lines ${i} and ${i + 1 + j} do not cross`);
+      }));
       // the start frame shows the scattered silos, no stone and no ring yet
       const start = eco.frameAt(size, 0);
       assert.equal(start.core.op, 0);

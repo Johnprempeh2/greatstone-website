@@ -89,6 +89,23 @@ export function endPoint(size, i) {
   const S = STAGE[size], { R, a } = orbitOf(S, TOOLS[i], i), [x, y, z] = orbitPoint(S, R, a);
   return { x, y, a, R, z, sc: 1, op: 1 };
 }
+// Each logo starts from the scatter spot on its own side of the stone, so the straight pull-in lines do not cross:
+// both lists are put in clockwise order and matched at the turn that keeps every logo closest to its own direction.
+const startCache = {};
+export function startSlot(size, i) {
+  if (!startCache[size]) {
+    const S = STAGE[size], [cx, cy] = centre(S), n = S.count;
+    const turn = (x, y) => Math.atan2(y - cy, x - cx);
+    const ends = Array.from({ length: n }, (_, k) => k).sort((a, b) => turn(endPoint(size, a).x, endPoint(size, a).y) - turn(endPoint(size, b).x, endPoint(size, b).y));
+    const slots = SCATTER[size].map((_, k) => k).sort((a, b) => turn(SCATTER[size][a][0] * S.W, SCATTER[size][a][1] * S.H) - turn(SCATTER[size][b][0] * S.W, SCATTER[size][b][1] * S.H));
+    const miss = (k, j) => { const e = endPoint(size, ends[k]), [sx, sy] = SCATTER[size][slots[(k + j) % n]], d = turn(sx * S.W, sy * S.H) - turn(e.x, e.y); return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); };
+    let best = 0, bestCost = Infinity;
+    for (let j = 0; j < n; j++) { const cost = ends.reduce((sum, _, k) => sum + miss(k, j), 0); if (cost < bestCost) { bestCost = cost; best = j; } }
+    startCache[size] = [];
+    ends.forEach((tool, k) => { startCache[size][tool] = slots[(k + best) % n]; });
+  }
+  return SCATTER[size][startCache[size][i]];
+}
 
 // The security ring. Angles run clockwise from 12 o'clock, where the shield badge sits.
 const ringPt = (S, R, th) => { const [cx, cy] = centre(S); return [cx + R * Math.sin(th), cy - R * Math.cos(th)]; };
@@ -106,7 +123,7 @@ const railShown = (S, th, r) => clamp((r * Math.PI - Math.min(th, TAU - th)) / (
 export function frameAt(size, p) {
   const S = STAGE[size], [cx, cy] = centre(S);
   const chips = toolsFor(size).map((t, i) => {
-    const s = chipSize(S, t), e = endPoint(size, i), [sx, sy, rot] = SCATTER[size][i];
+    const s = chipSize(S, t), e = endPoint(size, i), [sx, sy, rot] = startSlot(size, i);
     const x0 = sx * S.W, y0 = sy * S.H;
     // pulled in: a straight line from the edge to the logo's place, no sweep around the centre
     const lt = pull(clamp((p - 0.04 - i * 0.015) / 0.72));
@@ -150,7 +167,7 @@ function OrbitLines({ S, size, uid }) {
         while the logos are drawn in, so the end frame has none. */}
     <g data-fx="trails" style={{ opacity: 0 }}>
       {toolsFor(size).map((t, i) => {
-        const e = endPoint(size, i), [sx, sy] = SCATTER[size][i], dx = sx * S.W - e.x, dy = sy * S.H - e.y;
+        const e = endPoint(size, i), [sx, sy] = startSlot(size, i), dx = sx * S.W - e.x, dy = sy * S.H - e.y;
         const k = Math.min(1, (S.W * 0.2) / Math.hypot(dx, dy)), tx = e.x + dx * k, ty = e.y + dy * k;
         return <g key={i}>
           <defs><linearGradient id={`${uid}-tr${i}`} gradientUnits="userSpaceOnUse" x1={r1(tx)} y1={r1(ty)} x2={r1(e.x)} y2={r1(e.y)}>
