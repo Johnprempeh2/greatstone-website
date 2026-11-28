@@ -162,8 +162,11 @@ function devToolsPage() {
     description: 'Explore developer components and SDKs through Greatstone International.', ogImage: '',
   });
 }
+// GRE-6554 preview (John reviews, not approved copy): the ecosystem hero, and Executive Discovery described as a
+// therapy session in a note under step one, so the five step texts stay as Ben has them.
+const DX_HERO_PREVIEW = { illustration: 'ecosystem', firstStepNote: 'Think of it as a therapy session for your business: you talk openly about what is in the way, and we listen before we suggest anything.' };
 function dxConsultancyPage() {
-  return { ...seedPage('DX Consultancy', 'none', [blk('DxConsultancyMethod', { illustration: 'workflow' }), blk('AiBaselineSurvey', { headingLevel: 'h2', anchorId: 'ai-readiness' }), blk('AiCostCalculator', { anchorId: 'ai-cost-calculator' })], {
+  return { ...seedPage('DX Consultancy', 'none', [blk('DxConsultancyMethod', { ...DX_HERO_PREVIEW }), blk('AiBaselineSurvey', { headingLevel: 'h2', anchorId: 'ai-readiness' }), blk('AiCostCalculator', { anchorId: 'ai-cost-calculator' })], {
     title: 'DX Consultancy · Greatstone International',
     description: 'Explore the four steps of DX Consultancy, then use our free AI tools.', ogImage: '',
   }), orgId: ORG.id };
@@ -834,6 +837,14 @@ function migrate(state) {
       }
     }
     state._dxConsultancyMethodPlaced = true;
+  }
+  // GRE-6554 preview: a browser that already saved this page (for example from the PR #351 preview) sees the new hero.
+  if (!state._dxEcosystemHeroPreview) {
+    for (const projection of ['data', 'published']) {
+      const block = state.pages['dx-consultancy']?.[projection]?.content?.find((item) => item.type === 'DxConsultancyMethod');
+      if (block) block.props = { ...block.props, ...DX_HERO_PREVIEW };
+    }
+    state._dxEcosystemHeroPreview = true;
   }
   if (!state._howWeWorkFourSteps) {
     const page = state.pages.method;
