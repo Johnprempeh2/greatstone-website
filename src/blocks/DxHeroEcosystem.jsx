@@ -8,10 +8,9 @@ const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffe
 // The markup IS the end frame, so no-JS, print and reduced motion show the whole story. With motion allowed, the
 // 2.6s pull-in plays once on load and never loops. "One ecosystem" is Prism's draft label, not approved copy.
 // Logos are the brands' official files, byte for byte (sources: docs/dx-hero-logo-sources.md). Each sits on a light
-// chip; a logo is never recoloured, filtered, rotated or faded below 0.78. The wordmark never animates.
+// chip; a logo is never recoloured, filtered, rotated or faded below 0.78. No Greatstone wordmark in the hero (John, 28 Nov).
 const LOGOS = '/assets/dx-hero/logos/';
 const STONE = '/motion/stone-shared-still.png';
-const WORDMARK = '/assets/greatstone-logo-web.png';
 export const LABEL = 'One ecosystem';
 
 // ring 0: AI assistants (inner), ring 1: business tools (outer). z: logo size in the chip when the file carries
@@ -188,7 +187,6 @@ function Stage({ concept, size, uid }) {
       <div className="dxe-plinth" />
     </div>
     <div className="dxe-lockup" style={{ top: px(lockupTop) }} aria-hidden="true">
-      <img className="dxe-word" src={WORDMARK} alt="" width="800" height="160" />
       <div className="dxe-label" data-part="label">{LABEL}</div>
     </div>
     {f.chips.map((c, i) => <div key={`c${i}`} className={`dxe-chip${c.lit ? ' is-lit' : ''}`} data-chip={i} style={chipStyle(c)} aria-hidden="true">
@@ -271,8 +269,8 @@ export function DxHeroEcosystem({ still = false }) {
 }
 
 // --u is one stage pixel: the stage is a size container, so every part scales with its column.
-// Sizes from Prism's handoff: desktop stage 660, stone 300, AI chips 68, business chips 58, wordmark 140;
-// phone stage 350 x 440, stone 170, chips 44 and 38, wordmark 104.
+// Sizes from Prism's handoff: desktop stage 660, stone 300, AI chips 68, business chips 58;
+// phone stage 350 x 440, stone 170, chips 44 and 38.
 export const css = `
 .dxe{width:100%;max-width:660px;justify-self:end;margin-right:-30px}
 .dxe-stage{--u:calc(100cqw / 660);position:relative;width:100%;margin:0;container-type:inline-size;isolation:isolate}
@@ -285,8 +283,7 @@ export const css = `
 .dxe-stone{position:relative;display:block;width:calc(var(--u) * 300);height:auto;margin:calc(var(--u) * -56) 0 calc(var(--u) * -72);filter:drop-shadow(0 0 22px rgba(200,255,0,.18)) drop-shadow(0 26px 30px rgba(0,0,0,.55))}
 .dxe-plinth{position:relative;width:calc(var(--u) * 200);height:calc(var(--u) * 28);margin-top:2px;border-radius:50%;background:radial-gradient(closest-side,rgba(200,255,0,.32),rgba(200,255,0,.08) 55%,transparent);opacity:.9}
 .dxe-lockup{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:25}
-.dxe-word{display:block;width:calc(var(--u) * 140);height:auto}
-.dxe-label{margin-top:calc(var(--u) * 10);font-size:calc(var(--u) * 10);font-weight:800;letter-spacing:.32em;color:var(--gs-accent, #c8ff00);text-transform:uppercase;white-space:nowrap}
+.dxe-label{font-size:calc(var(--u) * 10);font-weight:800;letter-spacing:.32em;color:var(--gs-accent, #c8ff00);text-transform:uppercase;white-space:nowrap}
 .dxe-silo{position:absolute;left:0;top:0;border:1px dashed rgba(255,255,255,.18);border-radius:22%;background:rgba(255,255,255,.02)}
 .dxe-chip{position:absolute;left:0;top:0;display:grid;place-items:center;border-radius:50%;transform-origin:50% 50%;background:linear-gradient(160deg,#fff 0%,#f4f6f2 55%,#e6eae3 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px rgba(14,22,17,.08),0 0 0 1px rgba(255,255,255,.14),0 0 0 5px rgba(255,255,255,.035),0 18px 30px -14px rgba(0,0,0,.8)}
 .dxe-chip.is-lit{box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px rgba(14,22,17,.08),0 0 0 1.5px rgba(200,255,0,.55),0 0 22px -4px rgba(200,255,0,.35),0 14px 28px -10px rgba(0,0,0,.75)}
@@ -296,8 +293,7 @@ export const css = `
 .dxe-mobile .dxe-halo{width:calc(var(--u) * 220);height:calc(var(--u) * 220)}
 .dxe-mobile .dxe-stone{width:calc(var(--u) * 170);margin:calc(var(--u) * -32) 0 calc(var(--u) * -40)}
 .dxe-mobile .dxe-plinth{width:calc(var(--u) * 130);height:calc(var(--u) * 18)}
-.dxe-mobile .dxe-word{width:calc(var(--u) * 104)}
-.dxe-mobile .dxe-label{margin-top:calc(var(--u) * 7);font-size:calc(var(--u) * 8)}
+.dxe-mobile .dxe-label{font-size:calc(var(--u) * 8)}
 .dxe-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,4vw,64px);align-items:start}
 .dxe-compare figure{margin:0;display:grid;gap:20px}
 .dxe-compare .dxe{justify-self:stretch;max-width:none;margin-right:0}
