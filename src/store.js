@@ -163,7 +163,7 @@ function devToolsPage() {
   });
 }
 function dxConsultancyPage() {
-  return { ...seedPage('DX Consultancy', 'none', [blk('DxConsultancyMethod', {}), blk('AiBaselineSurvey', { headingLevel: 'h2', anchorId: 'ai-readiness' }), blk('AiCostCalculator', { anchorId: 'ai-cost-calculator' })], {
+  return { ...seedPage('DX Consultancy', 'none', [blk('DxConsultancyMethod', { illustration: 'workflow' }), blk('AiBaselineSurvey', { headingLevel: 'h2', anchorId: 'ai-readiness' }), blk('AiCostCalculator', { anchorId: 'ai-cost-calculator' })], {
     title: 'DX Consultancy · Greatstone International',
     description: 'Explore the four steps of DX Consultancy, then use our free AI tools.', ogImage: '',
   }), orgId: ORG.id };
