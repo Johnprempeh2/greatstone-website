@@ -1,20 +1,19 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
-// The /consultancy hero, third round (GRE-6556, designs by Prism on GRE-6555): separate AI and business tools pulled
-// into one ecosystem around the Greatstone stone. Two concepts for John to choose between: A "Gravity" (tools spiral
-// in and settle on two tilted orbits) and B "Field" (tools ride converging field lines and dock in a honeycomb).
-// The markup IS the end frame, so no-JS, print and reduced motion show the whole story. With motion allowed, the
-// 2.6s pull-in plays once on load and never loops. "One ecosystem" is Prism's draft label, not approved copy.
+// The /consultancy hero: the shield orbit John picked (GRE-6551, 28 Nov 21:09; design by Prism on GRE-6561,
+// variant 1). Separate AI and business tools spiral onto tilted orbits around the Greatstone stone, then a security
+// ring closes around them: two arms leave the shield at the top and meet at the bottom. Logos only, no visible tool
+// names and no Greatstone wordmark (John, 28 Nov). The markup IS the end frame, so no-JS, print and reduced motion
+// show the whole story. With motion allowed, the 3.0s pull-in plays once on load and never loops.
 // Logos are the brands' official files, byte for byte (sources: docs/dx-hero-logo-sources.md). Each sits on a light
-// chip; a logo is never recoloured, filtered, rotated or faded below 0.78. No Greatstone wordmark in the hero (John, 28 Nov).
+// chip; a logo is never recoloured, filtered, rotated or faded below 0.78.
 const LOGOS = '/assets/dx-hero/logos/';
 const STONE = '/motion/stone-shared-still.png';
-export const LABEL = 'One ecosystem';
 
-// ring 0: AI assistants (inner), ring 1: business tools (outer). z: logo size in the chip when the file carries
-// extra built-in space (default 56%).
+// ring 0: AI assistants (inner orbit), ring 1: business tools (outer orbit). z: logo size in the chip when the file
+// carries extra built-in space (default 56%). The phone shows the first eight: the six assistants, Teams and Excel.
 export const TOOLS = [
   { name: 'Claude', file: 'claude.svg', ring: 0 }, { name: 'ChatGPT', file: 'chatgpt-black.svg', ring: 0, z: 0.64 },
   { name: 'Gemini', file: 'gemini.png', ring: 0 }, { name: 'Microsoft Copilot', file: 'copilot.png', ring: 0 },
@@ -24,21 +23,24 @@ export const TOOLS = [
   { name: 'HubSpot', file: 'hubspot.png', ring: 1 }, { name: 'Google Drive', file: 'google-drive.svg', ring: 1 },
 ];
 
-export const CONCEPTS = {
-  a: { name: 'Gravity', label: 'Twelve separate AI and business tools, including Claude, ChatGPT, Gemini, Microsoft Copilot, Perplexity, Midjourney, Microsoft Teams and Excel, are pulled inwards and settle on two rings around the Greatstone stone: one ecosystem.' },
-  b: { name: 'Field', label: 'Twelve separate AI and business tools, including Claude, ChatGPT, Gemini, Microsoft Copilot, Perplexity, Midjourney, Microsoft Teams and Excel, travel along converging lines and lock together around the Greatstone stone: one ecosystem.' },
+// Geometry from Prism's prototype (hero.html, v=1), opened up for more room around the stone and between logos
+// (John, 28 Nov): smaller chips and stone, wider and rounder orbits. Every number is in stage pixels; CSS scales the
+// stage to its column. orbits: radius as a share of W; sq: the perspective squash; ring: the security ring radius.
+export const STAGE = {
+  desktop: { W: 660, H: 660, count: 12, orbits: [0.285, 0.41], sq: 0.54, ring: 0.475, chip: [60, 52], rails: 60, gap: 8, badge: 1 },
+  mobile: { W: 350, H: 380, count: 8, orbits: [0.36], sq: 0.74, ring: 0.465, chip: [40, 40], rails: 40, gap: 6, badge: 0.82 },
 };
-
-// Geometry from Prism's prototype (hero.html). Every number is in stage pixels; CSS scales the stage to its column.
-export const STAGE = { desktop: { W: 660, H: 660, small: false }, mobile: { W: 350, H: 440, small: true } };
 const SCATTER = {
-  desktop: [[.10, .12, -8], [.46, .04, 6], [.86, .10, -5], [.97, .44, 7], [.88, .84, -6], [.50, .96, 5], [.10, .88, 8], [.02, .50, -7], [.28, .28, 5], [.72, .26, -4], [.74, .70, 6], [.26, .72, -5]],
-  mobile: [[.12, .10, -8], [.50, .05, 6], [.88, .12, -5], [.94, .42, 7], [.86, .80, -6], [.52, .93, 5], [.12, .86, 8], [.05, .50, -7], [.30, .27, 5], [.72, .28, -4], [.72, .70, 6], [.30, .70, -5]],
+  desktop: [[.10, .12, -8], [.46, .06, 6], [.86, .10, -5], [.93, .44, 7], [.88, .84, -6], [.50, .93, 5], [.10, .88, 8], [.06, .50, -7], [.28, .28, 5], [.72, .26, -4], [.74, .70, 6], [.26, .72, -5]],
+  mobile: [[.12, .10, -8], [.50, .07, 6], [.88, .12, -5], [.90, .50, 7], [.86, .88, -6], [.50, .93, 5], [.13, .88, 8], [.10, .50, -7]],
 };
+export const toolsFor = (size) => TOOLS.slice(0, STAGE[size].count);
 
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (t) => Math.max(0, Math.min(1, t));
 const r1 = (n) => Math.round(n * 10) / 10;
+const r2 = (n) => Math.round(n * 100) / 100;
+const TAU = Math.PI * 2;
 // gs-ease, cubic-bezier(.16,1,.3,1), solved numerically
 export function ease(t) {
   if (t <= 0) return 0;
@@ -49,173 +51,170 @@ export function ease(t) {
   return 3 * m * (1 - m) ** 2 + 3 * m * m * (1 - m) + m ** 3;
 }
 
-function centre({ W, H, small }) { return [W / 2, small ? H * 0.43 : H / 2]; }
-const chipSize = (small, t) => (small ? (t.ring ? 38 : 44) : (t.ring ? 58 : 68));
+const centre = (S) => [S.W / 2, S.H / 2];
+const chipSize = (S, t) => S.chip[t.ring];
 
-// Concept A: two tilted orbits with a perspective squash; the back half of each ring sits behind the stone.
+// Tilted orbits with a perspective squash; the back half of each orbit sits behind the stone.
 const TILT = (-10 * Math.PI) / 180;
-function ringPoint(S, R, a) {
-  const [cx, cy] = centre(S), sq = S.small ? 0.66 : 0.46, x = R * Math.cos(a), y = R * sq * Math.sin(a);
+function orbitPoint(S, R, a) {
+  const [cx, cy] = centre(S), x = R * Math.cos(a), y = R * S.sq * Math.sin(a);
   return [cx + x * Math.cos(TILT) - y * Math.sin(TILT), cy + x * Math.sin(TILT) + y * Math.cos(TILT), Math.sin(a)];
 }
-function endA(S, t, i) {
-  const R = (t.ring ? 0.46 : 0.325) * S.W, k = t.ring ? i - 6 : i;
-  const a = (k / 6) * Math.PI * 2 + (t.ring ? Math.PI / 6 + 0.18 : 0.18);
-  const [x, y, z] = ringPoint(S, R, a);
-  return { x, y, a, R, z, sc: 0.78 + (0.3 * (z + 1)) / 2, op: 0.78 + (0.22 * (z + 1)) / 2 };
+function orbitOf(S, t, i) {
+  if (S.orbits.length === 1) return { R: S.orbits[0] * S.W, a: (i / S.count) * TAU + 0.2 };
+  const k = t.ring ? i - 6 : i;
+  return { R: S.orbits[t.ring] * S.W, a: (k / 6) * TAU + (t.ring ? Math.PI / 6 + 0.18 : 0.18) };
 }
-// Concept B: honeycomb, inner six AI assistants hugging the stone, outer six business tools in the gaps.
-function endB(S, t, i) {
-  const [cx, cy] = centre(S), k = t.ring ? i - 6 : i, R = (t.ring ? 0.43 : 0.32) * S.W;
-  const a = -Math.PI / 3 + (k / 6) * Math.PI * 2 + (t.ring ? Math.PI / 6 : 0);
-  return { x: cx + R * Math.cos(a), y: cy + R * Math.sin(a) * (S.small ? 1.1 : 1), z: 1, sc: 1, op: 1 };
+export function endPoint(size, i) {
+  const S = STAGE[size], { R, a } = orbitOf(S, TOOLS[i], i), [x, y, z] = orbitPoint(S, R, a);
+  return { x, y, a, R, z, sc: 0.8 + (0.28 * (z + 1)) / 2, op: 0.8 + (0.2 * (z + 1)) / 2 };
 }
-const bend = (x0, y0, x1, y1, b) => [(x0 + x1) / 2 - (y1 - y0) * b, (y0 + y1) / 2 + (x1 - x0) * b];
-const qb = (x0, y0, qx, qy, x1, y1, t) => { const u = 1 - t; return [u * u * x0 + 2 * u * t * qx + t * t * x1, u * u * y0 + 2 * u * t * qy + t * t * y1]; };
 
-export function endPoint(concept, size, i) { return (concept === 'b' ? endB : endA)(STAGE[size], TOOLS[i], i); }
+// The security ring. Angles run clockwise from 12 o'clock, where the shield badge sits.
+const ringPt = (S, R, th) => { const [cx, cy] = centre(S); return [cx + R * Math.sin(th), cy - R * Math.cos(th)]; };
+const BADGE_GAP = { desktop: 0.11, mobile: 0.16 };
+export function rails(size) {
+  const S = STAGE[size], step = TAU / S.rails;
+  return Array.from({ length: S.rails }, (_, i) => ({ i, th: (i + 0.5) * step, post: i % 3 === 0 }))
+    .filter(({ th }) => Math.min(th, TAU - th) >= BADGE_GAP[size]);
+}
+// How far a rail at angle th is drawn when the two arms have travelled r (0 to 1, top to bottom).
+const railShown = (S, th, r) => clamp((r * Math.PI - Math.min(th, TAU - th)) / (TAU / S.rails));
 
-// Where every moving part is at progress p (0 start frame, 1 end frame). Only transform and opacity change.
-export function frameAt(concept, size, p) {
+// Where every moving part is at progress p (0 start frame, 1 end frame). Only transform, opacity and a dash
+// offset change; Prism's timings for variant 1 over 3.0s.
+export function frameAt(size, p) {
   const S = STAGE[size], [cx, cy] = centre(S);
-  const chips = TOOLS.map((t, i) => {
-    const s = chipSize(S.small, t), e = endPoint(concept, size, i), [sx, sy, rot] = SCATTER[size][i];
+  const chips = toolsFor(size).map((t, i) => {
+    const s = chipSize(S, t), e = endPoint(size, i), [sx, sy, rot] = SCATTER[size][i];
     const x0 = sx * S.W, y0 = sy * S.H;
-    let x, y, sc, op, lt;
-    if (concept === 'b') {
-      lt = ease(clamp((p - (t.ring ? 0.1 : 0) - (i % 6) * 0.02) / 0.78));
-      const [qx, qy] = bend(x0, y0, e.x, e.y, 0.22);
-      [x, y] = lt >= 1 ? [e.x, e.y] : qb(x0, y0, qx, qy, e.x, e.y, lt);
-      sc = lerp(0.94, 1, lt); op = lerp(0.92, 1, lt);
-    } else {
-      // spiral in: polar interpolation around the centre, sweeping at least a quarter turn
-      lt = ease(clamp((p - i * 0.025) / 0.8));
-      const rr0 = Math.hypot(x0 - cx, y0 - cy), a0 = Math.atan2(y0 - cy, x0 - cx);
-      let a1 = Math.atan2(e.y - cy, e.x - cx);
-      while (a1 < a0 + Math.PI / 2) a1 += Math.PI * 2;
-      if (a1 > a0 + 2.2 * Math.PI) a1 -= 2 * Math.PI;
-      const r = lerp(rr0, Math.hypot(e.x - cx, e.y - cy), lt), a = lerp(a0, a1, lt);
-      [x, y] = lt >= 1 ? [e.x, e.y] : [cx + r * Math.cos(a), cy + r * Math.sin(a)];
-      sc = lerp(1, e.sc, lt); op = lerp(0.92, e.op, lt);
-    }
-    const front = concept === 'b' || lt <= 0.5 || e.z >= 0;
-    return { x, y, s, sc, op, zIndex: front ? 30 : 10, lit: lt > 0.97 && (concept === 'a' || !t.ring), silo: { x: x0, y: y0, rot, op: clamp(1 - p * 2.4) } };
+    // spiral in: polar interpolation around the centre, sweeping at least a quarter turn
+    const lt = ease(clamp((p - i * 0.02) / 0.68));
+    const rr0 = Math.hypot(x0 - cx, y0 - cy), a0 = Math.atan2(y0 - cy, x0 - cx);
+    let a1 = Math.atan2(e.y - cy, e.x - cx);
+    while (a1 < a0 + Math.PI / 2) a1 += TAU;
+    if (a1 > a0 + 2.2 * Math.PI) a1 -= TAU;
+    const r = lerp(rr0, Math.hypot(e.x - cx, e.y - cy), lt), a = lerp(a0, a1, lt);
+    const [x, y] = lt >= 1 ? [e.x, e.y] : [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    const front = lt <= 0.5 || e.z >= 0;
+    return { x, y, s, sc: lerp(1, e.sc, lt), op: lerp(0.92, e.op, lt), zIndex: front ? 30 : 10, lit: lt > 0.97 && !t.ring, silo: { x: x0, y: y0, rot, op: clamp(1 - p * 2.4) } };
   });
-  const co = ease(clamp((p - 0.45) / 0.5));
+  const co = ease(clamp((p - 0.4) / 0.5));
   return {
-    chips, core: { op: co, sc: lerp(0.9, 1, co) }, label: clamp((p - 0.85) / 0.15), socket: clamp(1 - p * 1.6),
-    spot: lerp(0.35, 1, ease(clamp(p / 0.9))), rings: clamp((p - 0.35) / 0.5), trails: clamp((p - 0.55) / 0.3),
-    lines: 0.35 + 0.65 * p, lattice: clamp((p - 0.8) / 0.2),
+    chips, core: { op: co, sc: lerp(0.9, 1, co) }, socket: clamp(1 - p * 1.6), spot: lerp(0.35, 1, ease(clamp(p / 0.9))),
+    orbits: clamp((p - 0.3) / 0.45), trails: clamp((p - 0.5) / 0.3), meridian: clamp((p - 0.75) / 0.25),
+    ring: ease(clamp((p - 0.66) / 0.3)), badge: clamp((p - 0.9) / 0.1),
   };
 }
 
 const px = (n) => `calc(var(--u) * ${r1(n)})`;
 function chipStyle(c) {
-  return { width: px(c.s), height: px(c.s), transform: `translate(${px(c.x - c.s / 2)}, ${px(c.y - c.s / 2)}) scale(${r1(c.sc * 100) / 100})`, opacity: r1(c.op * 100) / 100, zIndex: c.zIndex };
+  return { width: px(c.s), height: px(c.s), transform: `translate(${px(c.x - c.s / 2)}, ${px(c.y - c.s / 2)}) scale(${r2(c.sc)})`, opacity: r2(c.op), zIndex: c.zIndex };
 }
 function siloStyle(c) {
   const ss = c.s * 1.55;
   return { width: px(ss), height: px(ss), transform: `translate(${px(c.silo.x - ss / 2)}, ${px(c.silo.y - ss / 2)}) rotate(${c.silo.rot}deg)`, opacity: c.silo.op };
 }
-const coreStyle = (f, cy) => ({ top: px(cy), opacity: f.core.op, transform: `translate(-50%, -50%) scale(${f.core.sc})` });
+const coreStyle = (f) => ({ opacity: f.core.op, transform: `translate(-50%, -50%) scale(${r2(f.core.sc)})` });
+const railStyle = (v) => ({ opacity: r2(v), transform: `scale(${r2(v)})` });
+const badgeStyle = (S, b) => ({ opacity: r2(clamp(b * 1.4)), transform: `scale(${r2(S.badge * lerp(0.6, 1, ease(b)))})` });
 
 function path(points) { return points.map(([x, y], i) => `${i ? 'L' : 'M'}${r1(x)} ${r1(y)}`).join(''); }
 
 // The drawn lines, built once in their end state. Motion only fades groups or moves a dash offset.
-function GravityLines({ S, uid }) {
-  const arc = (R, a0, a1, n) => path(Array.from({ length: n + 1 }, (_, i) => ringPoint(S, R, lerp(a0, a1, i / n))));
+function OrbitLines({ S, size, uid }) {
+  const arc = (R, a0, a1, n) => path(Array.from({ length: n + 1 }, (_, i) => orbitPoint(S, R, lerp(a0, a1, i / n))));
+  const [cx, cy] = centre(S), mr = S.ring * S.W - S.gap;
   return <>
-    <g data-fx="rings">
-      {[0.325, 0.46].map((k) => [[Math.PI, 2 * Math.PI, 0.10], [0, Math.PI, 0.26]].map(([a0, a1, op]) => <path key={`${k}-${a0}`} d={arc(k * S.W, a0, a1, 60)} fill="none" stroke="#c8ff00" strokeOpacity={op} />))}
-      {[1, 2, 3, 4, 5].map((k) => <path key={`w${k}`} d={arc(S.W * (0.08 + k * 0.085), 0, Math.PI * 2, 72)} fill="none" stroke="#fff" strokeOpacity={r1((0.065 - k * 0.006) * 1000) / 1000} />)}
+    <g data-fx="orbits">
+      {S.orbits.map((k) => [[Math.PI, TAU, 0.10], [0, Math.PI, 0.26]].map(([a0, a1, op]) => <path key={`${k}-${a0}`} d={arc(k * S.W, a0, a1, 60)} fill="none" stroke="#c8ff00" strokeOpacity={op} />))}
     </g>
+    {/* the meridian: a faint ellipse that turns the ring into a protective globe */}
+    <ellipse data-fx="meridian" cx={r1(cx)} cy={r1(cy)} rx={r1(mr * 0.34)} ry={r1(mr)} fill="none" stroke="#fff" strokeOpacity=".05" />
     <g data-fx="trails">
-      {TOOLS.map((t, i) => {
-        const e = endA(S, t, i), len = 0.55, [tx, ty] = ringPoint(S, e.R, e.a - len);
+      {toolsFor(size).map((t, i) => {
+        const e = endPoint(size, i), len = 0.55, [tx, ty] = orbitPoint(S, e.R, e.a - len);
         return <g key={i}>
           <defs><linearGradient id={`${uid}-tr${i}`} gradientUnits="userSpaceOnUse" x1={r1(tx)} y1={r1(ty)} x2={r1(e.x)} y2={r1(e.y)}>
-            <stop offset="0" stopColor="#c8ff00" stopOpacity="0" /><stop offset="1" stopColor="#c8ff00" stopOpacity={r1(0.55 * e.op * 100) / 100} />
+            <stop offset="0" stopColor="#c8ff00" stopOpacity="0" /><stop offset="1" stopColor="#c8ff00" stopOpacity={r2(0.5 * e.op)} />
           </linearGradient></defs>
-          <path d={arc(e.R, e.a - len, e.a, 24)} fill="none" stroke={`url(#${uid}-tr${i})`} strokeWidth={S.small ? 1.5 : 2} strokeLinecap="round" />
+          <path d={arc(e.R, e.a - len, e.a, 24)} fill="none" stroke={`url(#${uid}-tr${i})`} strokeWidth={S.W < 500 ? 1.5 : 2} strokeLinecap="round" />
         </g>;
       })}
     </g>
   </>;
 }
 
-function FieldLines({ S, uid }) {
-  const [cx, cy] = centre(S), N = S.small ? 30 : 44, Rout = Math.hypot(S.W, S.H) * 0.62, Rin = S.W * 0.06;
-  const P = TOOLS.map((t, i) => endB(S, t, i));
-  const links = [];
-  for (let k = 0; k < 6; k++) links.push([P[k], P[(k + 1) % 6]], [P[6 + k], P[k]], [P[6 + k], P[(k + 1) % 6]]);
+// Prism's guardrail ring (security-ring.svg): an outer and an inner hairline, short rails between them with a post
+// every third rail, and the shield badge at 12 o'clock. Lime, no glow; the stone's halo stays the only glow.
+function SecurityRing({ S, size, f }) {
+  const R = S.ring * S.W, step = TAU / S.rails, span = step * 0.58;
+  const arcD = (RR, a0, a1) => { const n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 0.03)); return path(Array.from({ length: n + 1 }, (_, i) => ringPt(S, RR, lerp(a0, a1, i / n)))); };
+  const hair = (RR, op) => [1, -1].map((dir) => <path key={dir} data-arm="" pathLength="1" d={arcD(RR, 0, dir * Math.PI)} fill="none" stroke="#c8ff00" strokeOpacity={op} strokeDasharray="1 1" style={{ strokeDashoffset: r2(1 - f.ring) }} />);
+  const [bx, by] = ringPt(S, R, 0);
   return <>
-    <defs><radialGradient id={`${uid}-fl`} gradientUnits="userSpaceOnUse" cx={r1(cx)} cy={r1(cy)} r={r1(S.W * 0.62)}>
-      <stop offset="0" stopColor="#c8ff00" stopOpacity=".55" /><stop offset=".35" stopColor="#c8ff00" stopOpacity=".16" /><stop offset="1" stopColor="#fff" stopOpacity=".07" />
-    </radialGradient></defs>
-    {/* the pull, made visible: every line curls in from beyond the edge to the stone, all turning the same way */}
-    <g data-fx="lines" stroke={`url(#${uid}-fl)`} fill="none">
-      {Array.from({ length: N }, (_, i) => {
-        const a = (i / N) * Math.PI * 2 + 0.07 * Math.sin(i * 2.3);
-        const x0 = cx + Rout * Math.cos(a), y0 = cy + Rout * Math.sin(a), x1 = cx + Rin * Math.cos(a + 0.9), y1 = cy + Rin * Math.sin(a + 0.9);
-        const [qx, qy] = bend(x0, y0, x1, y1, 0.32);
-        return <path key={i} pathLength="1" d={path(Array.from({ length: 41 }, (_, s) => qb(x0, y0, qx, qy, x1, y1, s / 40)))} strokeWidth={i % 4 === 0 ? 1.2 : 0.7} opacity={i % 4 === 0 ? 1 : 0.7} />;
-      })}
-    </g>
-    <g data-fx="lattice" stroke="#c8ff00">
-      {links.map(([a, b], k) => <line key={k} x1={r1(a.x)} y1={r1(a.y)} x2={r1(b.x)} y2={r1(b.y)} strokeOpacity=".42" />)}
-      {P.slice(0, 6).map((a, k) => { const nx = cx + (a.x - cx) * 0.42, ny = cy + (a.y - cy) * 0.42; return <g key={`s${k}`}>
-        <line x1={r1(a.x)} y1={r1(a.y)} x2={r1(nx)} y2={r1(ny)} strokeOpacity=".6" strokeWidth="1.25" />
-        <circle cx={r1(nx)} cy={r1(ny)} r={S.small ? 2 : 2.6} fill="#c8ff00" stroke="none" />
-      </g>; })}
+    {hair(R + S.gap, 0.30)}
+    {hair(R - S.gap, 0.12)}
+    {rails(size).map(({ i, th, post }) => {
+      const v = railShown(S, th, f.ring), [x0, y0] = ringPt(S, R - S.gap, i * step), [x1, y1] = ringPt(S, R + S.gap, i * step);
+      return <g key={i} className="dxe-rail" data-rail={r2(th)} style={railStyle(v)}>
+        <path d={arcD(R, th - span / 2, th + span / 2)} fill="none" stroke="#c8ff00" strokeOpacity=".5" strokeWidth={S.W < 500 ? 1.8 : 2.2} strokeLinecap="round" />
+        {post ? <line x1={r1(x0)} y1={r1(y0)} x2={r1(x1)} y2={r1(y1)} stroke="#c8ff00" strokeOpacity=".38" /> : null}
+      </g>;
+    })}
+    <g transform={`translate(${r1(bx)} ${r1(by)})`}>
+      <g className="dxe-badge" data-part="badge" style={badgeStyle(S, f.badge)}>
+        <circle r="17" fill="#0f1a14" stroke="#c8ff00" strokeWidth="1.4" strokeOpacity=".85" />
+        <path d="M0 -9 L7.5 -6.2 V0.6 C7.5 5 4.2 7.8 0 9.4 C-4.2 7.8 -7.5 5 -7.5 0.6 V-6.2 Z" fill="none" stroke="#c8ff00" strokeWidth="1.6" strokeLinejoin="round" />
+        <path d="M-3.2 0.2 L-0.8 2.7 L3.6 -2.1" fill="none" stroke="#c8ff00" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
+      </g>
     </g>
   </>;
 }
 
-function Stage({ concept, size, uid }) {
-  const S = STAGE[size], [, cy] = centre(S), f = frameAt(concept, size, 1);
-  const lockupTop = S.small ? (concept === 'a' ? S.H * 0.8 : S.H * 0.905) : concept === 'a' ? S.H * 0.87 : cy + S.W * 0.16;
-  return <figure className={`dxe-stage dxe-${size}`} role="img" aria-label={CONCEPTS[concept].label} data-concept={concept} data-size={size} style={{ aspectRatio: `${S.W} / ${S.H}` }}>
-    <div className="dxe-spot" data-part="spot" style={{ top: px(cy) }} aria-hidden="true" />
-    <svg className="dxe-fx" viewBox={`0 0 ${S.W} ${S.H}`} aria-hidden="true" focusable="false">
-      {concept === 'a' ? <GravityLines S={S} uid={uid} /> : <FieldLines S={S} uid={uid} />}
-    </svg>
-    <div className="dxe-socket" data-part="socket" style={{ top: px(cy), opacity: f.socket }} aria-hidden="true" />
+export const DESCRIPTION = (n) => `${n} separate AI and business tools are drawn together on orbits around the Greatstone stone, inside one security ring with a shield.`;
+
+function Stage({ size, uid }) {
+  const S = STAGE[size], f = frameAt(size, 1), tools = toolsFor(size);
+  return <figure className={`dxe-stage dxe-${size}`} role="group" aria-label={DESCRIPTION(tools.length)} data-size={size} style={{ aspectRatio: `${S.W} / ${S.H}` }}>
+    <div className="dxe-spot" data-part="spot" aria-hidden="true" />
+    <svg className="dxe-fx" viewBox={`0 0 ${S.W} ${S.H}`} aria-hidden="true" focusable="false"><OrbitLines S={S} size={size} uid={uid} /></svg>
+    <svg className="dxe-ring" viewBox={`0 0 ${S.W} ${S.H}`} aria-hidden="true" focusable="false"><SecurityRing S={S} size={size} f={f} /></svg>
+    <div className="dxe-socket" data-part="socket" style={{ opacity: f.socket }} aria-hidden="true" />
     {f.chips.map((c, i) => <div key={`s${i}`} className="dxe-silo" data-silo={i} style={siloStyle(c)} aria-hidden="true" />)}
-    <div className="dxe-core" data-part="core" style={coreStyle(f, cy)} aria-hidden="true">
+    <div className="dxe-core" data-part="core" style={coreStyle(f)} aria-hidden="true">
       <div className="dxe-halo" />
       <img className="dxe-stone" src={STONE} alt="" width="600" height="600" decoding="async" />
       <div className="dxe-plinth" />
     </div>
-    <div className="dxe-lockup" style={{ top: px(lockupTop) }} aria-hidden="true">
-      <div className="dxe-label" data-part="label">{LABEL}</div>
-    </div>
-    {f.chips.map((c, i) => <div key={`c${i}`} className={`dxe-chip${c.lit ? ' is-lit' : ''}`} data-chip={i} style={chipStyle(c)} aria-hidden="true">
-      <img src={LOGOS + TOOLS[i].file} alt="" style={TOOLS[i].z ? { width: `${TOOLS[i].z * 100}%`, height: `${TOOLS[i].z * 100}%` } : undefined} draggable="false" />
+    {f.chips.map((c, i) => <div key={`c${i}`} className={`dxe-chip${c.lit ? ' is-lit' : ''}`} data-chip={i} style={chipStyle(c)}>
+      <img src={LOGOS + tools[i].file} alt={tools[i].name} style={tools[i].z ? { width: `${tools[i].z * 100}%`, height: `${tools[i].z * 100}%` } : undefined} draggable="false" />
     </div>)}
   </figure>;
 }
 
 // Draws one frame straight onto the stage, so the motion runs without re-rendering React 60 times a second.
 function paint(stage, p) {
-  const { concept, size } = stage.dataset, f = frameAt(concept, size, p), [, cy] = centre(STAGE[size]);
+  const size = stage.dataset.size, S = STAGE[size], f = frameAt(size, p);
   stage.querySelectorAll('[data-chip]').forEach((el) => {
     const c = f.chips[el.dataset.chip];
     Object.assign(el.style, chipStyle(c));
     el.classList.toggle('is-lit', c.lit);
   });
   stage.querySelectorAll('[data-silo]').forEach((el) => Object.assign(el.style, siloStyle(f.chips[el.dataset.silo])));
+  stage.querySelectorAll('[data-rail]').forEach((el) => Object.assign(el.style, railStyle(railShown(S, +el.dataset.rail, f.ring))));
+  stage.querySelectorAll('[data-arm]').forEach((el) => { el.style.strokeDashoffset = String(r2(1 - f.ring)); });
   const set = (sel, style) => { const el = stage.querySelector(sel); if (el) Object.assign(el.style, style); };
-  set('[data-part="core"]', coreStyle(f, cy));
-  set('[data-part="label"]', { opacity: f.label });
+  set('[data-part="core"]', coreStyle(f));
   set('[data-part="socket"]', { opacity: f.socket });
   set('[data-part="spot"]', { opacity: f.spot });
-  set('[data-fx="rings"]', { opacity: f.rings });
+  set('[data-part="badge"]', badgeStyle(S, f.badge));
+  set('[data-fx="orbits"]', { opacity: f.orbits });
   set('[data-fx="trails"]', { opacity: f.trails });
-  set('[data-fx="lattice"]', { opacity: f.lattice });
-  set('[data-fx="lines"]', { strokeDasharray: '1 1', strokeDashoffset: String(1 - f.lines) });
+  set('[data-fx="meridian"]', { opacity: f.meridian });
 }
 
-export function EcosystemIllustration({ concept = 'a', still = false }) {
+export function DxHeroEcosystem({ still = false }) {
   const root = useRef(null);
   useBeforePaint(() => {
     const el = root.current;
@@ -223,86 +222,51 @@ export function EcosystemIllustration({ concept = 'a', still = false }) {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const stages = [...el.querySelectorAll('.dxe-stage')];
     stages.forEach((stage) => paint(stage, 0)); // before the first paint, so the end frame never flashes
-    const HOLD = 500, RUN = 2600; // once per page load; the pull-in never loops
+    el.classList.add('is-playing');
+    const HOLD = 400, RUN = 3000; // once per page load; the pull-in never loops
     let t0, raf;
+    const done = () => { stages.forEach((stage) => paint(stage, 1)); el.classList.remove('is-playing'); };
     const tick = (now) => {
       t0 ??= now + HOLD;
       const p = clamp((now - t0) / RUN);
       stages.forEach((stage) => paint(stage, p));
       if (p < 1) raf = requestAnimationFrame(tick);
+      else done();
     };
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); stages.forEach((stage) => paint(stage, 1)); };
-  }, [concept, still]);
-  return <div ref={root} className={`dxe dxe-${concept}`}>
-    <Stage concept={concept} size="desktop" uid={`dxe${concept}d`} />
-    <Stage concept={concept} size="mobile" uid={`dxe${concept}m`} />
+    return () => { cancelAnimationFrame(raf); done(); };
+  }, [still]);
+  return <div ref={root} className="dxe">
+    <Stage size="desktop" uid="dxed" />
+    <Stage size="mobile" uid="dxem" />
   </div>;
 }
 
-// Preview only (GRE-6554): `?hero=a`, `?hero=b` or `?hero=compare` picks the option, and the switch shows only
-// when that query is in the address, so the page without it is unchanged. Remove once John has picked one.
-export const HERO_OPTIONS = [['a', 'A · Gravity'], ['b', 'B · Field'], ['compare', 'Side by side']];
-export function readHeroOption(search) {
-  const value = new URLSearchParams(search || '').get('hero');
-  return HERO_OPTIONS.some(([key]) => key === value) ? value : null;
-}
-
-export function DxHeroEcosystem({ still = false }) {
-  const [option, setOption] = useState(null);
-  useBeforePaint(() => { if (!still && typeof window !== 'undefined') setOption(readHeroOption(window.location.search)); }, [still]);
-  const current = option || 'a';
-  return <>
-    {current === 'compare'
-      ? <div className="dxe-compare">
-        {['a', 'b'].map((key) => <figure key={key}>
-          <figcaption className="kicker">Option {key.toUpperCase()} · {CONCEPTS[key].name}</figcaption>
-          <EcosystemIllustration concept={key} still={still} />
-        </figure>)}
-      </div>
-      : <EcosystemIllustration key={current} concept={current} still={still} />}
-    {option ? <nav className="dxe-switch" aria-label="Hero option (preview only)">
-      <span>Hero option</span>
-      {HERO_OPTIONS.map(([key, label]) => <a key={key} href={`?hero=${key}`} aria-current={key === option ? 'page' : undefined}>{label}</a>)}
-    </nav> : null}
-  </>;
-}
-
 // --u is one stage pixel: the stage is a size container, so every part scales with its column.
-// Sizes from Prism's handoff: desktop stage 660, stone 300, AI chips 68, business chips 58;
-// phone stage 350 x 440, stone 170, chips 44 and 38.
+// Desktop stage 660, stone 260, AI chips 60, business chips 52; phone stage 350 x 380 (never wider than the
+// screen, overflow hidden), stone 140, chips 40.
 export const css = `
 .dxe{width:100%;max-width:660px;justify-self:end;margin-right:-30px}
 .dxe-stage{--u:calc(100cqw / 660);position:relative;width:100%;margin:0;container-type:inline-size;isolation:isolate}
-.dxe-stage.dxe-mobile{--u:calc(100cqw / 350);display:none}
+.dxe-stage.dxe-mobile{--u:calc(100cqw / 350);display:none;overflow:hidden}
 .dxe-fx{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent);mask-image:radial-gradient(closest-side,#000 70%,transparent)}
-.dxe-spot{position:absolute;left:50%;width:120%;height:120%;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(closest-side,rgba(27,80,57,.62),rgba(14,49,34,.32) 45%,transparent 75%)}
-.dxe-socket{position:absolute;left:50%;width:calc(var(--u) * 190);height:calc(var(--u) * 190);transform:translate(-50%,-50%);border-radius:50%;border:1px dashed rgba(255,255,255,.12);z-index:1}
-.dxe-core{position:absolute;left:50%;display:flex;flex-direction:column;align-items:center;z-index:20}
-.dxe-halo{position:absolute;left:50%;top:44%;width:calc(var(--u) * 340);height:calc(var(--u) * 340);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(200,255,0,.20),rgba(200,255,0,.06) 45%,transparent 72%)}
-.dxe-stone{position:relative;display:block;width:calc(var(--u) * 300);height:auto;margin:calc(var(--u) * -56) 0 calc(var(--u) * -72);filter:drop-shadow(0 0 22px rgba(200,255,0,.18)) drop-shadow(0 26px 30px rgba(0,0,0,.55))}
-.dxe-plinth{position:relative;width:calc(var(--u) * 200);height:calc(var(--u) * 28);margin-top:2px;border-radius:50%;background:radial-gradient(closest-side,rgba(200,255,0,.32),rgba(200,255,0,.08) 55%,transparent);opacity:.9}
-.dxe-lockup{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:25}
-.dxe-label{font-size:calc(var(--u) * 10);font-weight:800;letter-spacing:.32em;color:var(--gs-accent, #c8ff00);text-transform:uppercase;white-space:nowrap}
+.dxe-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:5}
+.dxe-rail,.dxe-badge{transform-box:fill-box;transform-origin:center}
+.dxe-spot{position:absolute;left:50%;top:50%;width:120%;height:120%;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(closest-side,rgba(27,80,57,.62),rgba(14,49,34,.32) 45%,transparent 75%)}
+.dxe-socket{position:absolute;left:50%;top:50%;width:calc(var(--u) * 170);height:calc(var(--u) * 170);transform:translate(-50%,-50%);border-radius:50%;border:1px dashed rgba(255,255,255,.12);z-index:1}
+.dxe-core{position:absolute;left:50%;top:50%;display:flex;flex-direction:column;align-items:center;z-index:20}
+.dxe-halo{position:absolute;left:50%;top:44%;width:calc(var(--u) * 300);height:calc(var(--u) * 300);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(200,255,0,.20),rgba(200,255,0,.06) 45%,transparent 72%)}
+.dxe-stone{position:relative;display:block;width:calc(var(--u) * 260);height:auto;margin:calc(var(--u) * -50) 0 calc(var(--u) * -64);filter:drop-shadow(0 0 22px rgba(200,255,0,.18)) drop-shadow(0 26px 30px rgba(0,0,0,.55))}
+.dxe-plinth{position:relative;width:calc(var(--u) * 170);height:calc(var(--u) * 24);margin-top:2px;border-radius:50%;background:radial-gradient(closest-side,rgba(200,255,0,.30),rgba(200,255,0,.08) 55%,transparent);opacity:.9}
 .dxe-silo{position:absolute;left:0;top:0;border:1px dashed rgba(255,255,255,.18);border-radius:22%;background:rgba(255,255,255,.02)}
 .dxe-chip{position:absolute;left:0;top:0;display:grid;place-items:center;border-radius:50%;transform-origin:50% 50%;background:linear-gradient(160deg,#fff 0%,#f4f6f2 55%,#e6eae3 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px rgba(14,22,17,.08),0 0 0 1px rgba(255,255,255,.14),0 0 0 5px rgba(255,255,255,.035),0 18px 30px -14px rgba(0,0,0,.8)}
 .dxe-chip.is-lit{box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px rgba(14,22,17,.08),0 0 0 1.5px rgba(200,255,0,.55),0 0 22px -4px rgba(200,255,0,.35),0 14px 28px -10px rgba(0,0,0,.75)}
 .dxe-chip img{display:block;width:56%;height:56%;object-fit:contain;user-select:none}
-.dxe-silo,.dxe-chip{will-change:transform,opacity}
-.dxe-mobile .dxe-socket{width:calc(var(--u) * 120);height:calc(var(--u) * 120)}
-.dxe-mobile .dxe-halo{width:calc(var(--u) * 220);height:calc(var(--u) * 220)}
-.dxe-mobile .dxe-stone{width:calc(var(--u) * 170);margin:calc(var(--u) * -32) 0 calc(var(--u) * -40)}
-.dxe-mobile .dxe-plinth{width:calc(var(--u) * 130);height:calc(var(--u) * 18)}
-.dxe-mobile .dxe-label{font-size:calc(var(--u) * 8)}
-.dxe-compare{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(32px,4vw,64px);align-items:start}
-.dxe-compare figure{margin:0;display:grid;gap:20px}
-.dxe-compare .dxe{justify-self:stretch;max-width:none;margin-right:0}
-.dxe-switch{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:50;display:flex;align-items:center;gap:4px;padding:5px;border-radius:100px;background:rgba(18,18,18,.92);border:1px solid var(--gs-border-strong, rgba(255,255,255,.2));box-shadow:0 10px 30px rgba(0,0,0,.45);font-size:.8125rem;font-weight:700;white-space:nowrap}
-.dxe-switch span{padding:0 10px;color:var(--gs-text-faint, #9ca29b);font-size:.6875rem;letter-spacing:.14em;text-transform:uppercase}
-.dxe-switch a{padding:9px 14px;border-radius:100px;color:var(--gs-text, #f5f5f5);text-decoration:none}
-.dxe-switch a[aria-current]{background:var(--gs-accent, #c8ff00);color:#111}
-.dxe-switch a:focus-visible{outline:2px solid var(--gs-accent, #c8ff00);outline-offset:2px}
+.dxe.is-playing .dxe-silo,.dxe.is-playing .dxe-chip,.dxe.is-playing .dxe-core{will-change:transform,opacity}
+.dxe-mobile .dxe-socket{width:calc(var(--u) * 104);height:calc(var(--u) * 104)}
+.dxe-mobile .dxe-halo{width:calc(var(--u) * 180);height:calc(var(--u) * 180)}
+.dxe-mobile .dxe-stone{width:calc(var(--u) * 140);margin:calc(var(--u) * -26) 0 calc(var(--u) * -34)}
+.dxe-mobile .dxe-plinth{width:calc(var(--u) * 100);height:calc(var(--u) * 15)}
 @media(max-width:1080px){.dxe{margin-right:0}}
-@media(max-width:900px){.dxe-compare{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.dxe{max-width:none;justify-self:stretch}.dxe-desktop{display:none}.dxe-stage.dxe-mobile{display:block}.dxe-switch span{display:none}.dxe-switch a{padding:9px 11px}}
+@media(max-width:600px){.dxe{max-width:350px;justify-self:center;margin:0 auto}.dxe-desktop{display:none}.dxe-stage.dxe-mobile{display:block}}
 `;
