@@ -118,7 +118,8 @@ export function makeRequestQuoteHandler({ env = process.env, pool = getPool, ver
       return json({ reference: quote.reference, id: quote.id });
     } catch (error) {
       if (blobPath) await store().delete(blobPath).catch(() => { /* best effort */ });
-      log('request-quote: failed (' + (error?.code || error?.name || 'error') + ')');
+      // A Postgres error logs its SQLSTATE only; our own throws (no code) log their message, e.g. FX rate unavailable.
+      log('request-quote: failed (' + (error?.code || [error?.name || 'error', error?.message].filter(Boolean).join(': ').slice(0, 200)) + ')');
       return json({ error: 'Could not submit the quote request. Please try again.' }, 503);
     }
   };
