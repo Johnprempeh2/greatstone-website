@@ -114,6 +114,10 @@ export function ServiceShelf({ id, services = [], open, onToggle, hrefFor = (slu
   </div>;
 }
 
+// John, 29 Nov: the cards were frosted glass (backdrop-filter) over the animated tide, so the browser re-blurred
+// every card on every frame and the page flickered, worst on Safari and phones. The cards are near-solid now,
+// with the tide still faint behind them. The category photos were colour-balanced to drop their green cast,
+// and the green wash over them is gone.
 export const serviceShelfCss = `
 .svc-backdrop{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden;background:#0f1310}
 .svc-backdrop .td-tide{position:absolute;inset:0;background:repeating-radial-gradient(circle at 3% 107%,transparent 0 34px,rgba(200,255,0,.05) 34px 35px)}
@@ -123,8 +127,7 @@ html.svc-glass-on{background:#0f1310}
 html.svc-glass-on body{background:transparent}
 .b-transform .b-transform-grid{gap:clamp(14px,1.6vw,22px);background:none;border:0}
 .b-transform .b-transform-card{position:relative;isolation:isolate;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(255,255,255,.11);border-radius:20px;
-  background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 45%,rgba(255,255,255,.045)),rgba(16,22,18,.4);
-  backdrop-filter:blur(16px) saturate(160%);-webkit-backdrop-filter:blur(16px) saturate(160%);
+  background:linear-gradient(135deg,rgba(255,255,255,.08),rgba(255,255,255,.02) 45%,rgba(255,255,255,.045)),rgba(16,22,18,.86);
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),inset 0 -1px 0 rgba(255,255,255,.03),0 18px 40px rgba(0,0,0,.35);
   transition:transform .4s cubic-bezier(.2,.7,.2,1),border-color .25s ease,box-shadow .4s ease}
 .b-transform .b-transform-card::before{content:'';position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:0;transition:opacity .3s ease;
@@ -135,10 +138,10 @@ html.svc-glass-on body{background:transparent}
 .b-transform .b-transform-card>a{align-self:flex-start}
 .svc-cat-media{order:-1;position:relative;margin:calc(-1 * clamp(28px,3.6vw,50px)) calc(-1 * clamp(28px,3.6vw,50px)) clamp(22px,2.6vw,32px);aspect-ratio:16/7;overflow:hidden}
 .svc-cat-media img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.02);transition:transform 1.4s cubic-bezier(.2,.7,.2,1)}
-.svc-cat-media::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,19,16,0) 40%,rgba(15,19,16,.72)),linear-gradient(90deg,rgba(200,255,0,.06),transparent 50%)}
+.svc-cat-media::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,16,16,0) 40%,rgba(16,16,16,.72))}
 .b-transform-card:hover .svc-cat-media img{transform:scale(1.07)}
 .b-transform-card:has(.svc-shelf.is-open) .svc-cat-media{aspect-ratio:21/5}
-.b-transform .inq-bar,.gs-svc-bar .inq-bar{background:rgba(16,22,18,.62)!important;backdrop-filter:blur(18px) saturate(160%);-webkit-backdrop-filter:blur(18px) saturate(160%);
+.b-transform .inq-bar,.gs-svc-bar .inq-bar{background:rgba(16,22,18,.94)!important;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 18px 40px rgba(0,0,0,.4)}
 @media(max-width:700px){.b-transform .b-transform-card{border-radius:16px}.svc-cat-media{aspect-ratio:16/8}.b-transform-card:has(.svc-shelf.is-open) .svc-cat-media{aspect-ratio:16/7}}
 .b-transform-card:has(.svc-shelf.is-open){grid-column:1/-1}
