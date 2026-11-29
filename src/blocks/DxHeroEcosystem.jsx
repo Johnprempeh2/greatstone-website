@@ -13,9 +13,10 @@ const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffe
 // Logos are the brands' official files, byte for byte (sources: docs/dx-hero-logo-sources.md). Each sits on a light
 // chip; a logo is never recoloured, filtered, rotated or faded below 0.78. No Greatstone wordmark in the hero (John, 28 Nov).
 const LOGOS = '/assets/dx-hero/logos/';
-// The stone: the same mark as the GSAM sidebar's top icon (John, 29 Nov 12:49): the favicon polygons drawn as bevelled
-// green facets, as an SVG so it stays sharp at hero size. No wordmark.
-const STONE = '/assets/dx-hero/greatstone-stone.svg';
+// The stone: the same mark as the GSAM sidebar's top icon (John, 29 Nov 12:49), rendered as cut emerald glass like
+// John's close-up (29 Nov 13:18): raised rim, sunken bevel, faceted crown, pale edge light. A 2x WebP render of the
+// favicon polygons with a transparent background. No wordmark.
+const STONE = '/assets/dx-hero/greatstone-stone.webp';
 export const LABEL = 'One ecosystem';
 
 // ring 0: AI assistants (inner), ring 1: business tools (outer). z: logo size in the chip when the file carries

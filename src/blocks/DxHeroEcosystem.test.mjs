@@ -28,9 +28,11 @@ test('gravity hero and the step one note', async () => {
     assert.ok(html.includes(eco.DESCRIPTION), 'the stage names the tools');
     for (const tool of eco.TOOLS) assert.equal(html.split(`/assets/dx-hero/logos/${tool.file}`).length - 1, 2, `${tool.name} logo in both stages`);
     assert.ok(!/greatstone-logo|dxe-switch|dxe-compare|data-fx="lattice"/.test(html), 'no wordmark, Field option or preview switch');
-    assert.equal((html.match(/assets\/dx-hero\/greatstone-stone\.svg/g) || []).length, 2, 'the sidebar stone mark');
-    const stone = readFileSync(new URL('../../public/assets/dx-hero/greatstone-stone.svg', import.meta.url), 'utf8');
-    assert.ok(stone.includes('179,0 189,0 246,28 265,92 154,91 143,84 106,41 121,26') && !/<text/.test(stone), 'the sidebar mark polygons, no word text');
+    assert.equal((html.match(/assets\/dx-hero\/greatstone-stone\.webp/g) || []).length, 2, 'the cut-emerald stone mark');
+    const stone = readFileSync(new URL('../../public/assets/dx-hero/greatstone-stone.webp', import.meta.url));
+    assert.equal(stone.subarray(8, 12).toString(), 'WEBP', 'the stone is a WebP render');
+    assert.equal(stone.readUIntLE(24, 3) + 1, 624, 'rendered at 2x the 312 px box');
+    assert.ok(stone.length < 250 * 1024, 'the stone stays under 250 KB');
     assert.match(eco.css, /prefers-reduced-motion:reduce\)\{[^}]*translate:none/, 'no pointer drift with reduced motion');
     assert.equal(eco.POINTER, '(hover: hover) and (pointer: fine)', 'pointer reaction is for a mouse only');
     assert.ok(!/<img[^>]*logos\/[^>]*(filter|rotate|opacity|mix-blend)/.test(html), 'no effect on a logo');
