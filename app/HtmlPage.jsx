@@ -8,7 +8,7 @@ import { ISLANDS, islandPlaceholderCss } from '../next-proof/islands.mjs';
 import { CHROME_KEYS } from '../next-proof/chrome-keys.mjs';
 import { IslandBlock } from './ProofBlocks.jsx';
 import { CookieSettings } from './ConsentAnalytics.jsx';
-import { AccountEntry, AnimationIsland, QuoteIsland, ServiceBasketIsland, SiteSearch, StoneIsland } from './islands.jsx';
+import { AccountEntry, AnimationIsland, DxHeroIsland, QuoteIsland, ServiceBasketIsland, SiteSearch, StoneIsland } from './islands.jsx';
 import ProductListIsland from './ProductListIsland.jsx';
 import IntelDashboardIsland from './IntelDashboardIsland.jsx';
 import { Region } from './html-regions.mjs';
@@ -23,7 +23,7 @@ import { releaseServices, withReleaseServices, categoryServices } from '../next-
 
 const REACT_NAMES = { class: 'className', tabindex: 'tabIndex', colspan: 'colSpan', rowspan: 'rowSpan', srcset: 'srcSet', datetime: 'dateTime', hreflang: 'hrefLang' };
 const BOOLEANS = new Set(['hidden', 'open', 'reversed']);
-const COMPONENTS = { CookieSettings, QuoteIsland, AccountEntry, StoneIsland, AnimationIsland, ProductList: ProductListIsland, TwoDoorsLanding, SiteSearch, IntelDashboard: IntelDashboardIsland, CaseStudies: CaseStudiesIsland, ServiceBasket: ServiceBasketIsland };
+const COMPONENTS = { CookieSettings, QuoteIsland, AccountEntry, StoneIsland, AnimationIsland, DxHeroIsland, ProductList: ProductListIsland, TwoDoorsLanding, SiteSearch, IntelDashboard: IntelDashboardIsland, CaseStudies: CaseStudiesIsland, ServiceBasket: ServiceBasketIsland };
 // Islands that read release data on the server get the release; browser islands get only their props.
 // GRE-6331: the landing and the case-studies island read the release's verified case studies.
 const RELEASE_ISLANDS = new Set(['ProductList', 'TwoDoorsLanding', 'CaseStudies']);
