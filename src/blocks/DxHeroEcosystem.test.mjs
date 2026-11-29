@@ -8,8 +8,8 @@ import { createServer } from 'vite';
 // GRE-6587: the Gravity hero (round 2, GRE-6556) is back in place of the shield orbit. It renders its end frame
 // without script (no-JS, print, reduced motion), uses the official logo files unchanged, never fades, filters or
 // rotates a logo, and has no wordmark or preview switch. The therapy-session note stays under step one.
-// GRE-6635: the logos are pulled in on straight lines that never cross (no spin), the stone is the carved emerald,
-// and the pointer reaction is a few pixels at most.
+// GRE-6635: the logos float, then are pulled in on straight lines that never cross (no spin); the stone is the GSAM
+// sidebar mark; each logo is pushed away from the pointer, 12 to 30 px at most, and not at all from far away.
 test('gravity hero and the step one note', async () => {
   const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
   try {
@@ -28,8 +28,9 @@ test('gravity hero and the step one note', async () => {
     assert.ok(html.includes(eco.DESCRIPTION), 'the stage names the tools');
     for (const tool of eco.TOOLS) assert.equal(html.split(`/assets/dx-hero/logos/${tool.file}`).length - 1, 2, `${tool.name} logo in both stages`);
     assert.ok(!/greatstone-logo|dxe-switch|dxe-compare|data-fx="lattice"/.test(html), 'no wordmark, Field option or preview switch');
-    assert.equal((html.match(/assets\/dx-hero\/emerald-stone\.webp/g) || []).length, 2, 'the emerald stone');
-    assert.ok(readFileSync(new URL('../../public/assets/dx-hero/emerald-stone.webp', import.meta.url)).length > 0, 'stone file shipped');
+    assert.equal((html.match(/assets\/dx-hero\/greatstone-stone\.svg/g) || []).length, 2, 'the sidebar stone mark');
+    const stone = readFileSync(new URL('../../public/assets/dx-hero/greatstone-stone.svg', import.meta.url), 'utf8');
+    assert.ok(stone.includes('179,0 189,0 246,28 265,92 154,91 143,84 106,41 121,26') && !/<text/.test(stone), 'the sidebar mark polygons, no word text');
     assert.match(eco.css, /prefers-reduced-motion:reduce\)\{[^}]*translate:none/, 'no pointer drift with reduced motion');
     assert.equal(eco.POINTER, '(hover: hover) and (pointer: fine)', 'pointer reaction is for a mouse only');
     assert.ok(!/<img[^>]*logos\/[^>]*(filter|rotate|opacity|mix-blend)/.test(html), 'no effect on a logo');
@@ -65,7 +66,20 @@ test('gravity hero and the step one note', async () => {
         assert.ok(!cross, `${size} pull lines ${i} and ${i + 1 + j} do not cross`);
       }));
       assert.equal(eco.frameAt(size, 1).trails, 0, `${size} end frame has no pull lines`);
-      chips.forEach((_, i) => assert.ok(Math.abs(eco.depth(size, i)) <= 10, `${size} chip ${i} drifts 10px at most`));
+      // the mouse: pushed away from the pointer, 12 to 30 px when it is on the logo, nothing from far away
+      for (const [dx, dy] of [[3, 0], [0, -4], [-2, 2]]) {
+        const [rx, ry] = eco.repel(size, dx, dy), push = Math.hypot(rx, ry);
+        assert.ok(push >= 12 && push <= 30, `${size} push ${push}`);
+        assert.ok(rx * dx + ry * dy < 0, `${size} pushed away from the pointer`);
+      }
+      assert.ok(Math.hypot(...eco.repel(size, 60, 0)) > Math.hypot(...eco.repel(size, 120, 0)), `${size} push falls off`);
+      assert.deepEqual(eco.repel(size, eco.REACH[size], 0), [0, 0]);
+      // the float: small, only before and during the pull, never in the end frame
+      chips.forEach((c, i) => {
+        const [fx, fy] = eco.drift(size, i, 0.7), a = eco.frameAt(size, 0, 0.7).chips[i], b = eco.frameAt(size, 0).chips[i];
+        assert.ok(Math.hypot(fx, fy) <= 15 && Math.abs(a.x - b.x - fx) < 1e-9 && Math.abs(a.y - b.y - fy) < 1e-9, `${size} chip ${i} floats`);
+        assert.deepEqual([eco.frameAt(size, 1, 3.9).chips[i].x, eco.frameAt(size, 1, 3.9).chips[i].y], [c.x, c.y], `${size} chip ${i} settles`);
+      });
       // the start frame shows the scattered silos and no stone yet
       const start = eco.frameAt(size, 0);
       assert.equal(start.core.op, 0);

@@ -7,14 +7,15 @@ const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffe
 // straight lines, and settle on two tilted orbits around the Greatstone stone: one ecosystem. Nothing spins (John,
 // 29 Nov 12:29: "I prefer the pull in ... pull into that shape, the ring shape"; GRE-6635).
 // The markup IS the end frame, so no-JS, print and reduced motion show the whole story. With motion allowed, the
-// 2.6s pull-in plays once on load and never loops. Then, on a desktop with a mouse only, the ring, the stone and the
-// logos shift a few pixels with the pointer (a light parallax). "One ecosystem" is Prism's draft label, not approved copy.
+// logos float for a moment, then the 2.6s pull-in plays once on load and never loops. On a desktop with a mouse only,
+// each logo is pushed away from the pointer as if it bends the gravity, and springs back when the pointer leaves (John,
+// 29 Nov 12:49). "One ecosystem" is Prism's draft label, not approved copy.
 // Logos are the brands' official files, byte for byte (sources: docs/dx-hero-logo-sources.md). Each sits on a light
 // chip; a logo is never recoloured, filtered, rotated or faded below 0.78. No Greatstone wordmark in the hero (John, 28 Nov).
 const LOGOS = '/assets/dx-hero/logos/';
-// The stone: the Greatstone mark as a carved, textured emerald (John's reference on GRE-6635). A still render of the
-// homepage 3D mark (greatstone-logo-3d) with a rough carved surface; no wordmark.
-const STONE = '/assets/dx-hero/emerald-stone.webp';
+// The stone: the same mark as the GSAM sidebar's top icon (John, 29 Nov 12:49): the favicon polygons drawn as bevelled
+// green facets, as an SVG so it stays sharp at hero size. No wordmark.
+const STONE = '/assets/dx-hero/greatstone-stone.svg';
 export const LABEL = 'One ecosystem';
 
 // ring 0: AI assistants (inner), ring 1: business tools (outer). z: logo size in the chip when the file carries
@@ -99,12 +100,21 @@ export function startSlot(size, i) {
   return SCATTER[size][startCache[size][i]];
 }
 
-// Where every moving part is at progress p (0 start frame, 1 end frame). Only transform and opacity change.
-export function frameAt(size, p) {
+// The float before the pull: each logo drifts slowly on its own small loop, in stage pixels, at time t seconds.
+export const FLOAT = 1300;
+export function drift(size, i, t) {
+  if (t == null) return [0, 0];
+  const A = STAGE[size].small ? 7 : 11, w1 = 1.5 + (i % 3) * 0.3, w2 = 1.2 + (i % 4) * 0.25, ph = i * 1.7;
+  return [A * Math.sin(t * w1 + ph), A * 0.8 * Math.cos(t * w2 + ph * 1.3)];
+}
+
+// Where every moving part is at progress p (0 start frame, 1 end frame), with the float at time (seconds) if given.
+// Only transform and opacity change.
+export function frameAt(size, p, time) {
   const S = STAGE[size];
   const chips = TOOLS.map((t, i) => {
     const s = chipSize(S.small, t), e = endPoint(size, i), [sx, sy, rot] = startSlot(size, i);
-    const x0 = sx * S.W, y0 = sy * S.H;
+    const [fx, fy] = drift(size, i, time), x0 = sx * S.W + fx, y0 = sy * S.H + fy;
     // pulled in: a straight line from the logo's own side to its place on the ring, no sweep around the centre
     const lt = pull(clamp((p - 0.04 - i * 0.015) / 0.76));
     const [x, y] = lt >= 1 ? [e.x, e.y] : [lerp(x0, e.x, lt), lerp(y0, e.y, lt)];
@@ -169,51 +179,81 @@ function Stage({ size, uid }) {
     {f.chips.map((c, i) => <div key={`s${i}`} className="dxe-silo" data-silo={i} style={siloStyle(c)} aria-hidden="true" />)}
     <div className="dxe-core" data-part="core" style={coreStyle(f, cy)} aria-hidden="true">
       <div className="dxe-halo" />
-      <img className="dxe-stone" src={STONE} alt="" width="600" height="600" decoding="async" />
+      <img className="dxe-stone" src={STONE} alt="" width="312" height="448" decoding="async" />
       <div className="dxe-plinth" />
     </div>
     <div className="dxe-lockup" style={{ top: px(lockupTop) }} aria-hidden="true">
       <div className="dxe-label" data-part="label">{LABEL}</div>
     </div>
-    {f.chips.map((c, i) => <div key={`c${i}`} className={`dxe-chip${c.lit ? ' is-lit' : ''}`} data-chip={i} style={{ ...chipStyle(c), '--d': depth(size, i) }} aria-hidden="true">
+    {f.chips.map((c, i) => <div key={`c${i}`} className={`dxe-chip${c.lit ? ' is-lit' : ''}`} data-chip={i} style={chipStyle(c)} aria-hidden="true">
       <img src={LOGOS + TOOLS[i].file} alt="" style={TOOLS[i].z ? { width: `${TOOLS[i].z * 100}%`, height: `${TOOLS[i].z * 100}%` } : undefined} draggable="false" />
     </div>)}
   </figure>;
 }
 
-// How far a logo drifts with the pointer, in stage pixels: the front of the ring moves most, the back least.
-export const depth = (size, i) => r1((STAGE[size].small ? 4 : 6) + 4 * endPoint(size, i).z);
 export const POINTER = '(hover: hover) and (pointer: fine)';
 
-// The light mouse reaction (GRE-6635): desktop and mouse only, never on touch or with reduced motion. The pointer's
-// place over the hero, from -1 to 1 each way, eases into --mx and --my on each stage; CSS turns them into a few
-// pixels of parallax (ring back, stone and logos forward) and a small tilt of the stone.
+// The mouse bends the gravity (GRE-6635): a logo is pushed straight away from the pointer, most when the pointer is on
+// it and fading to nothing by REACH stage pixels away. Returns the push in stage pixels for a pointer (dx, dy) from the logo.
+export const REACH = { desktop: 190, mobile: 110 };
+export function repel(size, dx, dy) {
+  const d = Math.hypot(dx, dy), R = REACH[size], max = STAGE[size].small ? 16 : 28;
+  if (d >= R) return [0, 0];
+  const k = (max * (1 - d / R) ** 2) / Math.max(d, 1);
+  return [-dx * k, -dy * k];
+}
+
+// Desktop and mouse only, never on touch or with reduced motion. Each logo springs towards its push, so it eases away
+// and springs back when the pointer leaves. The ring, the socket and the stone also shift a few pixels (--mx, --my).
+const base = new WeakMap(); // the logos' places in the last painted frame, per stage
 function followPointer(el, stages) {
   if (!window.matchMedia(POINTER).matches) return () => {};
   const area = el.closest('section') || el;
-  let tx = 0, ty = 0, mx = 0, my = 0, raf = 0, last = 0;
+  let ptr = null, raf = 0, last = 0, mx = 0, my = 0;
+  const state = stages.map((stage) => ({ stage, chips: [...stage.querySelectorAll('[data-chip]')].map((node) => ({ node, x: 0, y: 0, vx: 0, vy: 0 })) }));
   const step = (now) => {
-    const k = 1 - Math.exp(-Math.min(now - (last || now), 50) / 160);
-    last = now; mx += (tx - mx) * k; my += (ty - my) * k;
-    stages.forEach((stage) => { stage.style.setProperty('--mx', mx.toFixed(3)); stage.style.setProperty('--my', my.toFixed(3)); });
-    raf = Math.abs(tx - mx) + Math.abs(ty - my) > 0.002 ? requestAnimationFrame(step) : 0;
+    const dt = Math.min(now - (last || now), 50) / 1000;
+    last = now;
+    let busy = !!ptr;
+    const tx = ptr ? ptr.nx : 0, ty = ptr ? ptr.ny : 0, k = 1 - Math.exp(-dt / 0.16);
+    mx += (tx - mx) * k; my += (ty - my) * k;
+    if (Math.abs(tx - mx) + Math.abs(ty - my) > 0.002) busy = true;
+    state.forEach(({ stage, chips }) => {
+      stage.style.setProperty('--mx', mx.toFixed(3)); stage.style.setProperty('--my', my.toFixed(3));
+      const { size } = stage.dataset, r = stage.getBoundingClientRect(), places = base.get(stage);
+      const S = STAGE[size], sx = ptr && r.width ? ((ptr.x - r.left) / r.width) * S.W : 0, sy = ptr && r.width ? ((ptr.y - r.top) / r.width) * S.W : 0;
+      chips.forEach((c, i) => {
+        const [gx, gy] = ptr && places ? repel(size, sx - places[i].x, sy - places[i].y) : [0, 0];
+        // a soft spring with a little bounce: stiffness 90, damping 13
+        c.vx += ((gx - c.x) * 90 - c.vx * 13) * dt; c.vy += ((gy - c.y) * 90 - c.vy * 13) * dt;
+        c.x += c.vx * dt; c.y += c.vy * dt;
+        if (Math.abs(gx - c.x) + Math.abs(gy - c.y) + Math.abs(c.vx) + Math.abs(c.vy) > 0.05) busy = true;
+        c.node.style.translate = `${px(c.x)} ${px(c.y)}`;
+      });
+    });
+    raf = busy ? requestAnimationFrame(step) : 0;
     if (!raf) last = 0;
   };
-  const aim = (x, y) => { tx = x; ty = y; if (!raf) raf = requestAnimationFrame(step); };
+  const wake = () => { if (!raf) raf = requestAnimationFrame(step); };
   const move = (e) => {
     if (e.pointerType !== 'mouse') return;
     const r = el.getBoundingClientRect();
-    aim(clamp((e.clientX - r.left) / r.width) * 2 - 1, clamp((e.clientY - r.top) / r.height) * 2 - 1);
+    ptr = { x: e.clientX, y: e.clientY, nx: clamp((e.clientX - r.left) / r.width) * 2 - 1, ny: clamp((e.clientY - r.top) / r.height) * 2 - 1 };
+    wake();
   };
-  const leave = () => aim(0, 0);
+  const leave = () => { ptr = null; wake(); };
   area.addEventListener('pointermove', move);
   area.addEventListener('pointerleave', leave);
-  return () => { cancelAnimationFrame(raf); area.removeEventListener('pointermove', move); area.removeEventListener('pointerleave', leave); };
+  return () => {
+    cancelAnimationFrame(raf); area.removeEventListener('pointermove', move); area.removeEventListener('pointerleave', leave);
+    state.forEach(({ chips }) => chips.forEach((c) => { c.node.style.translate = ''; }));
+  };
 }
 
 // Draws one frame straight onto the stage, so the motion runs without re-rendering React 60 times a second.
-function paint(stage, p) {
-  const { size } = stage.dataset, f = frameAt(size, p), [, cy] = centre(STAGE[size]);
+function paint(stage, p, t) {
+  const { size } = stage.dataset, f = frameAt(size, p, t), [, cy] = centre(STAGE[size]);
+  base.set(stage, f.chips);
   stage.querySelectorAll('[data-chip]').forEach((el) => {
     const c = f.chips[el.dataset.chip];
     Object.assign(el.style, chipStyle(c));
@@ -236,13 +276,13 @@ export function DxHeroEcosystem({ still = false }) {
     if (still || !el || typeof window === 'undefined' || !window.matchMedia) return undefined;
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
     const stages = [...el.querySelectorAll('.dxe-stage')];
-    stages.forEach((stage) => paint(stage, 0)); // before the first paint, so the end frame never flashes
-    const HOLD = 500, RUN = 2600; // once per page load; the pull-in never loops
+    stages.forEach((stage) => paint(stage, 0, 0)); // before the first paint, so the end frame never flashes
+    const RUN = 2600; // the logos float for FLOAT ms, then the pull-in plays once per page load; it never loops
     let t0, raf;
     const tick = (now) => {
-      t0 ??= now + HOLD;
-      const p = clamp((now - t0) / RUN);
-      stages.forEach((stage) => paint(stage, p));
+      t0 ??= now;
+      const p = clamp((now - t0 - FLOAT) / RUN);
+      stages.forEach((stage) => paint(stage, p, (now - t0) / 1000));
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
@@ -267,7 +307,7 @@ export const css = `
 .dxe-socket{position:absolute;left:50%;width:calc(var(--u) * 190);height:calc(var(--u) * 190);transform:translate(-50%,-50%);border-radius:50%;border:1px dashed rgba(255,255,255,.12);z-index:1}
 .dxe-core{position:absolute;left:50%;display:flex;flex-direction:column;align-items:center;z-index:20}
 .dxe-halo{position:absolute;left:50%;top:44%;width:calc(var(--u) * 340);height:calc(var(--u) * 340);transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(200,255,0,.20),rgba(200,255,0,.06) 45%,transparent 72%)}
-.dxe-stone{position:relative;display:block;width:calc(var(--u) * 300);height:auto;margin:calc(var(--u) * -56) 0 calc(var(--u) * -72);filter:drop-shadow(0 0 22px rgba(200,255,0,.18)) drop-shadow(0 26px 30px rgba(0,0,0,.55))}
+.dxe-stone{position:relative;display:block;width:calc(var(--u) * 132);height:auto;margin-top:calc(var(--u) * 10);filter:drop-shadow(0 0 22px rgba(120,230,90,.22)) drop-shadow(0 22px 26px rgba(0,0,0,.55))}
 .dxe-plinth{position:relative;width:calc(var(--u) * 200);height:calc(var(--u) * 28);margin-top:2px;border-radius:50%;background:radial-gradient(closest-side,rgba(200,255,0,.32),rgba(200,255,0,.08) 55%,transparent);opacity:.9}
 .dxe-lockup{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;z-index:25}
 .dxe-label{font-size:calc(var(--u) * 10);font-weight:800;letter-spacing:.32em;color:var(--gs-accent, #c8ff00);text-transform:uppercase;white-space:nowrap}
@@ -279,11 +319,10 @@ export const css = `
 .dxe-spot{translate:calc(var(--u) * var(--mx, 0) * 14) calc(var(--u) * var(--my, 0) * 10)}
 .dxe-core{translate:calc(var(--u) * var(--mx, 0) * 5) calc(var(--u) * var(--my, 0) * 4)}
 .dxe-stone{transform:perspective(calc(var(--u) * 1100)) rotateY(calc(var(--mx, 0) * 7deg)) rotateX(calc(var(--my, 0) * -6deg))}
-.dxe-chip{translate:calc(var(--u) * var(--mx, 0) * var(--d, 0)) calc(var(--u) * var(--my, 0) * var(--d, 0))}
 .dxe-silo,.dxe-chip{will-change:transform,opacity}
 .dxe-mobile .dxe-socket{width:calc(var(--u) * 120);height:calc(var(--u) * 120)}
 .dxe-mobile .dxe-halo{width:calc(var(--u) * 220);height:calc(var(--u) * 220)}
-.dxe-mobile .dxe-stone{width:calc(var(--u) * 170);margin:calc(var(--u) * -32) 0 calc(var(--u) * -40)}
+.dxe-mobile .dxe-stone{width:calc(var(--u) * 76);margin-top:calc(var(--u) * 6)}
 .dxe-mobile .dxe-plinth{width:calc(var(--u) * 130);height:calc(var(--u) * 18)}
 .dxe-mobile .dxe-label{font-size:calc(var(--u) * 8)}
 @media(max-width:1080px){.dxe{margin-right:0}}
