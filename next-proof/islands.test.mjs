@@ -16,6 +16,7 @@ test('GRE-3777: each new island renders from its tag with only allow-listed attr
     ['<gs-island name="product-list" data-vendor="aspose" data-category="pdf" data-limit="12" data-sort="price-desc"></gs-island>',
       { vendor: 'aspose', category: 'pdf', limit: '12', sort: 'price-desc' }],
     ['<gs-island name="stone-3d" data-size="accent"></gs-island>', { size: 'accent' }],
+    ['<gs-island name="dx-hero-ecosystem"></gs-island>', {}],
     ['<gs-island name="animation" data-effect="meridian" data-intensity="full" data-speed="normal" data-colour="teal"></gs-island>',
       { effect: 'meridian', intensity: 'full', speed: 'normal', colour: 'teal' }],
   ];

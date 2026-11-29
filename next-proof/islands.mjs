@@ -49,6 +49,10 @@ export const ISLANDS = {
     } },
   'stone-3d': { component: 'StoneIsland', label: '3D stone', placeholder: 'The 3D Greatstone stone. A still image on phones and with reduced motion.', height: 420,
     attributes: { 'data-size': enumRule('size', ['hero', 'accent']) } },
+  // GRE-6664: the /consultancy "Gravity" hero (GRE-6635): tools pulled in onto the rings around the stone. Its motion
+  // and pointer reaction need script, which page HTML cannot carry; the markup is the end frame without it.
+  'dx-hero-ecosystem': { component: 'DxHeroIsland', label: 'Consultancy hero', placeholder: 'AI and business tools pulled in onto rings around the stone: one ecosystem. Still with reduced motion.', height: 660,
+    attributes: {} },
   animation: { component: 'AnimationIsland', label: 'Animation', placeholder: 'A decorative background animation. Still with reduced motion.', height: 320,
     attributes: {
       'data-effect': enumRule('effect', ANIMATION_EFFECTS),

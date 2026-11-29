@@ -11,6 +11,7 @@ import StoreCart from '../src/store/StoreCart.jsx';
 import { useCart, openCart } from '../src/store/cart.mjs';
 import { getSession, onAuth } from '../src/store/customerAuth.mjs';
 import { StoneSymbol, css as heroCss } from '../src/blocks/Hero.jsx';
+import { DxHeroEcosystem, css as dxHeroCss } from '../src/blocks/DxHeroEcosystem.jsx';
 import { ContainedMotion, css as containedMotionCss } from '../src/blocks/ContainedMotion.jsx';
 import { createMotionCoordinator } from '../next-proof/motion-runtime.mjs';
 import { UserIcon } from '../src/Header.jsx';
@@ -136,6 +137,11 @@ export function SiteSearch({ links = [] }) {
 export function StoneIsland({ size = 'hero' }) {
   return <><style>{heroCss + islandCss}</style>
     <span className={`gs-island-stone gs-island-stone--${size}`}><StoneSymbol kind={size === 'accent' ? 'accent' : 'hero'} /></span></>;
+}
+
+// GRE-6664: the /consultancy hero. The page's own CSS lays it beside the intro, as the DxConsultancyMethod block does.
+export function DxHeroIsland() {
+  return <><style>{dxHeroCss}</style><DxHeroEcosystem /></>;
 }
 
 // A decorative background animation in its own box. The shared motion coordinator decides still or
