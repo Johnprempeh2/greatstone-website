@@ -5,7 +5,9 @@ import '../src/studio.css';
 import '../src/two-doors.css';
 import '../src/store/store.css';
 import './proof.css';
-import '../src/responsive.css'; // keep last: the shared page box and left edge (see the file header)
+import '../src/responsive.css'; // the shared page box and left edge (see the file header)
+import '../src/no-flicker.css'; // sitewide: no frosted glass over moving backgrounds (29 Nov)
+import '../src/header-polish.css'; // header: every link fits on a laptop, no jump while it lays out (29 Nov)
 import { Window } from 'happy-dom';
 import { activeRelease } from './release-source.js';
 import { themeStyle } from './theme-style.mjs';
