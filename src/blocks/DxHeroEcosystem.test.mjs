@@ -25,6 +25,8 @@ test('gravity hero and the step one note', async () => {
 
     const html = renderToStaticMarkup(React.createElement(eco.DxHeroEcosystem));
     assert.equal((html.match(/role="img"/g) || []).length, 2, 'one desktop and one phone stage');
+    assert.match(eco.DESCRIPTION, /inside a security ring/, 'screen readers hear the ring');
+    assert.equal((html.match(/data-part="badge"/g) || []).length, 2, 'the shield on both stages');
     assert.ok(html.includes(eco.DESCRIPTION), 'the stage names the tools');
     for (const tool of eco.TOOLS) assert.equal(html.split(`/assets/dx-hero/logos/${tool.file}`).length - 1, 2, `${tool.name} logo in both stages`);
     assert.ok(!/greatstone-logo|dxe-switch|dxe-compare|data-fx="lattice"/.test(html), 'no wordmark, Field option or preview switch');
@@ -68,6 +70,18 @@ test('gravity hero and the step one note', async () => {
         assert.ok(!cross, `${size} pull lines ${i} and ${i + 1 + j} do not cross`);
       }));
       assert.equal(eco.frameAt(size, 1).trails, 0, `${size} end frame has no pull lines`);
+      // GRE-6635 round 5: the security ring sits around everything and closes only after the logos settle
+      const { ring, gap } = eco.STAGE[size], [cx, cy] = [W / 2, size === 'mobile' ? H * 0.43 : H / 2], inner = ring * W - gap;
+      chips.forEach((c, i) => assert.ok(Math.hypot(c.x - cx, c.y - cy) + (c.s * c.sc) / 2 <= inner - 8, `${size} chip ${i} clear of the ring`));
+      assert.ok(ring * W + gap + 1 <= Math.min(cx, W - cx, cy, H - cy), `${size} ring inside the stage`);
+      assert.deepEqual([eco.frameAt(size, 1).ring, eco.frameAt(size, 1).badge], [1, 1], `${size} end frame: ring closed`);
+      assert.equal(eco.frameAt(size, 0.8).ring, 0, `${size} ring still open at 0.8`);
+      eco.frameAt(size, 0.8).chips.forEach((c, i) => assert.ok(Math.hypot(c.x - chips[i].x, c.y - chips[i].y) < 2, `${size} chip ${i} settled before the ring closes`));
+      assert.ok(eco.rails(size).every(({ th }) => Math.min(th, 2 * Math.PI - th) > 0.1), `${size} no rail under the shield`);
+      // a hard push towards the ring is held inside it
+      const [kx, ky] = eco.keepInside(size, cx + ring * W + 40, cy, 30);
+      assert.ok(Math.hypot(kx - cx, ky - cy) + 30 <= inner, `${size} pushed logo held inside the ring`);
+      assert.deepEqual(eco.keepInside(size, cx + 10, cy, 30), [cx + 10, cy]);
       // the mouse: pushed away from the pointer, 12 to 30 px when it is on the logo, nothing from far away
       for (const [dx, dy] of [[3, 0], [0, -4], [-2, 2]]) {
         const [rx, ry] = eco.repel(size, dx, dy), push = Math.hypot(rx, ry);
