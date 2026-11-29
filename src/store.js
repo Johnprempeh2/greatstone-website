@@ -90,6 +90,8 @@ export function DEFAULT_NAVIGATION() {
     navItem({ type: 'page', pageSlug: 'dx-consultancy', label: 'DX Consultancy' }),
     navItem({ type: 'page', pageSlug: 'dev-tools', label: 'DX Dev Tools' }),
     navItem({ type: 'group', label: 'Transformation Services', children: [
+      // John, 29 Nov: the menu opens on the Transformation Services home page, the picture card per category.
+      navItem({ type: 'page', pageSlug: 'transformation-services', label: 'All transformation services', subtext: 'See every category' }),
       navItem({ type: 'page', pageSlug: 'method', label: 'The full transformation', subtext: 'Every step, planned together' }),
       ...transformationServices.map(({ id, title, nav }) => navItem({ type: 'link', href: '#go/transformation-services/' + id, label: title, subtext: nav })),
     ] }),
@@ -1324,6 +1326,11 @@ function migrate(state) {
   const group = state.navigation?.find((item) => item.type === 'group' && item.label === 'Transformation Services');
   if (group && (group.children || []).map((child) => child.pageSlug).join('|') === 'services|method|how-we-help') {
     group.children = DEFAULT_NAVIGATION().find((item) => item.type === 'group' && item.label === 'Transformation Services').children;
+  }
+  // The menu had no link to the Transformation Services page itself, so its first item ("The full
+  // transformation", /method) read as DX Consultancy. Put the page first; leave a menu that already links it alone.
+  if (group && Array.isArray(group.children) && !group.children.some((child) => child.pageSlug === 'transformation-services')) {
+    group.children.unshift(navItem({ type: 'page', pageSlug: 'transformation-services', label: 'All transformation services', subtext: 'See every category' }));
   }
   return moveProofToCaseStudies(state);
 }

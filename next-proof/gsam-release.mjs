@@ -60,7 +60,7 @@ export function validateGsamRelease(value, { siteId, orgId, number }) {
 const TS = '/consultancy/transformation-services';
 export const NAV_SECTIONS = Object.freeze({
   [TS]: {
-    overview: { label: 'The full transformation', subtext: 'Every step, planned together' },
+    overview: { label: 'All transformation services', subtext: 'See every category' },
     links: [
       ['websites', 'Websites & Web Apps', 'Sites and apps built around your work'],
       ['commerce', 'Commerce & Storefronts', 'Sell your products and services online'],
