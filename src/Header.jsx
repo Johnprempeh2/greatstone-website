@@ -140,8 +140,8 @@ export default function Header({ order, pages, navigation, current, query, onSea
   // the persistent CTA lands on the Contact / booking page (form + one-click Calendly) instead of
   // jumping straight to Calendly. Keep the GA4 value (book_deep_dive) stable so history doesn't fragment.
   const goBook = (where) => { track('cta_click', { cta: 'book_deep_dive', cta_location: where }); onNavigate(BOOK_PAGE); };
-  // the collapsed toggle should name the user's ACTUAL location, including the Products/account routes
-  const menuLabel = shopActive ? 'Products' : accountActive ? 'Your account' : (current === 'home' || current === 'dev-tools') ? 'Menu' : (pages[current] && pages[current].title) || 'Menu';
+  // John, 29 Nov: the collapsed toggle always says "Menu" (a cut-off page name did not read as a menu); the live header does the same
+  const menuLabel = 'Menu';
 
   // the inline bar's items in priority order; the end of the list is the first to move into "More" (src/lib/nav-model.mjs)
   const { leaves, pinnedMore } = headerLeaves(navModel);
@@ -229,7 +229,7 @@ export default function Header({ order, pages, navigation, current, query, onSea
   );
 
   return (
-    <header className={'gs-header' + (current === 'home' || current === 'dev-tools' ? ' td-header' : '')}>
+    <header className={'gs-header is-fitted' + (current === 'home' || current === 'dev-tools' ? ' td-header' : '')}>
       <a className="gs-logo" href={hrefFor === hashHref ? '#' : hrefFor(order[0])} aria-label={brandName} onClick={(e) => { e.preventDefault(); onNavigate(order[0]); }}>
         <picture>
           {logoSrc === LOGO && <source type="image/webp" srcSet={LOGO_WEBP} />}

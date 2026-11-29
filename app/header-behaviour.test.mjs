@@ -43,7 +43,8 @@ test('the header marks its page, its dropdown and the Two Doors look', () => {
   assert.equal(header.querySelector('[aria-controls="navgroup-1"]').classList.contains('is-active'), true);
   assert.equal(header.querySelector('a[href="/services#web"]').hasAttribute('aria-current'), false);
   assert.equal(header.classList.contains('td-header'), false);
-  assert.equal(header.querySelector('[data-menu-label]').textContent, 'Services');
+  assert.equal(header.querySelector('[data-menu-label]').textContent, 'Menu');
+  assert.equal(header.classList.contains('is-fitted'), true);
   stop();
   const home = setup('/');
   siteHeader(home.header, home.window, { path: '/', title: 'Home' });

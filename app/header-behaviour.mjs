@@ -136,11 +136,14 @@ function layout(header, win) {
   return () => observer.disconnect();
 }
 
-export function siteHeader(header, win, { path = win.location.pathname, title = '', track } = {}) {
-  const plain = markPage(header, path, win);
+export function siteHeader(header, win, { path = win.location.pathname, track } = {}) {
+  markPage(header, path, win);
+  // John, 29 Nov: the phone button always says "Menu"; a cut-off page name ("DX Consult…") did not read as a menu.
   const label = header.querySelector('[data-menu-label]');
-  if (label) label.textContent = plain || !title ? 'Menu' : title;
+  if (label) label.textContent = 'Menu';
   const detach = [layout(header, win)];
+  // The bar is placed: src/header-polish.css shows it now (it hid it so links did not jump into "More" on load).
+  header.classList.add('is-fitted');
   markGroups(header);
   for (const group of header.querySelectorAll('.gs-nav .gs-navgroup')) {
     const button = group.querySelector('.gs-navgroup-btn');
