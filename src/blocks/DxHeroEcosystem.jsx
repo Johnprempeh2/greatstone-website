@@ -3,14 +3,18 @@ import { useEffect, useLayoutEffect, useRef } from 'react';
 const useBeforePaint = typeof window === 'undefined' ? useEffect : useLayoutEffect;
 
 // The /consultancy hero: "Gravity" (GRE-6556, design by Prism on GRE-6555), back by John's choice over the shield
-// orbit (GRE-6587, 28 Nov 23:58: "I prefer the gravity option"). Separate AI and business tools spiral in and settle
-// on two tilted orbits around the Greatstone stone: one ecosystem.
+// orbit (GRE-6587, 28 Nov 23:58: "I prefer the gravity option"). Separate AI and business tools are pulled in, in
+// straight lines, and settle on two tilted orbits around the Greatstone stone: one ecosystem. Nothing spins (John,
+// 29 Nov 12:29: "I prefer the pull in ... pull into that shape, the ring shape"; GRE-6635).
 // The markup IS the end frame, so no-JS, print and reduced motion show the whole story. With motion allowed, the
-// 2.6s pull-in plays once on load and never loops. "One ecosystem" is Prism's draft label, not approved copy.
+// 2.6s pull-in plays once on load and never loops. Then, on a desktop with a mouse only, the ring, the stone and the
+// logos shift a few pixels with the pointer (a light parallax). "One ecosystem" is Prism's draft label, not approved copy.
 // Logos are the brands' official files, byte for byte (sources: docs/dx-hero-logo-sources.md). Each sits on a light
 // chip; a logo is never recoloured, filtered, rotated or faded below 0.78. No Greatstone wordmark in the hero (John, 28 Nov).
 const LOGOS = '/assets/dx-hero/logos/';
-const STONE = '/motion/stone-shared-still.png';
+// The stone: the Greatstone mark as a carved, textured emerald (John's reference on GRE-6635). A still render of the
+// homepage 3D mark (greatstone-logo-3d) with a rough carved surface; no wordmark.
+const STONE = '/assets/dx-hero/emerald-stone.webp';
 export const LABEL = 'One ecosystem';
 
 // ring 0: AI assistants (inner), ring 1: business tools (outer). z: logo size in the chip when the file carries
@@ -45,6 +49,8 @@ export function ease(t) {
   const m = (lo + hi) / 2;
   return 3 * m * (1 - m) ** 2 + 3 * m * m * (1 - m) + m ** 3;
 }
+// The magnetic pull (GRE-6567): starts gently, gathers speed as the stone draws it in, then settles with no overshoot.
+export const pull = (t) => (t <= 0 ? 0 : t >= 1 ? 1 : 1 - (1 - t) ** 3 * (1 + 3 * t));
 
 function centre({ W, H, small }) { return [W / 2, small ? H * 0.43 : H / 2]; }
 const chipSize = (small, t) => (small ? (t.ring ? 38 : 44) : (t.ring ? 58 : 68));
@@ -62,21 +68,46 @@ function endA(S, t, i) {
   return { x, y, a, R, z, sc: 0.78 + (0.3 * (z + 1)) / 2, op: 0.78 + (0.22 * (z + 1)) / 2 };
 }
 export function endPoint(size, i) { return endA(STAGE[size], TOOLS[i], i); }
+// Each logo starts from a scatter spot on its own side of the stone, so the straight pull lines do not cross
+// (GRE-6567). Start from the matching that keeps every logo closest to its own direction, then, while two lines
+// cross, swap their starts: each swap makes the lines shorter in total, so it always ends with no crossings.
+const startCache = {};
+const crosses = ([ax, ay, bx, by], [cx, cy, dx, dy]) => {
+  const side = (px, py, qx, qy, rx, ry) => Math.sign((qx - px) * (ry - py) - (qy - py) * (rx - px));
+  return side(ax, ay, bx, by, cx, cy) * side(ax, ay, bx, by, dx, dy) < 0 && side(cx, cy, dx, dy, ax, ay) * side(cx, cy, dx, dy, bx, by) < 0;
+};
+export function startSlot(size, i) {
+  if (!startCache[size]) {
+    const S = STAGE[size], [cx, cy] = centre(S), sc = SCATTER[size];
+    const turn = (x, y) => Math.atan2(y - cy, x - cx);
+    const ends = TOOLS.map((_, k) => endPoint(size, k)), from = (k) => [sc[k][0] * S.W, sc[k][1] * S.H];
+    const slot = ends.map(() => -1), free = sc.map((_, k) => k);
+    ends.map((e, k) => k).sort((a, b) => turn(ends[a].x, ends[a].y) - turn(ends[b].x, ends[b].y)).forEach((k) => {
+      const miss = (j) => { const d = turn(...from(j)) - turn(ends[k].x, ends[k].y); return Math.abs(Math.atan2(Math.sin(d), Math.cos(d))); };
+      const j = free.reduce((a, b) => (miss(b) < miss(a) ? b : a));
+      slot[k] = j; free.splice(free.indexOf(j), 1);
+    });
+    const line = (k) => [...from(slot[k]), ends[k].x, ends[k].y];
+    for (let swapped = true, guard = 0; swapped && guard < 500; guard++) {
+      swapped = false;
+      for (let a = 0; a < ends.length; a++) for (let b = a + 1; b < ends.length; b++) {
+        if (crosses(line(a), line(b))) { [slot[a], slot[b]] = [slot[b], slot[a]]; swapped = true; }
+      }
+    }
+    startCache[size] = slot;
+  }
+  return SCATTER[size][startCache[size][i]];
+}
 
 // Where every moving part is at progress p (0 start frame, 1 end frame). Only transform and opacity change.
 export function frameAt(size, p) {
-  const S = STAGE[size], [cx, cy] = centre(S);
+  const S = STAGE[size];
   const chips = TOOLS.map((t, i) => {
-    const s = chipSize(S.small, t), e = endPoint(size, i), [sx, sy, rot] = SCATTER[size][i];
+    const s = chipSize(S.small, t), e = endPoint(size, i), [sx, sy, rot] = startSlot(size, i);
     const x0 = sx * S.W, y0 = sy * S.H;
-    // spiral in: polar interpolation around the centre, sweeping at least a quarter turn
-    const lt = ease(clamp((p - i * 0.025) / 0.8));
-    const rr0 = Math.hypot(x0 - cx, y0 - cy), a0 = Math.atan2(y0 - cy, x0 - cx);
-    let a1 = Math.atan2(e.y - cy, e.x - cx);
-    while (a1 < a0 + Math.PI / 2) a1 += Math.PI * 2;
-    if (a1 > a0 + 2.2 * Math.PI) a1 -= 2 * Math.PI;
-    const r = lerp(rr0, Math.hypot(e.x - cx, e.y - cy), lt), a = lerp(a0, a1, lt);
-    const [x, y] = lt >= 1 ? [e.x, e.y] : [cx + r * Math.cos(a), cy + r * Math.sin(a)];
+    // pulled in: a straight line from the logo's own side to its place on the ring, no sweep around the centre
+    const lt = pull(clamp((p - 0.04 - i * 0.015) / 0.76));
+    const [x, y] = lt >= 1 ? [e.x, e.y] : [lerp(x0, e.x, lt), lerp(y0, e.y, lt)];
     const sc = lerp(1, e.sc, lt), op = lerp(0.92, e.op, lt);
     const front = lt <= 0.5 || e.z >= 0;
     return { x, y, s, sc, op, zIndex: front ? 30 : 10, lit: lt > 0.97, silo: { x: x0, y: y0, rot, op: clamp(1 - p * 2.4) } };
@@ -84,7 +115,8 @@ export function frameAt(size, p) {
   const co = ease(clamp((p - 0.45) / 0.5));
   return {
     chips, core: { op: co, sc: lerp(0.9, 1, co) }, label: clamp((p - 0.85) / 0.15), socket: clamp(1 - p * 1.6),
-    spot: lerp(0.35, 1, ease(clamp(p / 0.9))), rings: clamp((p - 0.35) / 0.5), trails: clamp((p - 0.55) / 0.3),
+    spot: lerp(0.35, 1, ease(clamp(p / 0.9))), rings: clamp((p - 0.35) / 0.5),
+    trails: r1(Math.sin(Math.PI * clamp((p - 0.06) / 0.8)) * 100) / 100,
   };
 }
 
@@ -101,21 +133,24 @@ const coreStyle = (f, cy) => ({ top: px(cy), opacity: f.core.op, transform: `tra
 function path(points) { return points.map(([x, y], i) => `${i ? 'L' : 'M'}${r1(x)} ${r1(y)}`).join(''); }
 
 // The drawn lines, built once in their end state. Motion only fades groups or moves a dash offset.
-function GravityLines({ S, uid }) {
+function GravityLines({ S, size, uid }) {
   const arc = (R, a0, a1, n) => path(Array.from({ length: n + 1 }, (_, i) => ringPoint(S, R, lerp(a0, a1, i / n))));
   return <>
     <g data-fx="rings">
       {[0.325, 0.46].map((k) => [[Math.PI, 2 * Math.PI, 0.10], [0, Math.PI, 0.26]].map(([a0, a1, op]) => <path key={`${k}-${a0}`} d={arc(k * S.W, a0, a1, 60)} fill="none" stroke="#c8ff00" strokeOpacity={op} />))}
       {[1, 2, 3, 4, 5].map((k) => <path key={`w${k}`} d={arc(S.W * (0.08 + k * 0.085), 0, Math.PI * 2, 72)} fill="none" stroke="#fff" strokeOpacity={r1((0.065 - k * 0.006) * 1000) / 1000} />)}
     </g>
-    <g data-fx="trails">
-      {TOOLS.map((t, i) => {
-        const e = endA(S, t, i), len = 0.55, [tx, ty] = ringPoint(S, e.R, e.a - len);
+    {/* pull lines: faint straight streaks from each logo's place back towards where it came from. They show only
+        while the logos are drawn in, so the end frame has none. */}
+    <g data-fx="trails" style={{ opacity: 0 }}>
+      {TOOLS.map((_, i) => {
+        const e = endPoint(size, i), [sx, sy] = startSlot(size, i), dx = sx * S.W - e.x, dy = sy * S.H - e.y;
+        const k = Math.min(1, (S.W * 0.2) / Math.hypot(dx, dy)), tx = e.x + dx * k, ty = e.y + dy * k;
         return <g key={i}>
           <defs><linearGradient id={`${uid}-tr${i}`} gradientUnits="userSpaceOnUse" x1={r1(tx)} y1={r1(ty)} x2={r1(e.x)} y2={r1(e.y)}>
-            <stop offset="0" stopColor="#c8ff00" stopOpacity="0" /><stop offset="1" stopColor="#c8ff00" stopOpacity={r1(0.55 * e.op * 100) / 100} />
+            <stop offset="0" stopColor="#c8ff00" stopOpacity="0" /><stop offset="1" stopColor="#c8ff00" stopOpacity=".4" />
           </linearGradient></defs>
-          <path d={arc(e.R, e.a - len, e.a, 24)} fill="none" stroke={`url(#${uid}-tr${i})`} strokeWidth={S.small ? 1.5 : 2} strokeLinecap="round" />
+          <path d={`M${r1(tx)} ${r1(ty)}L${r1(e.x)} ${r1(e.y)}`} fill="none" stroke={`url(#${uid}-tr${i})`} strokeWidth={S.small ? 1.2 : 1.6} strokeLinecap="round" />
         </g>;
       })}
     </g>
@@ -128,7 +163,7 @@ function Stage({ size, uid }) {
   return <figure className={`dxe-stage dxe-${size}`} role="img" aria-label={DESCRIPTION} data-size={size} style={{ aspectRatio: `${S.W} / ${S.H}` }}>
     <div className="dxe-spot" data-part="spot" style={{ top: px(cy) }} aria-hidden="true" />
     <svg className="dxe-fx" viewBox={`0 0 ${S.W} ${S.H}`} aria-hidden="true" focusable="false">
-      <GravityLines S={S} uid={uid} />
+      <GravityLines S={S} size={size} uid={uid} />
     </svg>
     <div className="dxe-socket" data-part="socket" style={{ top: px(cy), opacity: f.socket }} aria-hidden="true" />
     {f.chips.map((c, i) => <div key={`s${i}`} className="dxe-silo" data-silo={i} style={siloStyle(c)} aria-hidden="true" />)}
@@ -140,10 +175,40 @@ function Stage({ size, uid }) {
     <div className="dxe-lockup" style={{ top: px(lockupTop) }} aria-hidden="true">
       <div className="dxe-label" data-part="label">{LABEL}</div>
     </div>
-    {f.chips.map((c, i) => <div key={`c${i}`} className={`dxe-chip${c.lit ? ' is-lit' : ''}`} data-chip={i} style={chipStyle(c)} aria-hidden="true">
+    {f.chips.map((c, i) => <div key={`c${i}`} className={`dxe-chip${c.lit ? ' is-lit' : ''}`} data-chip={i} style={{ ...chipStyle(c), '--d': depth(size, i) }} aria-hidden="true">
       <img src={LOGOS + TOOLS[i].file} alt="" style={TOOLS[i].z ? { width: `${TOOLS[i].z * 100}%`, height: `${TOOLS[i].z * 100}%` } : undefined} draggable="false" />
     </div>)}
   </figure>;
+}
+
+// How far a logo drifts with the pointer, in stage pixels: the front of the ring moves most, the back least.
+export const depth = (size, i) => r1((STAGE[size].small ? 4 : 6) + 4 * endPoint(size, i).z);
+export const POINTER = '(hover: hover) and (pointer: fine)';
+
+// The light mouse reaction (GRE-6635): desktop and mouse only, never on touch or with reduced motion. The pointer's
+// place over the hero, from -1 to 1 each way, eases into --mx and --my on each stage; CSS turns them into a few
+// pixels of parallax (ring back, stone and logos forward) and a small tilt of the stone.
+function followPointer(el, stages) {
+  if (!window.matchMedia(POINTER).matches) return () => {};
+  const area = el.closest('section') || el;
+  let tx = 0, ty = 0, mx = 0, my = 0, raf = 0, last = 0;
+  const step = (now) => {
+    const k = 1 - Math.exp(-Math.min(now - (last || now), 50) / 160);
+    last = now; mx += (tx - mx) * k; my += (ty - my) * k;
+    stages.forEach((stage) => { stage.style.setProperty('--mx', mx.toFixed(3)); stage.style.setProperty('--my', my.toFixed(3)); });
+    raf = Math.abs(tx - mx) + Math.abs(ty - my) > 0.002 ? requestAnimationFrame(step) : 0;
+    if (!raf) last = 0;
+  };
+  const aim = (x, y) => { tx = x; ty = y; if (!raf) raf = requestAnimationFrame(step); };
+  const move = (e) => {
+    if (e.pointerType !== 'mouse') return;
+    const r = el.getBoundingClientRect();
+    aim(clamp((e.clientX - r.left) / r.width) * 2 - 1, clamp((e.clientY - r.top) / r.height) * 2 - 1);
+  };
+  const leave = () => aim(0, 0);
+  area.addEventListener('pointermove', move);
+  area.addEventListener('pointerleave', leave);
+  return () => { cancelAnimationFrame(raf); area.removeEventListener('pointermove', move); area.removeEventListener('pointerleave', leave); };
 }
 
 // Draws one frame straight onto the stage, so the motion runs without re-rendering React 60 times a second.
@@ -181,7 +246,8 @@ export function DxHeroEcosystem({ still = false }) {
       if (p < 1) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
-    return () => { cancelAnimationFrame(raf); stages.forEach((stage) => paint(stage, 1)); };
+    const unfollow = followPointer(el, stages);
+    return () => { cancelAnimationFrame(raf); unfollow(); stages.forEach((stage) => paint(stage, 1)); };
   }, [still]);
   return <div ref={root} className="dxe dxe-a">
     <Stage size="desktop" uid="dxead" />
@@ -209,6 +275,11 @@ export const css = `
 .dxe-chip{position:absolute;left:0;top:0;display:grid;place-items:center;border-radius:50%;transform-origin:50% 50%;background:linear-gradient(160deg,#fff 0%,#f4f6f2 55%,#e6eae3 100%);box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px rgba(14,22,17,.08),0 0 0 1px rgba(255,255,255,.14),0 0 0 5px rgba(255,255,255,.035),0 18px 30px -14px rgba(0,0,0,.8)}
 .dxe-chip.is-lit{box-shadow:inset 0 1px 0 #fff,inset 0 -2px 4px rgba(14,22,17,.08),0 0 0 1.5px rgba(200,255,0,.55),0 0 22px -4px rgba(200,255,0,.35),0 14px 28px -10px rgba(0,0,0,.75)}
 .dxe-chip img{display:block;width:56%;height:56%;object-fit:contain;user-select:none}
+.dxe-fx,.dxe-socket{translate:calc(var(--u) * var(--mx, 0) * -5) calc(var(--u) * var(--my, 0) * -4)}
+.dxe-spot{translate:calc(var(--u) * var(--mx, 0) * 14) calc(var(--u) * var(--my, 0) * 10)}
+.dxe-core{translate:calc(var(--u) * var(--mx, 0) * 5) calc(var(--u) * var(--my, 0) * 4)}
+.dxe-stone{transform:perspective(calc(var(--u) * 1100)) rotateY(calc(var(--mx, 0) * 7deg)) rotateX(calc(var(--my, 0) * -6deg))}
+.dxe-chip{translate:calc(var(--u) * var(--mx, 0) * var(--d, 0)) calc(var(--u) * var(--my, 0) * var(--d, 0))}
 .dxe-silo,.dxe-chip{will-change:transform,opacity}
 .dxe-mobile .dxe-socket{width:calc(var(--u) * 120);height:calc(var(--u) * 120)}
 .dxe-mobile .dxe-halo{width:calc(var(--u) * 220);height:calc(var(--u) * 220)}
@@ -216,5 +287,6 @@ export const css = `
 .dxe-mobile .dxe-plinth{width:calc(var(--u) * 130);height:calc(var(--u) * 18)}
 .dxe-mobile .dxe-label{font-size:calc(var(--u) * 8)}
 @media(max-width:1080px){.dxe{margin-right:0}}
+@media(prefers-reduced-motion:reduce){.dxe-fx,.dxe-socket,.dxe-spot,.dxe-core,.dxe-chip{translate:none}.dxe-stone{transform:none}}
 @media(max-width:600px){.dxe{max-width:none;justify-self:stretch}.dxe-desktop{display:none}.dxe-stage.dxe-mobile{display:block}}
 `;
