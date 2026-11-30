@@ -53,6 +53,11 @@ export const ISLANDS = {
   // and pointer reaction need script, which page HTML cannot carry; the markup is the end frame without it.
   'dx-hero-ecosystem': { component: 'DxHeroIsland', label: 'Consultancy hero', placeholder: 'AI and business tools pulled in onto rings around the stone: one ecosystem. Still with reduced motion.', height: 660,
     attributes: {} },
+  // GRE-6737: the booking page hero (John, 30 Nov): the live time-on-page chip and the tide arcs behind it.
+  'time-cost': { component: 'TimeCostIsland', label: 'Time on page', placeholder: 'A live clock of the time the visitor has spent on this page. Still with reduced motion.', height: 120,
+    attributes: { 'data-label': { prop: 'clockLabel', pattern: /^[A-Za-z0-9][A-Za-z0-9 ,.'’-]{0,39}$/ } } },
+  'tide-backdrop': { component: 'TideBackdropIsland', label: 'Tide backdrop', placeholder: 'Arcs of the tide of time, filling the section behind its words. Still with reduced motion.', height: 80,
+    attributes: {} },
   animation: { component: 'AnimationIsland', label: 'Animation', placeholder: 'A decorative background animation. Still with reduced motion.', height: 320,
     attributes: {
       'data-effect': enumRule('effect', ANIMATION_EFFECTS),
