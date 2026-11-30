@@ -65,7 +65,7 @@ export const PILLARS = [
 ]
 const FLOATING = [0, 2, 7]; // People, Innovation, Value
 export const pillarAngle = (k) => ((k + 1) * TAU) / (PILLARS.length + 1);
-const PILLAR_R = { desktop: 18, mobile: 15 };
+const PILLAR_R = { desktop: 18, mobile: 16 };
 // gs-ease, cubic-bezier(.16,1,.3,1), solved numerically
 export function ease(t) {
   if (t <= 0) return 0;
