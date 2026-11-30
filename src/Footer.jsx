@@ -33,7 +33,7 @@ export default function Footer({ order, onNavigate, logo, tagline, siteName, foo
           <a className="gsf-logo" href={hrefFor === hashHref ? '#' : hrefFor(order[0])} aria-label={`${brandName}, home`} onClick={(e) => { e.preventDefault(); onNavigate(order[0]); }}><picture>{logoSrc === LOGO && <source type="image/webp" srcSet={LOGO_WEBP} />}<img src={logoSrc} alt={brandName} width="800" height="160" loading="lazy" decoding="async" onError={(e) => { e.currentTarget.style.display = 'none'; }} /></picture></a>
           <p className="gsf-tag">{tagline || BRAND_TAGLINE}</p>
           <a className="gsf-mail" href={safeMailto(mail)}>{mail}</a>
-          <a className="gsf-cta" href="/contact">Begin the conversation</a>
+          <a className="gsf-cta" href="/contact">Begin Your Transformation</a>
         </div>
         <nav className="gsf-nav" aria-label="Footer">
           {GROUPS.map(([title, links]) => (
