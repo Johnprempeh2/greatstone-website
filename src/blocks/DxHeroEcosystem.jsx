@@ -31,7 +31,7 @@ export const TOOLS = [
   { name: 'HubSpot', file: 'hubspot.png', ring: 1 }, { name: 'Google Drive', file: 'google-drive.svg', ring: 1 },
 ];
 
-export const DESCRIPTION = 'Twelve separate AI and business tools, including Claude, ChatGPT, Gemini, Microsoft Copilot, Perplexity, Midjourney, Microsoft Teams and Excel, are pulled inwards and settle on two rings around the Greatstone stone, inside a security ring with a shield: one ecosystem.';
+export const DESCRIPTION = 'Twelve separate AI and business tools, including Claude, ChatGPT, Gemini, Microsoft Copilot, Perplexity, Midjourney, Microsoft Teams and Excel, are pulled inwards and settle on two rings around the Greatstone stone, inside a security ring with a shield and the eight Greatstone pillars, People, Communication, Innovation, Data, Customer, Competition, Technology and Value: one ecosystem.';
 
 // Geometry from Prism's prototype (hero.html). Every number is in stage pixels; CSS scales the stage to its column.
 // orbits: the two logo rings as a share of W, drawn in a little from Prism's 0.325 and 0.46 so the security ring fits
@@ -50,6 +50,22 @@ const clamp = (t) => Math.max(0, Math.min(1, t));
 const r1 = (n) => Math.round(n * 10) / 10;
 const r2 = (n) => Math.round(n * 100) / 100;
 const TAU = Math.PI * 2;
+// The eight Greatstone pillars on the security ring (John, 30 Nov: "add the pillar icons to this"), the same icons as
+// the Method's pillar panel, spaced evenly round the ring with the shield at 12 o'clock: the pillars hold the tools
+// together. Lime line icons on dark discs like the shield, so they never read as tool logos. Three drift gently (CSS).
+export const PILLARS = [
+  { name: 'People', svg: '<circle cx="9" cy="8" r="3.5" fill="currentColor" fill-opacity=".2"></circle><path d="M2.75 20a6.25 6.25 0 0 1 12.5 0"></path><path d="M15.25 4.6a3.5 3.5 0 0 1 0 6.8"></path><path d="M17.75 14.1A6.25 6.25 0 0 1 21.25 20"></path>' },
+  { name: 'Communication', svg: '<path d="M12 3.75c4.7 0 8.5 3.25 8.5 7.25s-3.8 7.25-8.5 7.25c-1 0-1.95-.14-2.85-.4L4.25 19.75l1.4-3.75C4.3 14.7 3.5 12.95 3.5 11c0-4 3.8-7.25 8.5-7.25z" fill="currentColor" fill-opacity=".2"></path><circle cx="8.25" cy="11" r="1" fill="currentColor" stroke="none"></circle><circle cx="12" cy="11" r="1" fill="currentColor" stroke="none"></circle><circle cx="15.75" cy="11" r="1" fill="currentColor" stroke="none"></circle>' },
+  { name: 'Innovation', svg: '<path d="M10 4l1.55 4.6a3 3 0 0 0 1.85 1.85L18 12l-4.6 1.55a3 3 0 0 0-1.85 1.85L10 20l-1.55-4.6a3 3 0 0 0-1.85-1.85L2 12l4.6-1.55a3 3 0 0 0 1.85-1.85z" fill="currentColor" fill-opacity=".2"></path><path d="M18.5 2.75v4.5M16.25 5h4.5"></path><path d="M19.5 17.5v3M18 19h3"></path>' },
+  { name: 'Data', svg: '<ellipse cx="12" cy="6" rx="7.5" ry="2.75" fill="currentColor" fill-opacity=".2"></ellipse><path d="M4.5 6v12c0 1.52 3.36 2.75 7.5 2.75s7.5-1.23 7.5-2.75V6"></path><path d="M4.5 12c0 1.52 3.36 2.75 7.5 2.75s7.5-1.23 7.5-2.75"></path>' },
+  { name: 'Customer', svg: '<circle cx="12" cy="12" r="9.25"></circle><circle cx="12" cy="9.75" r="3.25" fill="currentColor" fill-opacity=".2"></circle><path d="M6.4 18.6a6.75 6.75 0 0 1 11.2 0"></path>' },
+  { name: 'Competition', svg: '<path d="M9 20.5V12h6v8.5" fill="currentColor" fill-opacity=".2"></path><path d="M3.5 20.5V15.5H9M15 14h5.5v6.5M2.75 20.5h18.5"></path><path d="M12.00 3.20L12.76 5.15L14.85 5.27L13.24 6.60L13.76 8.63L12.00 7.50L10.24 8.63L10.76 6.60L9.15 5.27L11.24 5.15z" fill="currentColor" stroke-width="1"></path>' },
+  { name: 'Technology', svg: '<rect x="5.5" y="5.5" width="13" height="13" rx="2.75"></rect><rect x="9" y="9" width="6" height="6" rx="1.25" fill="currentColor" fill-opacity=".2"></rect><path d="M9.5 2.5v3M14.5 2.5v3M9.5 18.5v3M14.5 18.5v3M2.5 9.5h3M2.5 14.5h3M18.5 9.5h3M18.5 14.5h3"></path>' },
+  { name: 'Value', svg: '<path d="M6.5 4h11L21 9H3z" fill="currentColor" fill-opacity=".2"></path><path d="M6.5 4h11L21 9l-9 11L3 9z"></path><path d="M3 9h18M9.5 4 8 9l4 11 4-11-1.5-5"></path>' },
+]
+const FLOATING = [0, 2, 7]; // People, Innovation, Value
+export const pillarAngle = (k) => ((k + 1) * TAU) / (PILLARS.length + 1);
+const PILLAR_R = { desktop: 18, mobile: 15 };
 // gs-ease, cubic-bezier(.16,1,.3,1), solved numerically
 export function ease(t) {
   if (t <= 0) return 0;
@@ -221,6 +237,18 @@ function SecurityRing({ S, size, f }) {
         <path d="M-3.2 0.2 L-0.8 2.7 L3.6 -2.1" fill="none" stroke="#c8ff00" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" />
       </g>
     </g>
+    {PILLARS.map((pl, k) => {
+      const th = pillarAngle(k), [x, y] = ringPt(S, R, th), r = PILLAR_R[size], ic = (r * 1.15) / 24;
+      return <g key={pl.name} transform={`translate(${r1(x)} ${r1(y)})`}>
+        <g className="dxe-pillar" data-pillar={r2(th)} aria-label={pl.name} style={railStyle(railShown(S, th, f.ring))}>
+          <g className={FLOATING.includes(k) ? `dxe-float dxe-float-${FLOATING.indexOf(k)}` : undefined}>
+            <title>{pl.name}</title>
+            <circle r={r} fill="#0f1a14" stroke="#c8ff00" strokeWidth="1.4" strokeOpacity=".85" />
+            <g transform={`translate(${r1(-12 * ic)} ${r1(-12 * ic)}) scale(${r2(ic)})`} fill="none" stroke="#c8ff00" color="#c8ff00" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" dangerouslySetInnerHTML={{ __html: pl.svg }} />
+          </g>
+        </g>
+      </g>;
+    })}
   </>;
 }
 
@@ -331,6 +359,7 @@ function paint(stage, p, t) {
   set('[data-fx="rings"]', { opacity: f.rings });
   set('[data-fx="trails"]', { opacity: f.trails });
   set('[data-part="badge"]', badgeStyle(S, f.badge));
+  stage.querySelectorAll('[data-pillar]').forEach((el) => Object.assign(el.style, railStyle(railShown(S, +el.dataset.pillar, f.ring))));
   stage.querySelectorAll('[data-rail]').forEach((el) => Object.assign(el.style, railStyle(railShown(S, +el.dataset.rail, f.ring))));
   stage.querySelectorAll('[data-arm]').forEach((el) => { el.style.strokeDashoffset = String(r2(1 - f.ring)); });
 }
@@ -370,7 +399,9 @@ export const css = `
 .dxe-stage.dxe-mobile{--u:calc(100cqw / 350);display:none}
 .dxe-fx{position:absolute;inset:0;width:100%;height:100%;overflow:hidden;-webkit-mask-image:radial-gradient(closest-side,#000 70%,transparent);mask-image:radial-gradient(closest-side,#000 70%,transparent)}
 .dxe-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:5;pointer-events:none}
-.dxe-rail,.dxe-badge{transform-box:fill-box;transform-origin:center}
+.dxe-rail,.dxe-badge,.dxe-pillar{transform-box:fill-box;transform-origin:center}
+@keyframes dxe-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+@media(prefers-reduced-motion:no-preference){.dxe-float-0{animation:dxe-float 6.5s ease-in-out infinite}.dxe-float-1{animation:dxe-float 8s ease-in-out -3s infinite}.dxe-float-2{animation:dxe-float 7.2s ease-in-out -5.5s infinite}}
 .dxe-spot{position:absolute;left:50%;width:120%;height:120%;transform:translate(-50%,-50%);pointer-events:none;background:radial-gradient(closest-side,rgba(27,80,57,.62),rgba(14,49,34,.32) 45%,transparent 75%)}
 .dxe-socket{position:absolute;left:50%;width:calc(var(--u) * 190);height:calc(var(--u) * 190);transform:translate(-50%,-50%);border-radius:50%;border:1px dashed rgba(255,255,255,.12);z-index:1}
 .dxe-core{position:absolute;left:50%;display:flex;flex-direction:column;align-items:center;z-index:20}
