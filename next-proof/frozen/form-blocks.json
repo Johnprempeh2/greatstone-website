@@ -2319,24 +2319,24 @@
     "failedBody": "Please email us at",
     "subjectPrefix": "Enquiry",
     "anchorId": "enquiry",
-    "asideKicker": "What happens next",
-    "asideHeading": "A considered reply, not a sales sequence.",
-    "asideBody": "Every enquiry is read by the team. We reply with a view on whether we can genuinely help, and say so plainly when we cannot.",
+    "asideKicker": "Why a deep dive",
+    "asideHeading": "We don’t advise. We become your foundation.",
+    "asideBody": "A deep dive isn’t a sales call dressed up. It’s the first hour of the work: us assessing how you actually run, against the eight pillars of our method, so the time we hand back is real and measured.",
     "asidePoints": [
       {
         "icon": "check",
-        "title": "Read by the team",
-        "text": "Not routed into an automated nurture sequence."
+        "title": "Eight pillars, one honest score",
+        "text": "We assess your whole operation, not the symptom you walked in with."
       },
       {
         "icon": "clock",
-        "title": "A considered response",
-        "text": "We would rather reply well than reply instantly."
+        "title": "Hours quantified, not promised",
+        "text": "You leave knowing exactly where the time goes, and where it comes back."
       },
       {
         "icon": "scan",
-        "title": "No obligation",
-        "text": "A conversation is a conversation. Nothing follows it unless you want it to."
+        "title": "No stone unturned",
+        "text": "We look everywhere the hours hide, even the places you’ve stopped checking."
       }
     ],
     "interestLabel": "What are you interested in? (optional)",
