@@ -13,6 +13,7 @@ import { getSession, onAuth } from '../src/store/customerAuth.mjs';
 import { StoneSymbol, css as heroCss } from '../src/blocks/Hero.jsx';
 import { DxHeroEcosystem, css as dxHeroCss } from '../src/blocks/DxHeroEcosystem.jsx';
 import { ContainedMotion, css as containedMotionCss } from '../src/blocks/ContainedMotion.jsx';
+import { TimeCostChip, css as timeCounterCss } from '../src/blocks/TimeCounter.jsx';
 import { createMotionCoordinator } from '../next-proof/motion-runtime.mjs';
 import { UserIcon } from '../src/Header.jsx';
 import { Search } from '../src/blocks/icons.jsx';
@@ -30,6 +31,7 @@ export const islandCss = `
 .gs-island-stone .b-hero-stone{display:block}
 .gs-island-animation{position:relative;isolation:isolate;overflow:hidden;min-height:320px;border-radius:16px}
 .gs-island-animation .gs-contained-motion{mask-image:none}
+.gs-island-tide{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none}
 `;
 
 // One basket drawer serves every quote island on the page; the first island mounted owns it.
@@ -142,6 +144,26 @@ export function StoneIsland({ size = 'hero' }) {
 // GRE-6664: the /consultancy hero. The page's own CSS lays it beside the intro, as the DxConsultancyMethod block does.
 export function DxHeroIsland() {
   return <><style>{dxHeroCss}</style><DxHeroEcosystem /></>;
+}
+
+// GRE-6737: the booking page's live time-on-page chip, from the TimeCounter block. The page HTML holds the words around it.
+export function TimeCostIsland({ clockLabel = 'on this page' }) {
+  return <><style>{timeCounterCss}</style><TimeCostChip reveal={false} label={<span className="b-tc-label">{clockLabel}</span>} /></>;
+}
+
+// GRE-6737: the 2D "tide of time" arcs behind the booking page hero. It fills its positioned parent; the canvas
+// module loads after mount, paints one still frame with reduced motion, and pauses while the tab is hidden.
+export function TideBackdropIsland() {
+  const host = useRef(null);
+  useEffect(() => {
+    let tide;
+    let cancelled = false;
+    import('../src/lib/tideMount.js').then(({ mountTide }) => {
+      if (!cancelled && host.current) tide = mountTide(host.current, {});
+    }).catch(() => {});
+    return () => { cancelled = true; tide?.destroy(); };
+  }, []);
+  return <><style>{islandCss}</style><div ref={host} className="gs-island-tide" aria-hidden="true" /></>;
 }
 
 // A decorative background animation in its own box. The shared motion coordinator decides still or
