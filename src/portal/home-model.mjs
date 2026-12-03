@@ -10,3 +10,15 @@ export function currentClientActions(docs = [], acceptances = [], email, snapsho
       detail: 'Send the requested information', href: '#portal/deep-dive' }));
   return [...requests, ...documentActions];
 }
+
+const KIND_LABEL = { working: 'In progress', review: 'In review', done: 'Complete', cancelled: 'Closed' };
+
+// The stage is GSAM's, as pushed in the v2 organisation snapshot: show its name, decide by its kind, and never
+// work one out of documents, files or interview progress. A v1 snapshot carries no stage.
+export function engagementStageView(snapshot) {
+  const stage = snapshot?.engagementStage;
+  if (!stage || !KIND_LABEL[stage.kind] || typeof stage.name !== 'string' || !stage.name.trim()) return null;
+  const updated = Date.parse(stage.updatedAt);
+  return { name: stage.name, kind: stage.kind, status: KIND_LABEL[stage.kind],
+    updatedAt: Number.isNaN(updated) ? null : new Date(updated).toISOString() };
+}

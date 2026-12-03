@@ -21,11 +21,11 @@ test('the real editor hello-ack payload speaks the shared schema', () => {
     engine: baked.release.engine, mode: 'editor', liveData: baked.pages[0].data, editorMessages: [],
     motion: { blocks: [{ type: 'Hero', label: 'Hero' }] } });
   matches('editor-hello-ack', payload);
-  assert.equal(payload.siteContract, 1);
+  assert.equal(payload.siteContract, 3);
 });
 
 test('the real /_release response builder speaks the shared schema', () => {
   const payload = releaseReport({ release: baked, source: 'baked', refused: null }, baked.release.engine, [1]);
   matches('release-answer', payload);
-  assert.equal(payload.siteContract, 1);
+  assert.equal(payload.siteContract, 3);
 });
