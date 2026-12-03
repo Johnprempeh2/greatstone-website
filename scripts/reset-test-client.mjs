@@ -88,7 +88,7 @@ export async function preflight(client) {
   if (!(await one('SELECT 1 FROM organisations WHERE id = $1', [ORG])).length) fail('the site tenant is missing');
   if (!(await one(`SELECT 1 FROM information_schema.columns
       WHERE table_schema = 'public' AND table_name = 'customers' AND column_name = 'is_test_client'`)).length) {
-    fail('migration 081 (test client marker) is not applied');
+    fail('migration 082 (test client marker) is not applied');
   }
   for (const c of await one('SELECT id, org_id, slug, is_test_client FROM customers WHERE id = $1 OR (org_id = $2 AND slug = $3)',
     [customerId, ORG, contract.customer.slug])) {

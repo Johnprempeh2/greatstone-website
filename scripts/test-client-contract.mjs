@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 
-export const fixture = JSON.parse(readFileSync(new URL('../contracts/greatstone-test-client.json', import.meta.url), 'utf8'));
+export const fixture = JSON.parse(readFileSync(new URL('./greatstone-test-client.json', import.meta.url), 'utf8'));
 
 export function assertTestClientContract(value) {
   if (value?.version !== 1 || value.customer?.slug !== 'greatstone-test-client' ||
