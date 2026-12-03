@@ -1,0 +1,739 @@
+{
+ "version": 1,
+ "date": "2026-11-07",
+ "headline": "Claude Code v2.1.319 tightens auto mode for unattended runs; Perplexity and DigitalOcean ship standing and supervised agents",
+ "boards": [
+  {
+   "board": "ai_systems",
+   "date": "2026-11-07",
+   "comparedTo": "2026-10-31",
+   "entries": [
+    {
+     "rank": 1,
+     "name": "Le Chat / Vibe",
+     "maker": "Mistral",
+     "score": 100,
+     "url": "https://mistral.ai/pricing/",
+     "domain": "mistral.ai",
+     "verdict": "7 Nov: 100 unchanged. Pricing (SSO, audit, connectors, self-hosting), Large 4 release and model docs reopened; all five components still evidenced. No Mistral launch in the window.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 2,
+     "name": "Perplexity",
+     "maker": "Perplexity",
+     "score": 100,
+     "url": "https://www.perplexity.ai/hub/blog/perplexity-computer-now-runs-fully-local-on-mac",
+     "domain": "perplexity.ai",
+     "verdict": "7 Nov: 100 unchanged. Enterprise Pro, billing FAQ and local Mac pages reopened. Teammates (6 Nov) reinforce useful work, already 20; local Computer now needs app 26.42.0 or later.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 3,
+     "name": "Kimi",
+     "maker": "Moonshot AI",
+     "score": 100,
+     "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+     "domain": "kimi.com",
+     "verdict": "7 Nov: 100 unchanged. K3.1 Pro weights still public and ungated on Moonshot's Hugging Face (checked 7 Nov); business, API and price pages reopened.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 10
+     }
+    },
+    {
+     "rank": 4,
+     "name": "Claude",
+     "maker": "Anthropic",
+     "score": 90,
+     "url": "https://claude.com/pricing",
+     "domain": "anthropic.com",
+     "verdict": "7 Nov: 90 unchanged. Project tags for cost codes (6 Nov, beta) add to price and governance, both already 20. Deployment stays 10: hosted only, no current flagship weights.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 5,
+     "name": "Gemini",
+     "maker": "Google",
+     "score": 90,
+     "url": "https://docs.cloud.google.com/gemini/enterprise/docs",
+     "domain": "google.com",
+     "verdict": "7 Nov: 90 unchanged. Enterprise docs and quotas pages reopened. Embedding preview routing (6 Nov) is housekeeping. Deployment stays 10: hosted only.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 6,
+     "name": "ChatGPT",
+     "maker": "OpenAI",
+     "score": 90,
+     "url": "https://chatgpt.com/business/",
+     "domain": "openai.com",
+     "verdict": "7 Nov: 90 unchanged. Business page and FAQ reopened (FAQ via reader). The 6 Nov Hacktron security partnership changes no component. Deployment stays 10: hosted only.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 7,
+     "name": "Grok",
+     "maker": "xAI",
+     "score": 90,
+     "url": "https://x.ai/grok/business",
+     "domain": "x.ai",
+     "verdict": "7 Nov: 90 unchanged. Business page (now titled SpaceXSI for Business) still lists SSO, SCIM and connectors; read via reader. Deployment stays 10: hosted only.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 8,
+     "name": "Copilot",
+     "maker": "Microsoft",
+     "score": 90,
+     "url": "https://www.microsoft.com/en-us/copilot/pricing/business",
+     "domain": "microsoft.com",
+     "verdict": "7 Nov: 90 unchanged. Business pricing reopened. Fair-use caps on unlicensed Copilot Chat (large organisations from 9 Nov) do not change licensed Business terms. Deployment 10.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 9,
+     "name": "DeepSeek",
+     "maker": "DeepSeek",
+     "score": 80,
+     "url": "https://api-docs.deepseek.com/news/news261017/",
+     "domain": "deepseek.com",
+     "verdict": "7 Nov: 80 unchanged. Newest release still V4.1 Flash 1017 (17 Oct). Governance stays 0: no central member administration page found.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 10,
+     "name": "Qwen",
+     "maker": "Alibaba",
+     "score": 80,
+     "url": "https://www.alibabacloud.com/help/en/model-studio/permission-management-overview",
+     "domain": "qwen.ai",
+     "verdict": "7 Nov: 80 unchanged. Model Studio notes newest entry 27 Oct; no Qwen4. Useful work stays 10 and deployment 10.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 11,
+     "name": "Meta AI",
+     "maker": "Meta",
+     "score": 50,
+     "url": "https://about.fb.com/news/2026/10/introducing-muse-wonder-models/",
+     "domain": "meta.com",
+     "verdict": "7 Nov: 50 unchanged. Muse Wonder Full still has no published price on Artificial Analysis; governance and price stay 0. Muse Spark Open weights date from 15 Oct, not the flagship.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    }
+   ]
+  },
+  {
+   "board": "frontier_models",
+   "date": "2026-11-07",
+   "comparedTo": "2026-10-31",
+   "entries": [
+    {
+     "rank": 1,
+     "name": "Gemini",
+     "maker": "Google",
+     "flagship": "Gemini 4 Carbon (high)",
+     "score": 60,
+     "url": "https://artificialanalysis.ai/models/gemini-4-carbon",
+     "domain": "google.com",
+     "verdict": "7 Nov: 60 unchanged (60.03, Index v5.0.1). Speed 67.9 to 66.3 tokens/s, a routine observation. Price 4/20 unchanged.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 1
+     },
+     "specs": {
+      "speed": 66.3,
+      "context": "1M",
+      "priceIn": 4,
+      "priceOut": 20
+     }
+    },
+    {
+     "rank": 2,
+     "name": "Claude",
+     "maker": "Anthropic",
+     "flagship": "Claude Opus 5.5 (max, default fallback)",
+     "score": 59,
+     "url": "https://artificialanalysis.ai/models/claude-opus-5-5",
+     "domain": "anthropic.com",
+     "verdict": "7 Nov: 59 unchanged (59.11). Speed 105.5 to 115.6 tokens/s on Anthropic's endpoint, an observation, not a controlled test. Price 4/20.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 1
+     },
+     "specs": {
+      "speed": 115.6,
+      "context": "1M",
+      "priceIn": 4,
+      "priceOut": 20
+     }
+    },
+    {
+     "rank": 3,
+     "name": "ChatGPT",
+     "maker": "OpenAI",
+     "flagship": "GPT-6 Astra (max)",
+     "score": 57,
+     "url": "https://artificialanalysis.ai/models/gpt-6-astra",
+     "domain": "openai.com",
+     "verdict": "7 Nov: 57 unchanged (56.85). Speed 42.7 to 41.5 tokens/s, a routine observation. Price 10/50. Context kept at 1.05M from OpenAI's spec.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "specs": {
+      "speed": 41.5,
+      "context": "1.05M",
+      "priceIn": 10,
+      "priceOut": 50
+     }
+    },
+    {
+     "rank": 4,
+     "name": "Meta AI",
+     "maker": "Meta",
+     "flagship": "Muse Wonder Full (max)",
+     "score": 50,
+     "url": "https://artificialanalysis.ai/models/muse-wonder-full",
+     "domain": "meta.com",
+     "verdict": "7 Nov: 50 unchanged (50.08). Speed newly published at 56.7 tokens/s (median, one host): data availability, not a gain. Price still unpublished.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "specs": {
+      "speed": 56.7,
+      "context": "1M"
+     }
+    },
+    {
+     "rank": 5,
+     "name": "Kimi",
+     "maker": "Moonshot AI",
+     "flagship": "Kimi K3.1 Pro (AA reasoning configuration)",
+     "score": 46,
+     "url": "https://artificialanalysis.ai/models/kimi-k3-1-pro",
+     "domain": "kimi.com",
+     "verdict": "7 Nov: 46 unchanged (46.45). Speed 33.3 to 33.4 tokens/s. Price 2/10. Weights public.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "specs": {
+      "speed": 33.4,
+      "context": "1M",
+      "priceIn": 2,
+      "priceOut": 10
+     }
+    },
+    {
+     "rank": 6,
+     "name": "Grok",
+     "maker": "xAI",
+     "flagship": "Grok 4.7 (xhigh)",
+     "score": 35,
+     "url": "https://artificialanalysis.ai/models/grok-4-7",
+     "domain": "x.ai",
+     "verdict": "7 Nov: 35 unchanged (35.49). Speed 71.2 to 73.2 tokens/s, a routine observation. Price 2/6, 500k context.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 1
+     },
+     "specs": {
+      "speed": 73.2,
+      "context": "500k",
+      "priceIn": 2,
+      "priceOut": 6
+     }
+    },
+    {
+     "rank": 7,
+     "name": "Qwen",
+     "maker": "Alibaba",
+     "flagship": "Qwen3.8 Max (0902)",
+     "score": 34,
+     "url": "https://artificialanalysis.ai/models/qwen3-8-max",
+     "domain": "qwen.ai",
+     "verdict": "7 Nov: 34 unchanged (33.65). Speed 46.4 to 47.3 tokens/s. Price 2/6. Qwen4 still not released.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "specs": {
+      "speed": 47.3,
+      "context": "984k",
+      "priceIn": 2,
+      "priceOut": 6
+     }
+    },
+    {
+     "rank": 8,
+     "name": "DeepSeek",
+     "maker": "DeepSeek",
+     "flagship": "DeepSeek V4.1 Flash 1017 (max)",
+     "score": 33,
+     "url": "https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017",
+     "domain": "deepseek.com",
+     "verdict": "7 Nov: 33 unchanged (32.59). Speed 171.5 to 170.8 tokens/s. Price 0.3/1.2. No newer release than 17 Oct.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 1
+     },
+     "specs": {
+      "speed": 170.8,
+      "context": "1M",
+      "priceIn": 0.3,
+      "priceOut": 1.2
+     }
+    },
+    {
+     "rank": 9,
+     "name": "Le Chat / Vibe",
+     "maker": "Mistral",
+     "flagship": "Mistral Large 4 (high)",
+     "score": 26,
+     "url": "https://artificialanalysis.ai/models/mistral-large-4",
+     "domain": "mistral.ai",
+     "verdict": "7 Nov: 26 unchanged (26.12). Speed 110.7 to 97.2 tokens/s on Mistral's endpoint, an observation, not a controlled test. Price 0.7/2.1.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "specs": {
+      "speed": 97.2,
+      "context": "1M",
+      "priceIn": 0.7,
+      "priceOut": 2.1
+     }
+    }
+   ]
+  },
+  {
+   "board": "tools_agents",
+   "date": "2026-11-07",
+   "comparedTo": "2026-10-31",
+   "entries": [
+    {
+     "rank": 1,
+     "name": "OpenHands",
+     "maker": "OpenHands",
+     "score": 100,
+     "url": "https://www.openhands.dev/pricing",
+     "domain": "openhands.dev",
+     "verdict": "7 Nov: 100 unchanged. v1.37.0 (6 Nov) adds automation diagrams and chat fixes; components already 20. Pricing and cloud docs reopened.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 2,
+     "name": "Kilo Code",
+     "maker": "Kilo",
+     "score": 100,
+     "url": "https://kilo.ai/pricing",
+     "domain": "kilo.ai",
+     "verdict": "7 Nov: 100 unchanged. Newest stable still v7.8.27 (5 Nov). Pricing and leaderboard pages reopened.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 3,
+     "name": "Cursor",
+     "maker": "Anysphere",
+     "score": 100,
+     "url": "https://cursor.com/pricing",
+     "domain": "cursor.com",
+     "verdict": "7 Nov: 100 unchanged. Voice chat with agents (6 Nov, Grok Voice) adds to useful work and integrations, both already 20. Pricing and docs reopened.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 4,
+     "name": "Devin",
+     "maker": "Cognition",
+     "score": 100,
+     "url": "https://devin.ai/pricing",
+     "domain": "devin.ai",
+     "verdict": "7 Nov: 100 unchanged. Pricing page reopened; no new Devin release found in the window.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 5,
+     "name": "Manus",
+     "maker": "Manus",
+     "score": 100,
+     "url": "https://manus.im/blog/introducing-manus-2-0",
+     "domain": "manus.im",
+     "verdict": "7 Nov: 100 unchanged. Manus 2.0, API v2, team plan and pricing pages reopened; 6 Nov blog posts are guides, not product changes.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 6,
+     "name": "Replit Agent",
+     "maker": "Replit",
+     "score": 100,
+     "url": "https://replit.com/blog/bring-your-own-cloud",
+     "domain": "replit.com",
+     "verdict": "7 Nov: 100 unchanged. BYOC still a private preview; enterprise and AI billing pages reopened. 6 Nov changelog posted, no component change found.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 7,
+     "name": "Hermes Agent",
+     "maker": "Nous Research",
+     "score": 100,
+     "url": "https://portal.nousresearch.com/business",
+     "domain": "nousresearch.com",
+     "verdict": "7 Nov: 100 unchanged. Business page still lists owner and admin roles and per-member spend caps. Newest stable v0.23.0 (5 Nov); 6 Nov build is a canary.",
+     "movement": {
+      "rankDelta": 1,
+      "scoreDelta": 10
+     }
+    },
+    {
+     "rank": 8,
+     "name": "Cline",
+     "maker": "Cline",
+     "score": 90,
+     "url": "https://cline.bot/pricing",
+     "domain": "cline.bot",
+     "verdict": "7 Nov: 90 unchanged. No stable release since v4.1.26 (26 Oct), only desktop nightlies. Price stays 10: inference costs still lack a common published tariff.",
+     "movement": {
+      "rankDelta": -1,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 9,
+     "name": "Lovable",
+     "maker": "Lovable",
+     "score": 90,
+     "url": "https://lovable.dev/pricing",
+     "domain": "lovable.dev",
+     "verdict": "7 Nov: 90 unchanged. Pricing and credits pages reopened. Deployment stays 10: authoring still runs on the hosted service.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 10,
+     "name": "OpenClaw",
+     "maker": "OpenClaw",
+     "score": 80,
+     "url": "https://docs.openclaw.ai/start/why-openclaw/identity-and-roles",
+     "domain": "openclaw.ai",
+     "verdict": "7 Nov: 80 unchanged. Newest stable release still 2026.11.1 (5 Nov). No hosted service or pricing page: deployment and price stay 10.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    },
+    {
+     "rank": 11,
+     "name": "Bernstein",
+     "maker": "Bernstein",
+     "score": 70,
+     "url": "https://bernstein.run/",
+     "domain": "bernstein.run",
+     "verdict": "7 Nov: 70 unchanged. Site still lists v3.24.1. No central member administration or tariff: governance, deployment and price stay 10.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     }
+    }
+   ]
+  }
+ ],
+ "news": [
+  {
+   "headline": "Claude Code v2.1.319 changes auto mode behind gateways and adds a deny-instead-of-prompt setting for unattended runs",
+   "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.319",
+   "sourceName": "GitHub (anthropics/claude-code)",
+   "domain": "anthropic.com",
+   "tag": "Anthropic · Agents",
+   "date": "2026-11-06",
+   "lead": true,
+   "verdict": "The most important release for anyone running Claude Code without a person watching: auto mode now refuses unchecked calls behind gateways, and a new setting stops runs waiting on prompts.",
+   "points": [
+    "With telemetry or feature flags off, including behind LLM gateways, calls the server cannot check are now asked about or denied.",
+    "New permissions.denyInsteadOfPrompting denies a tool call that would wait on a prompt, and the turn continues.",
+    "claude -p now exits 1, not 0, when auto mode refused actions because no safety check was available."
+   ],
+   "image": {
+    "src": "/assets/intel/news/7cf21137c37e547b.webp",
+    "alt": "Claude Code v2.1.319 changes auto mode behind gateways and adds a deny-instead-of-prompt setting for unattended runs"
+   }
+  },
+  {
+   "headline": "Claude Enterprise lets admins tag projects with cost codes and see spend by tag (beta)",
+   "url": "https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags",
+   "sourceName": "Claude Help Centre",
+   "domain": "claude.com",
+   "tag": "Anthropic · Enterprise",
+   "date": "2026-11-06",
+   "verdict": "Useful for firms that bill AI use back to clients or departments, but the exclusions mean many UK and regulated tenants cannot use it yet.",
+   "points": [
+    "Projects can carry codes the organisation already uses, such as a charge code or client-matter number.",
+    "Not available with HIPAA configuration, customer-managed keys, zero data retention, or data stored outside the US.",
+    "Tags only work inside projects; work outside a project gets no tag."
+   ],
+   "image": {
+    "src": "/assets/intel/news/b2ae6cec025476ba.webp",
+    "alt": "Claude Enterprise lets admins tag projects with cost codes and see spend by tag (beta)"
+   }
+  },
+  {
+   "headline": "Perplexity launches Teammates, long-running work agents, plus a fully local Computer mode on Mac",
+   "url": "https://www.perplexity.ai/changelog/teammates-fully-local-computer-on-mac-and-voice-mode",
+   "sourceName": "Perplexity",
+   "domain": "perplexity.ai",
+   "tag": "Perplexity · Agents",
+   "date": "2026-11-06",
+   "points": [
+    "Teammates take an ongoing job, plan it, run tasks in parallel and follow through; first on web for Max subscribers.",
+    "Each teammate runs in a separate environment, with browser sessions kept apart from other teammates.",
+    "Fully local Computer on Mac: Pro, Max and Enterprise, app 26.42.0 or later, 36 GB unified memory recommended."
+   ],
+   "image": {
+    "src": "/assets/intel/news/a22694d6ade91775.webp",
+    "alt": "Perplexity launches Teammates, long-running work agents, plus a fully local Computer mode on Mac"
+   }
+  },
+  {
+   "headline": "DigitalOcean launches Cuttlefish, an iPhone app to watch and approve agent runs on its Managed Agents",
+   "url": "https://www.digitalocean.com/blog/introducing-cuttlefish",
+   "sourceName": "DigitalOcean",
+   "domain": "digitalocean.com",
+   "tag": "DigitalOcean · Agent ops",
+   "date": "2026-11-05",
+   "points": [
+    "Native iPhone app to follow live agent sessions, approve or deny tool calls, and steer or stop a run.",
+    "Works with Claude Code, Codex CLI, OpenCode, OpenHands, Hermes, LangGraph and CrewAI on Managed Agents.",
+    "Managed Agents is a public preview; Box Mount for Managed Agents is a private preview."
+   ],
+   "image": {
+    "src": "/assets/intel/news/99b30dd521160177.webp",
+    "alt": "DigitalOcean launches Cuttlefish, an iPhone app to watch and approve agent runs on its Managed Agents"
+   }
+  },
+  {
+   "headline": "Cursor adds realtime voice calls with its coding agents, running on Grok Voice",
+   "url": "https://cursor.com/changelog/voice-chat",
+   "sourceName": "Cursor",
+   "domain": "cursor.com",
+   "tag": "Cursor · Coding agents",
+   "date": "2026-11-06",
+   "verdict": "Voice supervision of coding agents is now a shipping feature in a major editor, and it relies on xAI as a supplier.",
+   "points": [
+    "Users can talk with agents in a realtime voice call: describe a change, ask for status, hear progress.",
+    "Works in the Agents Window, the IDE, on web and in Cursor for iOS.",
+    "Runs on Grok Voice; with Privacy Mode on, voice chat runs with zero data retention."
+   ],
+   "image": {
+    "src": "/assets/intel/news/c9e260814e66b368.webp",
+    "alt": "Cursor adds realtime voice calls with its coding agents, running on Grok Voice"
+   }
+  },
+  {
+   "headline": "@GitHub in Slack and Teams is generally available: chat conversations can turn into issues and pull requests",
+   "url": "https://github.blog/changelog/2026-11-06-github-copilot-in-slack-and-teams-is-generally-available",
+   "sourceName": "GitHub Changelog",
+   "domain": "github.com",
+   "tag": "GitHub · Copilot",
+   "date": "2026-11-06",
+   "verdict": "Chat-to-pull-request is now a supported product inside Teams, which is where most UK enterprise clients already work.",
+   "points": [
+    "Investigate bugs, create issues, implement changes and open pull requests without leaving the conversation.",
+    "Canvas shows plans, code changes and previews beside the conversation.",
+    "Issues and pull requests made by @GitHub now record which Slack or Teams conversation and user created them."
+   ],
+   "image": {
+    "src": "/assets/intel/news/2b1caf305a698efd.webp",
+    "alt": "@GitHub in Slack and Teams is generally available: chat conversations can turn into issues and pull requests"
+   }
+  },
+  {
+   "headline": "Copilot code review settings can now be managed by API, and comments show which skills and MCP servers they used",
+   "url": "https://github.blog/changelog/2026-11-06-copilot-code-review-api-management-and-review-overview-updates",
+   "sourceName": "GitHub Changelog",
+   "domain": "github.com",
+   "tag": "GitHub · Code review",
+   "date": "2026-11-06",
+   "verdict": "AI review is getting the controls enterprises need: policy as code, source attribution per comment and cost per review.",
+   "points": [
+    "Copilot code review settings are manageable through REST and GraphQL, from enterprise policy down to repositories.",
+    "Each comment can show which skills, MCP servers and custom instructions Copilot reported as sources.",
+    "Code review agent sessions now show the AI credits a review consumed."
+   ],
+   "image": {
+    "src": "/assets/intel/news/cc9249299f5d778e.webp",
+    "alt": "Copilot code review settings can now be managed by API, and comments show which skills and MCP servers they used"
+   }
+  },
+  {
+   "headline": "Microsoft runs Qwen3.8-27B locally through Foundry Local and connects it to GitHub Copilot",
+   "url": "https://devblogs.microsoft.com/foundry/foundry-local-agentic-coding-qwen3-8-27b/",
+   "sourceName": "Microsoft Foundry Blog",
+   "domain": "microsoft.com",
+   "tag": "Microsoft · Local models",
+   "date": "2026-11-05",
+   "verdict": "A credible fully local coding-agent option now exists for clients who cannot send code to a cloud model, at consumer GPU cost.",
+   "points": [
+    "With 4-bit quantisation the model is about 18 GB and runs on consumer GPUs with 24 GB of VRAM.",
+    "Microsoft reports higher generation speed at every tested prompt length, widening beyond 131K tokens.",
+    "Needs Foundry Local CLI 0.13.0 or later; Macs and AMD GPUs are on the roadmap."
+   ],
+   "image": {
+    "src": "/assets/intel/news/325ee78cf209aa47.webp",
+    "alt": "Microsoft runs Qwen3.8-27B locally through Foundry Local and connects it to GitHub Copilot"
+   }
+  },
+  {
+   "headline": "OpenAI brings in Hacktron to test how its systems connect to third-party services",
+   "url": "https://openai.com/index/partnering-with-hacktron/",
+   "sourceName": "OpenAI",
+   "domain": "openai.com",
+   "tag": "OpenAI · Security",
+   "date": "2026-11-06",
+   "verdict": "The labs now treat the joins between agents and outside services as the main attack surface, which is where client agent projects carry most risk too.",
+   "points": [
+    "Hacktron and OpenAI engineers will test high-priority areas, focused on how OpenAI's systems interact with third-party services.",
+    "Hacktron gets wider access to OpenAI's frontier models through Daybreak Red.",
+    "OpenAI met Hacktron through its bug bounty, and recently raised bounty rewards."
+   ]
+  },
+  {
+   "headline": "Censys finds about 815 exposed deployments of the Artex AI attack console",
+   "url": "https://censys.com/blog/artex-agentic-asbestos/",
+   "sourceName": "Censys",
+   "domain": "censys.com",
+   "tag": "Security · Threats",
+   "date": "2026-11-05",
+   "verdict": "Autonomous attack tooling is now common enough to scan for at internet scale; client security briefings should assume AI-driven probing.",
+   "points": [
+    "Censys counted 1,465 hosts with exposed consoles, about 815 distinct deployments after de-duplication.",
+    "155 hosts also ran other attack frameworks such as Cobalt Strike or Vshell.",
+    "Hunting tips: default ports 8787 and 8790, and unfamiliar LLM proxies such as CLIProxyAPI in egress logs."
+   ],
+   "image": {
+    "src": "/assets/intel/news/634e89d30b4687cf.webp",
+    "alt": "Censys finds about 815 exposed deployments of the Artex AI attack console"
+   }
+  },
+  {
+   "headline": "Microsoft starts fair-use limits on Copilot Chat for unlicensed users; large organisations from 9 November",
+   "url": "https://learn.microsoft.com/en-us/partner-center/announcements/2026-november",
+   "sourceName": "Microsoft Learn",
+   "domain": "microsoft.com",
+   "tag": "Microsoft · Copilot",
+   "date": "2026-11-04",
+   "verdict": "Free Copilot Chat inside Microsoft 365 is getting usage caps, which will push heavier users at clients towards paid seats or alternatives.",
+   "points": [
+    "Limits started 2 November for organisations with 2,000 or fewer Microsoft 365 seats.",
+    "Larger organisations get the limits from 9 November 2026.",
+    "Microsoft does not publish the limits; admins cannot view or adjust them, and no admin action is required."
+   ],
+   "image": {
+    "src": "/assets/intel/news/fb90fcfca4491e33.webp",
+    "alt": "Microsoft starts fair-use limits on Copilot Chat for unlicensed users; large organisations from 9 November"
+   }
+  },
+  {
+   "headline": "Cloudflare AI Gateway now flags provider keys that have not been used for 90 days",
+   "url": "https://developers.cloudflare.com/changelog/post/2026-11-06-provider-key-security/",
+   "sourceName": "Cloudflare Changelog",
+   "domain": "cloudflare.com",
+   "tag": "Cloudflare · Security",
+   "date": "2026-11-06",
+   "verdict": "A small but useful control: unused AI provider keys are risk without value, and gateways are starting to point them out.",
+   "points": [
+    "A new Key security section highlights keys whose recorded activity is older than 90 days.",
+    "Usage tracking starts November 2026, so older inactivity is not yet visible.",
+    "It applies to provider keys stored in AI Gateway."
+   ],
+   "image": {
+    "src": "/assets/intel/news/588e556e3d6719e2.webp",
+    "alt": "Cloudflare AI Gateway now flags provider keys that have not been used for 90 days"
+   }
+  }
+ ],
+ "movers": [
+  {
+   "name": "Claude Opus 5.5 (max) speed",
+   "tag": "Anthropic",
+   "note": "Artificial Analysis output speed 105.5 to 115.6 tokens/s on 7 Nov; an observation, not a controlled test.",
+   "url": "https://artificialanalysis.ai/models/claude-opus-5-5",
+   "domain": "anthropic.com",
+   "direction": "up"
+  },
+  {
+   "name": "Mistral Large 4 (high) speed",
+   "tag": "Mistral",
+   "note": "Artificial Analysis output speed 110.7 to 97.2 tokens/s on 7 Nov; an observation, not a controlled test.",
+   "url": "https://artificialanalysis.ai/models/mistral-large-4",
+   "domain": "mistral.ai",
+   "direction": "down"
+  },
+  {
+   "name": "Muse Wonder Full speed",
+   "tag": "Meta",
+   "note": "Artificial Analysis now publishes a speed, 56.7 tokens/s; price still unpublished.",
+   "url": "https://artificialanalysis.ai/models/muse-wonder-full",
+   "domain": "meta.com",
+   "direction": "up"
+  },
+  {
+   "name": "gemini-embedding-2-preview",
+   "tag": "Google",
+   "note": "From 6 Nov requests route to gemini-embedding-2; same pricing and embedding space, no re-indexing.",
+   "url": "https://ai.google.dev/gemini-api/docs/changelog",
+   "domain": "google.com",
+   "direction": "down"
+  }
+ ]
+}

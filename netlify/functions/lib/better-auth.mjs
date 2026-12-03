@@ -3,7 +3,8 @@ import { betterAuth } from 'better-auth';
 import { hashPassword, verifyPassword } from 'better-auth/crypto';
 import { getPool } from './db.mjs';
 import { authServerPool } from './auth-server-pool.mjs';
-import { sendEmail } from '../../../supabase/functions/_shared/front-door-leads.mjs';
+import { sendEmail } from './shared/front-door-leads.mjs';
+import { twoFactorPlugin, rateLimit } from './two-factor.mjs';
 
 async function sendAuthMail(to, subject, url) {
   const key = process.env.RESEND_API_KEY;
@@ -28,13 +29,20 @@ export function createAuthRequest(pool = getPool(), sendMail = sendAuthMail) {
   const baseURL = process.env.BETTER_AUTH_URL;
   const secret = process.env.BETTER_AUTH_SECRET;
   if (!baseURL || !secret || secret.length < 32) throw new Error('Auth URL or secret is not configured');
+  // Preview uploads get a new URL each time, so the preview context alone may set
+  // BETTER_AUTH_ALLOWED_HOSTS (e.g. "*--site.netlify.app") and resolve the host per request.
+  const allowedHosts = (process.env.BETTER_AUTH_ALLOWED_HOSTS || '').split(',').map((h) => h.trim()).filter(Boolean);
   const database = authServerPool(pool);
   const auth = betterAuth({
     database,
-    baseURL,
+    baseURL: allowedHosts.length ? { allowedHosts, fallback: baseURL, protocol: 'https' } : baseURL,
     secret,
     trustedOrigins: [baseURL],
-    advanced: { database: { generateId: () => randomUUID() } },
+    // Netlify sets x-nf-client-connection-ip itself, so a visitor cannot choose their own rate-limit bucket.
+    advanced: { database: { generateId: () => randomUUID() }, ipAddress: { ipAddressHeaders: ['x-nf-client-connection-ip'] } },
+    rateLimit,
+    // the two-factor hooks call back into this same request's instance
+    plugins: [twoFactorPlugin(secret, () => auth)],
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,

@@ -68,10 +68,14 @@ export function makeStripeCheckoutHandler({ env = process.env, pool = getPool, v
       const db = pool();
       if (!db) return json({ error: 'Checkout unavailable.' }, 503);
       const priced = await asCatalogueAnon(db, (client) => priceBasket(client, basket));
+      // A paid request must be entirely made of published, priced products. In particular, never
+      // silently drop a service supplied in a tampered request and then open Stripe for the rest.
+      if (priced.some((row) => !row.unavailable && row.type === 'service'))
+        return json({ error: 'Services can only be requested as a quote.' }, 400);
       const dropped = [], lines = [];
       let subtotal = 0;
       for (const row of priced) {
-        if (row.unavailable || !row.unit || row.unit < 0) {
+        if (row.unavailable || row.type !== 'product' || !row.unit || row.unit < 0) {
           dropped.push({ variantId: row.id, name: row.offering_name ? `${row.offering_name} — ${row.name}` : null,
             reason: row.unavailable ? 'unavailable' : 'price_on_application' });
           continue;
@@ -94,10 +98,12 @@ export function makeStripeCheckoutHandler({ env = process.env, pool = getPool, v
         params.set('customer', buyer.stripe_customer_id);
         params.set('payment_intent_data[setup_future_usage]', 'off_session');
       } else if (email) params.set('customer_email', email);
+      // The shop's currency (074): every priced row carries it, so the VAT line uses the first line's.
+      const currency = (lines[0].currency === 'USD' ? 'usd' : 'gbp');
       const appendLine = (index, row) => {
         const prefix = `line_items[${index}]`;
         params.set(`${prefix}[quantity]`, String(row.qty));
-        params.set(`${prefix}[price_data][currency]`, 'gbp');
+        params.set(`${prefix}[price_data][currency]`, currency);
         params.set(`${prefix}[price_data][unit_amount]`, String(row.unit));
         params.set(`${prefix}[price_data][product_data][name]`, row.name);
         if (row.id) {

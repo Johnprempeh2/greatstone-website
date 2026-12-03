@@ -90,6 +90,8 @@ export function DEFAULT_NAVIGATION() {
     navItem({ type: 'page', pageSlug: 'dx-consultancy', label: 'DX Consultancy' }),
     navItem({ type: 'page', pageSlug: 'dev-tools', label: 'DX Dev Tools' }),
     navItem({ type: 'group', label: 'Transformation Services', children: [
+      // John, 29 Nov: the menu opens on the Transformation Services home page, the picture card per category.
+      navItem({ type: 'page', pageSlug: 'transformation-services', label: 'All transformation services', subtext: 'See every category' }),
       navItem({ type: 'page', pageSlug: 'method', label: 'The full transformation', subtext: 'Every step, planned together' }),
       ...transformationServices.map(({ id, title, nav }) => navItem({ type: 'link', href: '#go/transformation-services/' + id, label: title, subtext: nav })),
     ] }),
@@ -127,13 +129,13 @@ const TOOLS = [
   { name: 'Conholdate', image: '/assets/two-doors/brands/conholdate.png', line: 'Aspose and GroupDocs APIs together, under one licence.' },
 ];
 const homeCopy = {
-  headlineSuffix: 'and the tools to deliver it.', cueText: 'Choose your side', cueSubtext: 'DX Consultancy or DX Dev Tools',
+  headlineSuffix: 'and the tools to deliver it.', cueText: 'Two ways to work with Greatstone', cueSubtext: 'DX Consultancy or DX Dev Tools',
   consultancyName: 'DX Consultancy', toolsName: 'DX Dev Tools', chooseLabel: 'Choose',
   consultancyTag: 'For leaders who transform', toolsTag: 'For teams who deliver',
   moreClosed: 'What’s inside ↓', moreOpen: 'Less ↑', logoLabel: 'Our team has delivered for', logoDraft: 'Client logos await written permission.',
   consultancyPoint1: 'Diagnose', consultancyPoint1Text: 'Find the work worth changing first.', consultancyPoint2: 'Deliver', consultancyPoint2Text: 'Build it with specialists and reviewers.', consultancyPoint3: 'Run', consultancyPoint3Text: 'Keep a managed team on it, with a person approving.',
-  consultancyCta: 'Discuss your transformation →', proofLink: 'See our work', toolsCta: 'Browse DX Dev Tools →',
-  chooserHeading: 'Choose your side', chooserLine: 'Two ways to work with Greatstone.', consultancyChooserLine: 'Transform with AI', toolsChooserLine: 'Proven developer tools', orLabel: 'OR', swipeHint: '← Swipe or tap a side →',
+  consultancyCta: 'Browse DX Consultancy →', proofLink: 'See our work', toolsCta: 'Browse DX Dev Tools →',
+  chooserHeading: 'DX Consultancy or DX Dev Tools', chooserLine: 'Two ways to work with Greatstone.', consultancyChooserLine: 'Transform with AI', toolsChooserLine: 'Proven developer tools', orLabel: 'OR', swipeHint: '← Swipe or tap a side →',
   toolsPoint1: 'Browse by brand', toolsPoint1Text: 'Start with the platform you know.', toolsPoint2: 'Find the fit', toolsPoint2Text: 'Compare product capabilities.', toolsPoint3: 'Buy or renew', toolsPoint3Text: 'Keep the route direct.',
   chooseHref: '#choose', contactHref: '/contact', proofHref: '/proof', toolsHref: '/dev-tools',
 };
@@ -147,7 +149,7 @@ const defaultRange = [
 ];
 const proofCopy = { proofKicker: 'Case studies', proofHeading: 'Work we will show here', draftBadge: 'PLACEHOLDER', draftCaseLine: 'Client story, evidence and permission are pending. No result is claimed here.', pendingLine: 'Verified case studies are being prepared.', pendingLink: 'See our current proof', proofHref: '/proof' };
 const draftCases = [{ headline: 'Case study placeholder 01' }, { headline: 'Case study placeholder 02' }, { headline: 'Case study placeholder 03' }];
-const toolsCopy = { toolsKicker: 'DX Dev Tools', toolsHeading: 'The tools we supply', toolsIntro: 'Developer components and SDKs from the brands you know.', toolLinkPrefix: 'Browse', toolLinkSuffix: '→', closeHeading: 'Begin the conversation', closeLine: 'Tell us what you are working on. We will suggest a next step.', closeCta: 'Begin the conversation →', bottomKicker: 'Two ways to work with Greatstone', bottomHeading: 'Choose your side', bottomConsultancy: 'DX Consultancy →', bottomTools: 'DX Dev Tools →', toolsHref: '/dev-tools', contactHref: '/contact', consultancyHref: '/dx-consultancy', consultancyImage: '/assets/two-doors/consultancy-hero.webp', toolsImage: '/assets/two-doors/tools-hero.webp' };
+const toolsCopy = { toolsKicker: 'DX Dev Tools', toolsHeading: 'The tools we supply', toolsIntro: 'Developer components and SDKs from the brands you know.', toolLinkPrefix: 'Browse', toolLinkSuffix: '→', closeHeading: 'Begin the conversation', closeLine: 'Tell us what you are working on. We will suggest a next step.', closeCta: 'Begin the conversation →', bottomKicker: 'Two ways to work with Greatstone', bottomHeading: 'DX Consultancy or DX Dev Tools', bottomConsultancy: 'DX Consultancy →', bottomTools: 'DX Dev Tools →', toolsHref: '/dev-tools', contactHref: '/contact', consultancyHref: '/dx-consultancy', consultancyImage: '/assets/two-doors/consultancy-hero.webp', toolsImage: '/assets/two-doors/tools-hero.webp' };
 const devCopy = { devKicker: 'DX Dev Tools', shopCta: 'Browse the Greatstone Software shop →', brandHeading: 'Browse by brand', brandCta: 'Browse in the shop →', helpLine: 'Need help choosing?', helpEmail: 'DX@greatstonesoftware.co.uk', shopHref: '#shop' };
 function twoDoorsHomePage() {
   const { closeHeading, closeLine, closeCta, contactHref, bottomKicker, bottomHeading, bottomConsultancy, bottomTools, consultancyHref, consultancyImage, toolsImage, ...toolProps } = toolsCopy;
@@ -162,8 +164,11 @@ function devToolsPage() {
     description: 'Explore developer components and SDKs through Greatstone International.', ogImage: '',
   });
 }
+// GRE-6554 preview (John reviews, not approved copy): the ecosystem hero, and Executive Discovery described as a
+// therapy session in a note under step one, so the five step texts stay as Ben has them.
+const DX_HERO_PREVIEW = { illustration: 'ecosystem', firstStepNote: 'Think of it as a therapy session for your business: you talk openly about what is in the way, and we listen before we suggest anything.' };
 function dxConsultancyPage() {
-  return { ...seedPage('DX Consultancy', 'none', [blk('DxConsultancyMethod', {}), blk('AiBaselineSurvey', { headingLevel: 'h2', anchorId: 'ai-readiness' }), blk('AiCostCalculator', { anchorId: 'ai-cost-calculator' })], {
+  return { ...seedPage('DX Consultancy', 'none', [blk('DxConsultancyMethod', { ...DX_HERO_PREVIEW }), blk('AiBaselineSurvey', { headingLevel: 'h2', anchorId: 'ai-readiness' }), blk('AiCostCalculator', { anchorId: 'ai-cost-calculator' })], {
     title: 'DX Consultancy · Greatstone International',
     description: 'Explore the four steps of DX Consultancy, then use our free AI tools.', ogImage: '',
   }), orgId: ORG.id };
@@ -678,8 +683,9 @@ export function seedState() {
               ctaLabel: 'Email Greatstone', ctaHref: { kind: 'email', email: '' }, gated: true },
           ],
         }),
-        // The enquiry route, worded as GRE-652 §4.6 (GRE-970) plus GRE-1373's optional interest choice. Only
-        // name and email are required (his "no qualification barriers"); the size band qualifies, it is not a
+        // The enquiry route, worded as GRE-652 §4.6 (GRE-970) plus GRE-1373's optional interest choice. Name,
+        // email and role are required (role since GRE-5194, for the qualified-enquiry KPI, GRE-3579; the rest keeps
+        // his "no qualification barriers"); the size band qualifies, it is not a
         // price tier (GRE-1354). The sector question is hidden: §4.6 has none. email stays empty until the
         // address is settled; the block falls back to the site address after sending either way.
         // The "within one working day" promise is left out of every string until decision D6 (claim C23).
@@ -687,9 +693,10 @@ export function seedState() {
           // the form is the page's one interactive surface; a lifted band makes it read as one
           _section: { surface: 'panel', accent: 'default', spaceTop: 'default', spaceBottom: 'default' },
           eyebrow: '', headline: 'Send an Enquiry', highlight: '',
-          body: 'A few short questions. Only your name and email are required.',
+          body: 'A few short questions. Only your name, email and role are required.',
           submitLabel: 'Send enquiry',
           nameLabel: 'Your name (required)', emailLabel: 'Work email (required)', companyLabel: 'Organisation',
+          roleLabel: 'Your role (required)', rolePlaceholder: 'Choose your role…',
           sizeLabel: 'How many people work there?', sizePlaceholder: 'Select if it helps',
           sizes: SIZE_BANDS.map((label) => ({ label })),
           showSector: false, sectorLabel: 'Your sector (optional)', sectorPlaceholder: 'Select if it is useful context',
@@ -810,6 +817,13 @@ function migrate(state) {
     state.order = ['home', 'dx-consultancy', ...(state.order || []).filter((slug) => slug !== 'home' && slug !== 'dx-consultancy')];
     state._aiLeadToolsPlaced = true;
   }
+  // John, 6 Nov: the consultancy door browses DX Consultancy, like the tools door browses DX Dev Tools.
+  if (!state._consultancyBrowseCta) {
+    for (const data of [state.pages.home?.data, state.pages.home?.published]) {
+      for (const block of data?.content || []) if (block.type === 'TwoDoors' && block.props?.consultancyCta === 'Discuss your transformation →') block.props.consultancyCta = 'Browse DX Consultancy →';
+    }
+    state._consultancyBrowseCta = true;
+  }
   if (!state._dxConsultancyMethodPlaced) {
     const page = state.pages['dx-consultancy'];
     if (page) {
@@ -825,6 +839,14 @@ function migrate(state) {
       }
     }
     state._dxConsultancyMethodPlaced = true;
+  }
+  // GRE-6554 preview: a browser that already saved this page (for example from the PR #351 preview) sees the new hero.
+  if (!state._dxEcosystemHeroPreview) {
+    for (const projection of ['data', 'published']) {
+      const block = state.pages['dx-consultancy']?.[projection]?.content?.find((item) => item.type === 'DxConsultancyMethod');
+      if (block) block.props = { ...block.props, ...DX_HERO_PREVIEW };
+    }
+    state._dxEcosystemHeroPreview = true;
   }
   if (!state._howWeWorkFourSteps) {
     const page = state.pages.method;
@@ -1315,6 +1337,11 @@ function migrate(state) {
   const group = state.navigation?.find((item) => item.type === 'group' && item.label === 'Transformation Services');
   if (group && (group.children || []).map((child) => child.pageSlug).join('|') === 'services|method|how-we-help') {
     group.children = DEFAULT_NAVIGATION().find((item) => item.type === 'group' && item.label === 'Transformation Services').children;
+  }
+  // The menu had no link to the Transformation Services page itself, so its first item ("The full
+  // transformation", /method) read as DX Consultancy. Put the page first; leave a menu that already links it alone.
+  if (group && Array.isArray(group.children) && !group.children.some((child) => child.pageSlug === 'transformation-services')) {
+    group.children.unshift(navItem({ type: 'page', pageSlug: 'transformation-services', label: 'All transformation services', subtext: 'See every category' }));
   }
   return moveProofToCaseStudies(state);
 }

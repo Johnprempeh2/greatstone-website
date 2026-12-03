@@ -64,24 +64,42 @@ Graph API operations follow Microsoft’s [upload](https://learn.microsoft.com/e
 [download](https://learn.microsoft.com/en-us/graph/api/driveitem-get-content?view=graph-rest-1.0),
 and [client credentials](https://learn.microsoft.com/en-us/entra/identity-platform/v2-oauth2-client-creds-grant-flow) contracts.
 
-`greatstone-home` and `gre1795-website-db-staging` use local Netlify uploads. They are not
-Git-linked. Agents must use this repo's guarded commands for these two sites, from a clean
-checkout with `NETLIFY_AUTH_TOKEN`, the Netlify CLI, and task-scoped `GSAM_*` credentials:
+**greatstoneint.com (`greatstone-home`) changes only through John's Deploy or Roll back in GS Agentic Manager**
+(11 Nov 2026). GSAM signs a ticket for the exact commit and content release staging serves, and starts
+`.github/workflows/deploy-production.yml`, which runs in the protected `production` environment, the only place the
+public site's Netlify token lives. `node scripts/deploy-site.mjs prod greatstone-home` and `... rollback
+greatstone-home` refuse without a good ticket: signed by GSAM's key (`GSAM_DEPLOY_PUBLIC_KEY`), at most 15 minutes
+old, used once (claimed in greatstone-home's Blobs). No card, comment or tag reaches the public site; agents never
+deploy it. The deploy is checked live straight after upload and the earlier deploy and content pointer are put
+back on any failure; each Deploy records the pointer the earlier deploy served, so Roll back restores both.
+
+**Deploy straight to live (skip staging), 13 Nov 2026.** John's second, rarer path. GSAM makes a content release of
+the approved content, uploads it to staging's store as `releases/<n>.json` without moving staging's `current` (staging
+neither serves nor rebuilds it), and signs a ticket with `mode: 'direct'`, main's head commit, `n` and its sha256. The
+workflow runs with `action: direct`. `deploy-site.mjs` takes it only when the commit is on main and the release file
+matches the sha256; staging's commit and pages are not checked, by design. The release must still carry products,
+categories and vendors, and the live check and automatic put-back run as for any Deploy. Every Deploy ticket names its
+mode (`staging` or `direct`) and must run under the matching action, so one kind can never be replayed as the other.
+GSAM offers the button only once `TICKET_MODES` in `scripts/deploy-ticket.mjs` on main lists `'direct'`.
+
+Previews of a PR (draft uploads, never the public address):
 
 ```bash
 npm run deploy:preview -- greatstone-home 123
-npm run deploy:prod -- greatstone-home
 ```
 
 The preview command requires an open, non-draft PR at the checkout's HEAD. It uploads a
 draft only if the PR has the `preview` label or Mikey or John comments exactly
-`Preview ready for PR #123` on the current task. The production command requires `main`
-(or, in a task worktree, a detached HEAD at exactly the remote `main` commit:
-`git fetch origin main && git checkout --detach origin/main`) and a person to comment `Approve production deploy: greatstone-home <40-character HEAD SHA>`
-on the current task. It is never automatic or scheduled. Replace the site and PR number as
-needed. The command refuses other Netlify sites.
+`Preview ready for PR #123` on the current task.
 
-For `gre1795-website-db-staging` only, an accepted GS Agentic Manager human-only
+Greatstone website staging, `gre3833-next-db-staging`, is the one staging site since GRE-4202.
+It serves the Next copy, so its upload is `next-proof/scripts/prepare-netlify.mjs` run on the
+exported commit, with `npm ci` in the prepared copy and the catalogue fixture in place of the
+required catalogue export (`next-proof/README.md`). Functions and `netlify/database` migrations
+ship with it.
+
+For the staging sites (`gre3833-next-db-staging` and the retired `gre1795-website-db-staging`)
+only, an accepted GS Agentic Manager human-only
 `request_confirmation` on the current task also authorises the upload. Its recorded approval
 must name that site and the approved SHA. If a reviewed guard repair changes HEAD after approval,
 the approved commit must be an ancestor and every intervening change must be confined to
@@ -94,13 +112,12 @@ under `netlify/`, `supabase/` or `scripts/`; any `.sql` or `.env*` file; Next ro
 `package-lock.json`, `next.config.*`, `vite.config.*` and `public/_headers`; and any path
 containing auth, password, credential, secret, login or sign-in. So front-end, content and
 docs changes ride along, but any migration, function, auth or build-config change needs a new
-card for the exact commit. The public site still requires the exact comment for the current
-HEAD.
+card for the exact commit. No card ever reaches the public site.
 
 Netlify applies a changed environment variable only on a new upload, and the change check
 below skips a commit that is already live. After a staging config change, reload the live
-commit with `node scripts/deploy-site.mjs refresh gre1795-website-db-staging`. It runs only
-for that site, from a clean checkout at exactly the remote `main` commit, and only when the
+commit with `node scripts/deploy-site.mjs refresh gre3833-next-db-staging`. It runs only
+for a staging site, from a clean checkout at exactly the remote `main` commit, and only when the
 live production upload's commit is on `main` and has an accepted human-only staging card on
 the current task for exactly that commit (guard-only drift does not count). It exports that
 commit's tree to a temporary folder, runs `npm ci` there, and uploads it with the same title,
@@ -140,9 +157,9 @@ not technically blocked.
 
 ## Editing
 
-Visit `/#admin` to sign in. Editing only appears once signed in; the public site is read-only.
-The sign-in here is a **prototype gate**, not real security. Real deployments enforce editing
-rights on the server (see HANDOVER.md → Security).
+Pages, media, redirects and people are edited in the GSAM Website module. The old `/#admin`
+console, its sign-in and the Team screen saved only to the visitor's own browser, so they were
+retired (GRE-4786); an old `/#admin` link now opens the homepage. The public site is read-only.
 
 ## Adding a block
 

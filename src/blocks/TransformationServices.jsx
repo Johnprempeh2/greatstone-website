@@ -1,11 +1,36 @@
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { transformationServices } from '../data/transformation-services.mjs';
+import { services as CATALOG_SERVICES } from '../data/service-catalog.mjs';
+import { serviceSlug } from '../store/services.mjs';
+import { InquiryBar } from '../store/BasketServiceControls.jsx';
+import { ServiceShelf, serviceShelfCss, CategoryMedia, CatalogueBackdrop } from '../store/ServiceShelf.jsx';
 import { RichTextField } from '../cms/RichTextField.jsx';
 import EditableText from './EditableText.jsx';
 
+const StoreCart = lazy(() => import('../store/StoreCart.jsx'));
+
 // One approved section. Editors can change its introduction and close, while the
 // eight category names and claims stay aligned with the approved navigation.
-export function TransformationServices({ id, puck, eyebrow, heading, body, closeHeading, closeBody }) {
+// GRE-6446 (John, 27 Nov): a service catalogue. Each category opens its services from the catalogue (the
+// published Services collection when there is one, else src/data/service-catalog.mjs), each with Add to
+// basket; the basket sends one enquiry for all of them. No prices.
+export function TransformationServices({ id, puck, eyebrow, heading, body, closeHeading, closeBody, services }) {
   const editing = !!puck?.isEditing;
+  const catalogue = Array.isArray(services) && services.length ? services : CATALOG_SERVICES;
+  const [open, setOpen] = useState(() => new Set());
+  const [live, setLive] = useState(false);
+  useEffect(() => {
+    setLive(true);
+    // A link to a category (the header's /transformation-services#websites) opens it.
+    const fromHash = () => {
+      const key = decodeURIComponent(window.location.hash.slice(1));
+      if (transformationServices.some((item) => item.id === key)) setOpen((was) => (was.has(key) ? was : new Set([...was, key])));
+    };
+    fromHash();
+    window.addEventListener('hashchange', fromHash);
+    return () => window.removeEventListener('hashchange', fromHash);
+  }, []);
+  const toggle = (key) => setOpen((was) => { const next = new Set(was); if (next.has(key)) next.delete(key); else next.add(key); return next; });
   return <section className="b-transform">
     <div className="wrap">
       <header className="b-transform-intro">
@@ -14,17 +39,28 @@ export function TransformationServices({ id, puck, eyebrow, heading, body, close
         <EditableText editing={editing} id={id} field="body" value={body} as="p" className="muted" />
       </header>
       <div className="b-transform-grid">
-        {transformationServices.map((service) => <article id={service.id} key={service.id} className="b-transform-card" tabIndex={-1}>
-          <h2>{service.title}</h2>
-          <p>{service.step}</p>
-          <p className="b-transform-whole"><strong>As part of the full transformation:</strong> {service.whole}</p>
-          <a href="#go/contact/enquiry">Ask about this step</a>
-        </article>)}
+        {transformationServices.map((service) => {
+          const list = catalogue.filter((item) => item && item.category === service.title)
+            .map((item) => ({ ...item, slug: serviceSlug(item) }));
+          const isOpen = open.has(service.id);
+          return <article id={service.id} key={service.id} className="b-transform-card" tabIndex={-1}>
+            <CategoryMedia id={service.id} />
+            <h2>{service.title}</h2>
+            <p>{service.step}</p>
+            <p className="b-transform-whole"><strong>As part of the full transformation:</strong> {service.whole}</p>
+            <ServiceShelf id={service.id} services={list} open={isOpen} onToggle={() => toggle(service.id)} editing={editing}
+              hrefFor={(slug) => (puck?.publicSite ? '/service/' : '#service/') + slug} />
+            <a className="b-transform-ask" href={puck?.publicSite ? '/contact#enquiry' : '#go/contact/enquiry'}>Ask about this step</a>
+          </article>;
+        })}
       </div>
+      {live && !editing ? <CatalogueBackdrop /> : null}
+      {live && !editing ? <InquiryBar /> : null}
+      {live && !editing ? <Suspense fallback={null}><StoreCart /></Suspense> : null}
       <div className="b-transform-close">
         <EditableText editing={editing} id={id} field="closeHeading" value={closeHeading} as="h2" singleLine />
         <EditableText editing={editing} id={id} field="closeBody" value={closeBody} as="p" />
-        <div className="b-transform-actions"><a className="b-cta" href="#enquire/a-free-executive-discovery">Begin the Conversation</a><a href="#go/method">See the full transformation</a></div>
+        <div className="b-transform-actions"><a className="b-cta" href="#enquire/a-free-executive-discovery">Begin the Conversation</a><a href={puck?.publicSite ? '/method' : '#go/method'}>See the full transformation</a></div>
       </div>
     </div>
   </section>;
@@ -40,16 +76,20 @@ export const css = `
 .b-transform-card h2{font-size:clamp(1.35rem,2.2vw,2rem);line-height:1.16;margin:0 0 24px}
 .b-transform-card p{line-height:1.65;margin:0 0 16px;color:var(--gs-muted)}
 .b-transform-whole strong{color:var(--gs-text)}
-.b-transform-card a,.b-transform-actions a:last-child{display:inline-block;color:var(--gs-accent);font-weight:700;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:4px;margin-top:12px}
-.b-transform-card a:hover,.b-transform-actions a:last-child:hover{color:#fff}
+.b-transform-card a.b-transform-ask,.b-transform-actions a:last-child{display:inline-block;color:var(--gs-accent);font-weight:700;text-decoration:none;border-bottom:1px solid currentColor;padding-bottom:4px;margin-top:12px}
+.b-transform-card a.b-transform-ask:hover,.b-transform-actions a:last-child:hover{color:#fff}
+.b-transform-card .b-transform-ask{margin-left:0}
+.b-transform .inq-bar{position:sticky;bottom:16px;z-index:5;padding:14px 20px;border:1px solid rgba(200,255,0,.45);border-radius:14px;background:#121713}
+.b-transform button:focus-visible{outline:2px solid var(--gs-accent);outline-offset:3px}
 .b-transform-close{max-width:820px;margin:clamp(76px,10vw,128px) auto 0;text-align:center}
 .b-transform-close h2{font-size:clamp(2rem,4vw,3.5rem);line-height:1.1;margin:0 0 20px}
 .b-transform-close p{color:var(--gs-muted);line-height:1.7;font-size:1.1rem}
 .b-transform-actions{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:24px;margin-top:36px}
 .b-transform-actions .b-cta{background:var(--gs-accent);color:#111;padding:14px 22px;border-radius:100px;font-weight:800;text-decoration:none}
 .b-transform a:focus-visible{outline:2px solid var(--gs-accent);outline-offset:5px}
-@media(max-width:700px){.b-transform{padding:70px 0 75px}.b-transform-grid{grid-template-columns:1fr}.b-transform-card{scroll-margin-top:85px}.b-transform-actions{flex-direction:column}}
-`;
+@media(max-width:700px){.b-transform{padding:70px 0 75px}.b-transform-grid{grid-template-columns:1fr}.b-transform-card{scroll-margin-top:85px}.b-transform-actions{flex-direction:column}
+}
+${serviceShelfCss}`;
 
 export const puck = {
   label: 'Transformation Services',

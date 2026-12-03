@@ -11,16 +11,24 @@
   --gs-card-hover:    rgba(200,255,0,0.05);
   --gs-glass:         rgba(30,38,32,0.55);
   --gs-accent:        #c8ff00;   /* lime */
+  --gs-lime:          #c8ff00;
   --gs-accent-dim:    rgba(200,255,0,0.10);
   --gs-accent-glow:   rgba(200,255,0,0.22);
   --gs-accent-soft:   rgba(200,255,0,0.05);
   --gs-accent-mid:    rgba(200,255,0,0.40);
   --gs-emerald:       #1b5039;
+  --gs-emerald-wash:  rgba(27,80,57,.07);
   --gs-emerald-deep:  #0e3122;
+  --gs-light-bg:      #f4f2e9;
+  --gs-logo-surface:  #fff;
+  --gs-light-muted:   #303a32;
+  --gs-light-faint:   #404a42;
   --gs-teal:          #4ecdc4;
   --gs-warning:       #ffc800;   /* amber — drift / pending / attention (brand utility token) */
   --gs-success:       #4ecdc4;   /* teal — live / healthy */
   --gs-danger:        #ff6b6b;   /* coral — destructive / errors */
+  --gs-light-error-text: #802222;
+  --gs-light-error-bg: #fff0ed;
   --gs-text:          #f5f5f5;
   --gs-text-muted:    #c4c8c1;   /* primary body-copy grey; lifted from #b4b8b2 (~9.3:1) to ~11:1 on #121212 (Ben's contrast flag) */
   --gs-text-faint:    #9ca29b;   /* secondary labels/hints; lifted from #8d938c (bare ~5.5:1 on the darkest panels) to ~6.6:1+. Keep small body on --gs-text-muted */
@@ -34,6 +42,9 @@
   --gs-dur-standard:  300ms;   /* cursor ring/label, state changes */
   --gs-maxw:          1180px;
   --gs-gutter:        clamp(20px, 5vw, 64px);
+  --gs-card-radius:   24px;
+  --gs-feature-radius:48px;
+  --gs-section-space:clamp(80px,10vw,144px);
 }
 * { margin:0; padding:0; box-sizing:border-box; }
 html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
@@ -116,14 +127,54 @@ h1,h2,h3 { font-weight:800; line-height:1.04; letter-spacing:-0.02em; }
   --gs-accent: var(--gs-teal); --gs-accent-dim: rgba(78,205,196,0.10);
   --gs-accent-soft: rgba(78,205,196,0.05); --gs-accent-glow: rgba(78,205,196,0.22); --gs-accent-mid: rgba(78,205,196,0.40);
 }
-.kicker { font-size:0.72rem; font-weight:700; letter-spacing:0.32em; text-transform:uppercase; color:var(--gs-accent); }
+.kicker { font-size:clamp(.75rem,.9vw,.9rem); font-weight:700; letter-spacing:.08em; text-transform:uppercase; color:var(--gs-accent); }
 .lead { font-size:clamp(1.05rem,1.6vw,1.35rem); color:var(--gs-text-muted); max-width:60ch; }
 .muted { color:var(--gs-text-muted); }
 .faint { color:var(--gs-text-faint); }
 
 /* ---- layout primitives ---- */
 .wrap { max-width:var(--gs-maxw); margin:0 auto; padding-inline:var(--gs-gutter); }
-.section { padding-block:clamp(72px,12vh,160px); position:relative; }
+.section { padding-block:var(--gs-section-space); position:relative; }
+/* One page rhythm for the consultancy draft. The logo strip and hero form its introduction. */
+.consultancy-page{position:relative;isolation:isolate;background:var(--gs-bg)}
+.consultancy-tide{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;background:radial-gradient(ellipse at 72% 68%,rgba(58,140,100,.06),transparent 58%),var(--gs-bg)}
+.consultancy-tide.live{background:var(--gs-bg)}
+.consultancy-block{position:relative;z-index:1}
+.consultancy-block .gs-blk>section{background:transparent}
+#gs-blk-consultancy-decide>section,.consultancy-block>.band-light{background:var(--gs-light-bg)}
+/* Consultancy glass: one pane per text group so copy reads over the tide. Not on the hero, logos or the cream Decide band. */
+.consultancy-block :is(.b-pc-head,.b-layer-intro,.b-layer-list,.b-compose-head,.b-bridge-intro,.b-cases-intro,.b-invite-inner,.b-pc-card,.b-compose-problem,.b-compose-answer,.b-layer-slab){--consultancy-glass-blur:16px;background-color:rgba(18,18,18,.55);-webkit-backdrop-filter:blur(var(--consultancy-glass-blur)) saturate(140%);backdrop-filter:blur(var(--consultancy-glass-blur)) saturate(140%)}
+.consultancy-block :is(.b-pc-head,.b-layer-intro,.b-layer-list,.b-compose-head,.b-bridge-intro,.b-cases-intro,.b-invite-inner){border:1px solid rgba(255,255,255,.08);box-shadow:inset 0 1px 0 rgba(255,255,255,.06);border-radius:var(--gs-card-radius)}
+.consultancy-block :is(.b-pc-head,.b-layer-intro,.b-layer-list,.b-compose-head,.b-bridge-intro,.b-cases-intro){display:block;width:fit-content;max-width:100%;box-sizing:border-box;padding:clamp(20px,2.4vw,32px)}
+.consultancy-block .b-pc-head.center{margin-inline:auto}
+.consultancy-block .b-layer-intro{margin-bottom:clamp(24px,3vw,40px)}
+.consultancy-block .b-cases-intro>:first-child,.consultancy-block .b-layer-intro>:first-child,.consultancy-block .b-bridge-intro>:first-child{margin-top:0}
+.consultancy-block :is(.b-pc-head,.b-layer-intro,.b-compose-head,.b-bridge-intro,.b-cases-intro)>:last-child{margin-bottom:0}
+.consultancy-block .b-bridge-intro{margin-bottom:clamp(20px,3vw,32px)}
+.consultancy-block .b-invite-inner{max-width:min(820px,calc(100% - 2 * var(--gs-gutter)));padding:clamp(20px,2.4vw,32px)}
+.consultancy-block :is(.b-compose-problem.is-on,.b-compose-tile.is-on,.b-compose-picked li){background-color:rgba(18,18,18,.55);background-image:linear-gradient(rgba(200,255,0,.08),rgba(200,255,0,.08));border-color:var(--gs-lime)}
+.consultancy-block .b-invite-aurora{display:none}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.consultancy-block :is(.b-pc-head,.b-layer-intro,.b-layer-list,.b-compose-head,.b-bridge-intro,.b-cases-intro,.b-invite-inner,.b-pc-card,.b-compose-problem,.b-compose-answer,.b-layer-slab){background-color:rgba(18,18,18,.85)}}
+@media(max-width:640px){.consultancy-block :is(.b-pc-head,.b-layer-intro,.b-layer-list,.b-compose-head,.b-bridge-intro,.b-cases-intro,.b-invite-inner,.b-pc-card,.b-compose-problem,.b-compose-answer,.b-layer-slab){--consultancy-glass-blur:12px}}
+.consultancy-block .kicker::after,.consultancy-block .b-logos-eyebrow::after{content:"";display:block;width:42px;height:1px;margin-top:10px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .6s var(--gs-ease)}
+.consultancy-block .center .kicker::after,.consultancy-block .b-invite-inner .kicker::after,.consultancy-block .b-invite-card .kicker::after{margin-inline:auto}
+.consultancy-block.is-in .kicker::after,.consultancy-block.is-in .b-logos-eyebrow::after{transform:scaleX(1)}
+.consultancy-ready .consultancy-block:not(.is-in) .gs-blk>section>.wrap{opacity:0;transform:translateY(18px)}
+.consultancy-block .gs-blk>section>.wrap{transition:opacity .65s var(--gs-ease),transform .65s var(--gs-ease)}
+.consultancy-block .b-pc-card,.consultancy-block .b-layer-slab{translate:0 var(--consultancy-parallax,0px)}
+#gs-blk-consultancy-logos .b-logos-viewport{-webkit-mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent);mask-image:linear-gradient(90deg,transparent,#000 6%,#000 94%,transparent)}
+#gs-blk-consultancy-capabilities .b-pc-head{margin-bottom:clamp(32px,5vw,56px)}
+@media(prefers-reduced-motion:reduce){.consultancy-block .gs-blk>section>.wrap{opacity:1!important;transform:none!important;transition:none!important}.consultancy-block .kicker::after,.consultancy-block .b-logos-eyebrow::after{transform:none;transition:none}.consultancy-block .b-pc-card,.consultancy-block .b-layer-slab{translate:none}}
+@media print{.consultancy-tide{display:none}.consultancy-page{background:white}}
+:is(#gs-blk-consultancy-capabilities,#gs-blk-consultancy-method,#gs-blk-consultancy-compose,#gs-blk-consultancy-bridge,#gs-blk-consultancy-cases,#gs-blk-consultancy-decide,#gs-blk-consultancy-invite)>section{padding-block:var(--gs-consultancy-section-space,96px)}
+@media(max-width:640px){:is(#gs-blk-consultancy-capabilities,#gs-blk-consultancy-method,#gs-blk-consultancy-compose,#gs-blk-consultancy-bridge,#gs-blk-consultancy-cases,#gs-blk-consultancy-decide,#gs-blk-consultancy-invite)>section{--gs-consultancy-section-space:64px}}
+.gs-rhythm h1{font-size:clamp(2.7rem,6vw,4.5rem);font-weight:800;line-height:1.04;letter-spacing:-.035em}
+.gs-rhythm h2,.gs-rhythm .h2{font-size:clamp(2rem,4vw,2.75rem);font-weight:800;line-height:1.08;letter-spacing:-.025em}
+.gs-rhythm .lead{max-width:62ch;line-height:1.7}
+.gs-feature-panel{border-radius:var(--gs-feature-radius)}
+.band-light{--gs-text:var(--gs-bg);--gs-text-muted:var(--gs-light-muted);--gs-text-faint:var(--gs-light-faint);--gs-accent:var(--gs-emerald);--gs-accent-dim:var(--gs-emerald-wash);--gs-accent-soft:var(--gs-emerald-wash);--gs-accent-mid:var(--gs-border);--gs-border-soft:rgba(18,18,18,.18);--gs-border:rgba(27,80,57,.3);--gs-border-strong:rgba(27,80,57,.5);--gs-card:rgba(255,255,255,.7);--gs-card-hover:#fff;background:var(--gs-light-bg);color:var(--gs-text)}
+.band-light .accent,.band-light .kicker{color:var(--gs-emerald)}
+.band-light a:focus-visible,.band-light button:focus-visible,.band-light input:focus-visible{outline-color:var(--gs-emerald)}
 .section--tight { padding-block:clamp(48px,7vh,90px); }
 .grid { display:grid; gap:clamp(18px,2.4vw,32px); }
 .cols-2 { grid-template-columns:repeat(2,1fr); }
@@ -133,20 +184,20 @@ h1,h2,h3 { font-weight:800; line-height:1.04; letter-spacing:-0.02em; }
 .center { text-align:center; } .center .lead { margin-inline:auto; }
 
 /* ---- buttons ---- */
-.btn { display:inline-flex; align-items:center; gap:.6em; padding:.85em 1.6em; border-radius:100px;
+.btn { display:inline-flex; align-items:center; justify-content:center; gap:.6em; min-height:44px; padding:.85em 1.6em; border-radius:100px;
   font-weight:700; font-size:.95rem; letter-spacing:.01em; cursor:pointer; border:1px solid transparent;
   transition:transform var(--gs-dur) var(--gs-ease), background var(--gs-dur), color var(--gs-dur), border-color var(--gs-dur); }
 .btn:hover { transform:translateY(-2px); }
 .btn--primary { background:var(--gs-accent); color:#0e1611; }
 .btn--primary:hover { box-shadow:0 10px 40px -10px var(--gs-accent-glow); }
-.btn--ghost { border-color:var(--gs-border-strong,var(--gs-accent-mid)); color:var(--gs-text); background:var(--gs-accent-soft); }
+.btn--ghost { border-color:var(--gs-text); color:var(--gs-text); background:transparent; }
 .btn--ghost:hover { border-color:var(--gs-accent-mid); color:var(--gs-accent); background:var(--gs-accent-dim); }
 
 /* ---- glass cards ---- */
-.card { background:var(--gs-card); border:1px solid var(--gs-border-soft); border-radius:18px;
+.card { background:var(--gs-card); border:1px solid var(--gs-border-soft); border-radius:var(--gs-card-radius);
   padding:clamp(22px,2.6vw,34px); backdrop-filter:blur(8px);
   transition:transform var(--gs-dur) var(--gs-ease), border-color var(--gs-dur), background var(--gs-dur); }
-.card:hover { transform:translateY(-4px); border-color:var(--gs-border); background:var(--gs-card-hover); }
+.card:hover { transform:translateY(-4px); border-color:var(--gs-border-strong); background:var(--gs-card-hover); }
 .card .num { font-size:.78rem; font-weight:700; letter-spacing:.2em; color:var(--gs-accent); }
 
 /* ---- header ---- */
@@ -217,7 +268,6 @@ body.nav-locked { overflow:hidden; }
 
 /* ---- footer ---- */
 .site-footer { position:relative; padding:clamp(64px,9vh,120px) var(--gs-gutter) 48px; text-align:center; overflow:hidden; border-top:1px solid var(--gs-border-soft); }
-.site-footer .foot-wave { position:absolute; right:-40px; bottom:-40px; width:min(440px,60vw); opacity:.5; pointer-events:none; }
 .site-footer .logo { max-width:130px; margin:0 auto 14px; opacity:.8; }
 .site-footer .logo img { width:100%; height:auto; display:block; }
 .site-footer .tagline { font-weight:700; letter-spacing:.04em; }
@@ -279,7 +329,7 @@ body.nav-locked { overflow:hidden; }
   /* 3. Chrome and decoration. The header is fixed, so without this it reprints on
         every page. The scrims and the aurora would render as grey blocks. */
   .gs-header, .gs-tools, .gs-cmdbtn, .gs-accountbtn, .gs-search, .gs-navmenu,
-  .foot-wave, .b-invite-aurora, .gs-tour, .gs-ctx-pill { display: none !important; }
+  .b-invite-aurora, .gs-tour, .gs-ctx-pill { display: none !important; }
   .b-chapter-inner::before, .b-invite-card::before { display: none !important; }
   .b-chapter-inner { text-shadow: none !important; }
 
@@ -303,3 +353,259 @@ body.nav-locked { overflow:hidden; }
         useful to someone holding paper. */
   a[href^="http"]::after { content: " (" attr(href) ")"; font-size: .78em; color: #555 !important; word-break: break-all; }
 }
+
+/* ============================================================================
+   Crisp pass (27 Nov 2026). Shared fixes measured on every public page at 1440 and 390.
+
+   Every selector starts with :root on purpose. GSAM pages carry their own copy of the site
+   stylesheet, later in the page than this file, and that copy has not been refreshed since
+   10 Nov (public/_chrome.json has been over the engine's 256 KB limit since 20 Nov). A plain
+   edit to a block's own rule loses to the older copy; these outrank it, on both renderers.
+   Once the copy refreshes again, fold each rule back into its block and delete it here.
+============================================================================ */
+
+/* 1. Phone heading order. The statement hero's h1 was 22px at 390 and the Panels and Chapter
+      section h2 19.5px, level with card titles (18.9px) and below other h2s (27 to 32px). */
+@media (max-width:640px) {
+  :root .b-hero.v-statement h1 { font-size:clamp(30px,8.2vw,36px); line-height:1.14; letter-spacing:-.02em; }
+  :root .b-panels .b-panels-h, :root .b-chapter .b-chapter-h { font-size:clamp(26px,7vw,32px); line-height:1.1; }
+}
+
+/* 1b. Phone section rhythm. Panels and Chapter pad by viewport height (12vh and 13vh), which on a
+       phone is about 105px above and below: two of them in a row left a 210px void. Features, Steps
+       and Prose already sit at 63 to 72px. */
+@media (max-width:640px) {
+  :root section.b-panels, :root section.b-chapter { padding-block:68px; }
+  /* Stacked ruled panels sat 20px apart, so one panel's button touched the next panel's icon. */
+  :root .b-panels.style-ruled .b-panels-grid { row-gap:40px; }
+}
+
+/* 2. Headings break into even lines and paragraphs avoid a lone last word. Block sections only:
+      the landing hero and doors are frozen and set their own breaks. */
+:root section[class^="b-"] :is(h1,h2,h3) { text-wrap:balance; }
+:root section[class^="b-"] p { text-wrap:pretty; }
+
+/* 3. Touch targets of at least 44px on phones: header controls and the small controls inside blocks. */
+@media (max-width:760px), (pointer:coarse) {
+  :root .gs-header .gs-logo { display:flex; align-items:center; min-height:44px; }
+  :root .gs-header .gs-navmenu-btn { min-height:44px; }
+  :root .gs-header .gs-accountbtn, :root .gs-header .gs-cmdbtn { min-width:44px; min-height:44px; justify-content:center; }
+  /* The two 44px buttons take 9px more; closing the gaps gives it back to the page name beside them. */
+  :root .gs-header { column-gap:8px; }
+  :root .gs-header .gs-tools { gap:6px; }
+  :root .b-panel-more, :root .b-cat-cardlink, :root .st-clear, :root .td-tool-card a { display:inline-flex; align-items:center; min-width:44px; min-height:44px; }
+  /* 22px text links in long lists: the target grows, the row does not. */
+  :root .b-cat-cardlink, :root .st-clear { margin-block:-11px; }
+  :root .b-cat-chip, :root .b-ind-chip, :root .b-cat-feat-tab, :root .inq-toggle { min-height:44px; }
+  :root .b-invite li > a { display:inline-flex; align-items:center; min-height:44px; }
+  :root .gs-skip { min-height:44px; }
+  :root section[class^="b-"] :is(input:not([type="checkbox"],[type="radio"],[type="range"]),select) { min-height:44px; }
+}
+
+/* 4. The count inside a catalogue chip was faded with opacity (0.7, and 0.6 on the lime chip).
+      A colour token keeps its contrast: 6.6:1 on the dark chip, 11:1 on lime. */
+:root .b-cat-chip .b-cat-chip-n { opacity:1; color:var(--gs-text-faint); }
+:root .b-cat-chip.is-on .b-cat-chip-n { opacity:1; color:#26330a; }
+
+/* ============================================================================
+   Desktop system (27 Nov 2026, pass 2). One type scale, one section rhythm, one card,
+   one set of states, on every public page from 641px up. Phones keep the crisp pass above.
+
+   The scale (sizes at 1440 wide):
+     page title   64px 800   --gs-t-title      sub-heading  32px 800   --gs-t-sub
+     section h2   44px 800   --gs-t-h2         card title   22px 800   --gs-t-card
+     lede         20px 400   --gs-t-lede       tile title   18px 800   --gs-t-tile
+     body         16px 400   --gs-t-body       small        15px       --gs-t-small
+     fine print   13px       --gs-t-fine       kicker       12px 800   --gs-t-kicker
+   The rhythm (three steps): --gs-space-section around a section, --gs-space-tight around
+   running prose, --gs-space-head from a section's heading to its content. Page tops share
+   --gs-space-top. Cards share --gs-gap-card, --gs-radius-card and --gs-line.
+
+   Every selector starts with :root for the same reason as the crisp pass: published pages
+   carry an older copy of the block styles later in the page, and these must outrank it.
+   The landing hero and the two doors are frozen: nothing here names .td-intro on the home
+   page, .td-doors or .td-door.
+============================================================================ */
+html:root {
+  --gs-t-title: clamp(2.5rem, 1rem + 3.4vw, 4rem);
+  --gs-t-h2: clamp(2rem, 1.1rem + 1.9vw, 2.75rem);
+  --gs-t-sub: clamp(1.5rem, 1rem + 1.12vw, 2rem);
+  --gs-t-card: 1.375rem;
+  --gs-t-tile: 1.125rem;
+  --gs-t-lede: clamp(1.125rem, .95rem + .45vw, 1.25rem);
+  --gs-t-body: 1rem;
+  --gs-t-small: .9375rem;
+  --gs-t-fine: .8125rem;
+  --gs-t-kicker: .75rem;
+  --gs-space-top: clamp(120px, 11vw, 160px);
+  --gs-space-section: clamp(56px, 6.6vw, 96px);
+  --gs-space-tight: clamp(40px, 4.4vw, 64px);
+  --gs-space-head: clamp(28px, 3.4vw, 48px);
+  --gs-gap-card: clamp(16px, 1.7vw, 24px);
+  --gs-radius-card: 20px;
+  --gs-radius-tile: 14px;
+  --gs-line: rgba(255,255,255,.11);
+  --gs-line-hover: rgba(200,255,0,.34);
+}
+
+@media (min-width:641px) {
+  /* ---- 1. Type ---- */
+  /* Page title. */
+  :root :is(.b-hero h1, .b-hero.v-statement h1, .b-hero.gs-rhythm:not(.v-statement) h1, .b-hero.v-consultancy h1,
+    .b-dx-method-intro h1, .b-transform-intro h1, .gsam-hero h1, .st-v15 .st-h1, .td-home.td-dev-page .td-intro h1) {
+    font-size:var(--gs-t-title); font-weight:800; line-height:1.04; letter-spacing:-.035em; text-shadow:none; text-wrap:balance;
+  }
+  /* A statement title runs to two sentences: a little more air between its lines. */
+  :root .b-hero.v-statement h1 { line-height:1.08; }
+
+  /* Section heading. */
+  :root :is(.b-panels .b-panels-h, .b-chapter .b-chapter-h, .b-features-head, .b-steps-head, .b-team-head, .b-cat-h2, .b-intel-h2,
+    .b-tiein-h2, .b-ladder .b-ladder-head, .b-faq-head .b-faq-h, .b-abs-head .b-abs-h, .b-acc-head .b-acc-h, .b-book .b-book-card-head,
+    .b-invite h2, .b-invite.gs-rhythm h2, .b-dx-method-close h2, .b-transform-close h2, .gsam-page h2, .st-v15 .sp-title,
+    .td-home :is(.td-story,.td-section,.td-public-clients) h2) {
+    font-size:var(--gs-t-h2); font-weight:800; line-height:1.08; letter-spacing:-.025em; text-wrap:balance;
+  }
+  :root:has(.td-home:not(.td-dev-page)) :is(.td-story,.td-section,.td-public-clients) h2 { font-size:var(--gs-t-h2); letter-spacing:-.025em; line-height:1.08; }
+
+  /* Sub-heading: a named part inside a section. A product page is a detail page beside a picture and a price,
+     so it steps down one level: its name takes the section size and its sections the sub-heading size. */
+  :root :is(.b-dx-method-title :is(h2,h3), .b-transform-card h2, .b-ind .b-ind-headline, .b-book h3.h3,
+    .td-close h2, .st-v15 .td-close h2, .st-v15 .sp-section h2) {
+    font-size:var(--gs-t-sub); font-weight:800; line-height:1.15; letter-spacing:-.02em; text-wrap:balance;
+  }
+  :root:has(.td-home:not(.td-dev-page)) .td-close h2 { font-size:var(--gs-t-sub); }
+  :root .st-v15 .sp-section h2 { margin-bottom:20px; }
+
+  /* Card title, and the smaller tile title for dense grids. */
+  :root :is(.b-panel .b-panel-h, .b-ind-card h3, .phase h3, .tier-card h3, .gsam-feature h3, .td-tool-card h3, .st-group > h2, .st-group-head h2) {
+    font-size:var(--gs-t-card); font-weight:800; line-height:1.2; letter-spacing:-.015em;
+  }
+  :root :is(.b-card h3, .b-cat-card .b-cat-name, .b-feat-principle h3, .b-step h3, .gsam-band h3, .b-faq-q .b-faq-qh, .b-faq-qh) {
+    font-size:var(--gs-t-tile); font-weight:800; line-height:1.25; letter-spacing:-.01em;
+  }
+
+  /* Lede: the paragraph that introduces a page or a section. */
+  :root :is(.b-hero .lede, .b-hero.v-statement .lede, .b-hero.v-consultancy .lede, .b-chapter-body, .b-chapter-coda, .b-panels-intro, .b-steps-body,
+    .b-features-intro, .b-team-body.lead, .b-ladder-body.lead, .b-tiein-lead.lead, .b-invite-body, .b-intel-body, .b-cat-intro, .b-abs-intro,
+    .b-acc-intro, .b-book-card-intro, .b-dx-method-intro p.muted, .b-transform-intro p.muted, .b-dx-method-close p, .b-transform-close p,
+    .gsam-lead, .st-v15 .st-lead, .st-v15 .sp-lead, .td-home.td-dev-page .td-lede, .td-home .td-story p) {
+    font-size:var(--gs-t-lede); line-height:1.6; text-shadow:none; text-wrap:pretty;
+  }
+  :root :is(.b-hero .lede, .b-panels-intro, .b-steps-body, .b-features-intro, .b-team-body.lead, .b-ladder-body.lead, .b-cat-intro, .b-abs-intro,
+    .b-acc-intro, .b-dx-method-intro p.muted, .b-transform-intro p.muted, .gsam-lead, .st-v15 .st-lead, .td-home.td-dev-page .td-lede) { max-width:60ch; }
+
+  /* Body, small and fine print. */
+  :root :is(.b-panel-body, .b-faq-a-inner p, .b-dx-method-steps p, .b-transform-card p, .b-transform-whole, .gsam-page p:not(.gsam-kicker,.gsam-lead),
+    .st-v15 .sp-prose, .b-book-aside-body, .td-home .td-section > p:not(.td-kicker), .td-tool-card p) {
+    font-size:var(--gs-t-body); line-height:1.7; text-wrap:pretty;
+  }
+  :root :is(.b-faq-a-inner p, .b-dx-method-steps p, .gsam-reading, .st-v15 .sp-prose, .b-transform-whole) { max-width:68ch; }
+  :root :is(.b-card p, .b-feat-principle p, .b-step p, .b-cat-one, .phase p, .tier-card p, .b-ind-foot, .b-acc-gate-b, .b-cat-foot p) {
+    font-size:var(--gs-t-small); line-height:1.55; text-wrap:pretty;
+  }
+  :root :is(.b-abs-fine, .b-acc-foot, .b-acc-notice, .b-book-consent, .st-v15 .sp-note) { font-size:var(--gs-t-fine); line-height:1.5; }
+
+  /* ---- 2. Rhythm ---- */
+  /* Page top: the first words of every page start at the same height under the header. */
+  :root .b-hero:is(.size-standard,.size-compact,.v-statement,.v-consultancy) { min-height:0; align-items:flex-start; padding-block:var(--gs-space-top) var(--gs-space-tight); }
+  /* The title gets the width it needs (it was held to 660px and broke into five lines); the lede keeps a reading measure. */
+  :root .b-hero:not(.align-center,.has-stone) .b-hero-inner { max-width:var(--gs-maxw); }
+  :root .b-hero:not(.align-center) h1 { max-width:20ch; }
+  :root .b-hero.v-statement h1 { max-width:none; }
+  :root .b-hero h1 { margin-top:0; }
+  :root .b-hero .kicker + h1, :root .b-hero .b-chapter-eyebrow + h1 { margin-top:16px; }
+  :root .b-hero .lede, :root .b-hero.v-statement .lede { margin-top:24px; }
+  :root .b-hero .b-cta-row, :root .b-hero.v-statement .b-cta-row { margin-top:32px; }
+  :root :is(.b-dx-method, .b-transform) { padding-block:var(--gs-space-top) var(--gs-space-section); }
+  :root .gsam-page { padding-block:var(--gs-space-top) var(--gs-space-section); }
+  :root .st-v15 :is(.st-wrap,.sp-wrap) { padding-block:var(--gs-space-top) var(--gs-space-section); }
+  /* Landing page below the doors, and the tools page: the same section step. */
+  :root .td-home { --td-section-space:var(--gs-space-section); }
+  :root .td-home :is(.td-story, .td-section) { padding-top:var(--gs-space-section); }
+  :root .td-home .td-section { padding-bottom:0; }
+  :root .td-home.td-dev-page .td-section { padding-bottom:var(--gs-space-section); }
+  :root .td-home .td-close { margin-block:var(--gs-space-section); }
+  :root .td-home.td-dev-page .td-intro { min-height:0; padding-top:calc(var(--gs-space-top) - 44px); padding-bottom:var(--gs-space-tight); }
+
+  /* Sections. */
+  :root :is(section.b-panels, section.b-chapter, .b-steps, .b-features, .b-team, .b-faq, .b-acc, .b-book, .b-ladder, .b-invite, .b-tiein-section.section,
+    .b-cat, .b-ind, .b-ind.section--tight, .b-faq.section--tight, .b-intel.section) { padding-block:var(--gs-space-section); }
+  :root .b-abs { padding-block:var(--gs-space-section); }
+  :root #gs-page > div:first-child .b-abs { padding-top:var(--gs-space-top); }
+  :root .b-prose { padding-block:var(--gs-space-tight); }
+  :root :is(.gsam-band, .gsam-features, .gsam-invite) { margin-top:calc(2 * var(--gs-space-section)); }
+  :root .gsam-feature { margin-top:var(--gs-space-section); }
+  :root :is(.b-dx-method-close, .b-transform-close) { margin-top:calc(2 * var(--gs-space-section)); }
+  :root :is(.b-dx-method-intro, .b-transform-intro) { margin-bottom:var(--gs-space-section); }
+
+  /* Heading to content, and the gap between cards. */
+  :root :is(.b-panels-grid, .b-steps-grid, .b-features .b-grid, .b-team-grid, .b-faq-list) { margin-top:var(--gs-space-head); }
+  :root .b-panels-label + .b-panels-grid { margin-top:24px; }
+  :root :is(.b-panels-intro, .b-steps-body, .b-features-intro, .b-team-body, .b-ladder-body, .b-invite-body, .b-chapter-body, .b-cat-intro) { margin-top:20px; }
+  :root :is(.b-panels-grid, .b-steps-grid, .b-features .b-grid, .b-team-grid) { gap:var(--gs-gap-card); }
+  /* Four cards sit two by two on a tablet and four across on a laptop: never three and a stray one. */
+  :root .b-features .b-grid:has(> :nth-child(4):last-child) { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  @media (min-width:1100px) { :root .b-features .b-grid:has(> :nth-child(4):last-child) { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+}
+
+/* ---- 3. Kicker: one label style, the landing page's. ---- */
+@media (min-width:820px) {
+  :root :is(.kicker, .gsam-kicker, .st-v15 .st-kicker, .b-prose-kicker, .b-ind-head, .b-panels-label, .b-cat-count) {
+    font-size:var(--gs-t-kicker); font-weight:800; letter-spacing:.2em; line-height:1.6; text-transform:uppercase;
+  }
+}
+
+/* ---- 4. Cards: one radius, one hairline, one hover. ---- */
+/* On the light band the same hairline is drawn in ink, and hover in emerald. */
+:root .band-light { --gs-line:rgba(18,18,18,.16); --gs-line-hover:var(--gs-emerald); }
+:root :is(.b-card, .b-step, .b-panels.style-card .b-panel, .card:not(.book-card), .phase, .gsam-card, .gsam-shot, .b-abs-panel, .b-intel-card,
+  .td-tool-card, .st-v15 .st-card, .st-v15 .sp-rel, .st-v15 .sp-stage, .st-v15 .sp-pricebox, .st-v15 .sp-table-wrap, .gi-card, .gi-step, .gsam-invite, .td-close) {
+  border-radius:var(--gs-radius-card);
+}
+:root :is(.tier-card, .b-faq-item, .b-cat-navtile, .t-portrait) { border-radius:var(--gs-radius-tile); }
+:root :is(.b-card, .b-step, .b-panels.style-card .b-panel, .card:not(.book-card,.is-on,.is-active,.active), .phase:not(.active), .gsam-card, .gsam-shot, .b-faq-item,
+  .b-cat-navtile:not(.is-on), .tier-card:not(.active), .st-v15 .st-card, .st-v15 .sp-rel, .st-v15 .sp-stage, .st-v15 .sp-table-wrap) { border-color:var(--gs-line); }
+:root :is(.b-card, .b-step, .b-panels.style-card .b-panel, .card, .phase, .gsam-card, .b-faq-item, .b-cat-navtile, .b-intel-card, .td-tool-card, .st-v15 .st-card, .st-v15 .sp-rel) {
+  transition:border-color var(--gs-dur-micro) ease-out, background-color var(--gs-dur-micro) ease-out, transform var(--gs-dur-standard) var(--gs-ease);
+}
+@media (hover:hover) {
+  :root :is(.b-card, .b-step, .b-panels.style-card .b-panel, .card:not(.book-card), .phase, .gsam-card, .b-faq-item, .b-cat-navtile, .st-v15 .st-card, .st-v15 .sp-rel):hover { border-color:var(--gs-line-hover); }
+  :root :is(a.b-intel-card, a.st-card, a.sp-rel, .card:has(a), .b-panel:has(a), .td-tool-card:has(a)):hover { transform:translateY(-2px); }
+}
+/* Dividers: visible, quiet. */
+:root :is(.site-footer, .b-prose + .b-prose) { border-color:var(--gs-line); }
+:root .st-v15 .sp-table :is(th,td) { border-bottom-color:var(--gs-line); }
+
+/* ---- 5. States: every button and link answers hover, focus and press. ---- */
+/* Fields keep their own focus ring (a lime border and halo); links, buttons and disclosure rows get a solid 2px ring. */
+:root :is(a, button, summary, [role="button"]):not(.td-intro *, .td-doors *, .td-door-section *):focus-visible { outline:2px solid var(--gs-accent); outline-offset:3px; }
+:root .band-light :is(a, button, summary, [role="button"]):focus-visible { outline-color:var(--gs-emerald); }
+:root :is(.b-cta, .btn, .gs-btn, .sp-add, .gsam-cta, .td-close a) { transition:transform var(--gs-dur-micro) ease-out, background-color var(--gs-dur-micro) ease-out, border-color var(--gs-dur-micro) ease-out, color var(--gs-dur-micro) ease-out, box-shadow var(--gs-dur-standard) ease-out; }
+:root :is(.b-cta, .btn, .gs-btn, .sp-add, .gsam-cta, .b-cat-chip, .b-ind-chip, .b-cat-feat-tab, .st-pill, .gsvg-launcher, .gsvg-button):active { transform:translateY(1px) scale(.985); }
+:root :is(.b-panel-more, .b-cat-cardlink, .td-tool-card a, .foot-links a, .foot-legal a, .site-footer a.mail, .b-invite li > a) { text-underline-offset:.22em; text-decoration-thickness:1px; transition:color var(--gs-dur-micro) ease-out; }
+@media (hover:hover) {
+  :root :is(.b-panel-more, .b-cat-cardlink, .foot-links a, .foot-legal a, .b-invite li > a):hover { color:var(--gs-accent); text-decoration:underline; }
+}
+
+/* ---- 6. Numbers line up: prices, counts and table figures use tabular figures. ---- */
+:root :is(.st-price, .sp-pricebox, .sp-table, .sc-panel, .b-acc-result, .gi-card, table) { font-variant-numeric:tabular-nums; }
+:root .sp-table :is(th,td):last-child { text-align:right; }
+
+/* ---- 7. Motion: sections settle in once, 12px and 300ms; nothing moves under reduced motion. ---- */
+:root [data-reveal]:not(.is-in) { transform:translateY(12px); }
+@media (prefers-reduced-motion:reduce) {
+  :root [data-reveal]:not(.is-in) { transform:none; }
+  :root :is(.b-cta, .btn, .gs-btn, .sp-add, .gsam-cta, .b-cat-chip, .b-ind-chip, .b-cat-feat-tab, .st-pill, .gsvg-launcher, .gsvg-button):active,
+  :root :is(a.b-intel-card, a.st-card, a.sp-rel, .card:has(a), .b-panel:has(a), .td-tool-card:has(a)):hover { transform:none; }
+}
+
+/* ---- 8. Product picture: the supplier's art is a 350px icon. Shown at 175px it is a true 2x on a retina screen
+        (it was stretched to 247px, 1.4x, and looked soft), seated on its own tile inside a calmer stage. Gallery screenshots and the vendor-logo fallback keep their own sizing. ---- */
+:root .st-v15 .sp-stage { background:radial-gradient(56% 64% at 50% 46%, rgba(27,80,57,.42), transparent 72%), var(--td-palette-34, var(--gs-card)); }
+:root .st-v15 .sp-stage img[src*="/catalog/icons/"] { box-sizing:content-box; width:min(175px, 42%); height:auto; aspect-ratio:1; max-width:none; max-height:none; object-fit:contain;
+  padding:clamp(18px,2.4vw,28px); border:1px solid var(--gs-line); border-radius:28px; background:rgba(255,255,255,.04); filter:drop-shadow(0 14px 32px rgba(0,0,0,.45)); }
+
+/* ---- 9. Forms: one field height, and an invalid field always shows it on its border. ---- */
+:root section[class^="b-"] :is(input:not([type="checkbox"],[type="radio"],[type="range"],[type="hidden"]), select) { min-height:48px; }
+:root :is(input, select, textarea)[aria-invalid="true"] { border-color:var(--gs-danger); }
+:root .band-light :is(input, select, textarea)[aria-invalid="true"] { border-color:var(--gs-light-error-text); }

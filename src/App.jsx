@@ -8,6 +8,8 @@ import { initAnalytics, pageview, track, analyticsConfigured } from './lib/analy
 import { arrivalAction, parseEnquireHref, setPendingInterest } from './lib/enquiry.mjs';
 import { openBooking } from './lib/booking.js';
 import { siteOrigin } from './lib/site-origin.mjs';
+import { readAuthLanding, consumeVerifiedLanding } from './lib/auth-landing.mjs';
+import { proofBarsProblem } from './lib/proof-bars.mjs';
 import ConsentBanner from './ConsentBanner.jsx';
 
 // The 3D Stage pulls in three.js (~520KB) — purely a decorative background, so it must not block
@@ -24,7 +26,7 @@ const PuckEditor = lazy(() => import('./EditorMount.jsx'));
 // the public bundle, loaded with the editor and rendered inside Puck's context via headerActions.
 const UndoRedo = lazy(() => import('./cms/UndoRedo.jsx'));
 const ContextBar = lazy(() => import('./cms/ContextBar.jsx')); // universal contextual style strip (editor-only)
-// Live storefront — reads Supabase (@supabase/supabase-js); lazy so the public bundle stays lean
+// Live storefront — reads the store functions; lazy so the public bundle stays lean
 // (the chunk arrives only on the #shop route).
 const LazyStoreBrowse = lazy(() => import('./store/StoreBrowse.jsx'));
 const LazyStoreProduct = lazy(() => import('./store/StoreProduct.jsx'));
@@ -35,12 +37,12 @@ const LazyStoreCart = lazy(() => import('./store/StoreCart.jsx'));
 const LazyAccount = lazy(() => import('./store/AccountDashboard.jsx')); // #account — customer self-serve portal
 const LazyOrg = lazy(() => import('./store/OrgDashboard.jsx'));         // #org — customer organization dashboard
 const LazyPortal = lazy(() => import('./portal/Portal.jsx'));           // #portal[/doc|receipt/<id>] — client portal (GRE-1256)
+const LazyInterview = lazy(() => import('./portal/interview/InterviewApp.jsx')); // #portal/interview… and #join/<token> — interview engine (GRE-2612)
 const LazyInvoice = lazy(() => import('./store/InvoiceView.jsx'));      // #invoice/<orderId> — printable VAT invoice
 const LazyMethodExplorer = lazy(() => import('./blocks/MethodExplorer.jsx')); // #breakdown — full-screen methodology explorer
 const LazyIntelHub = lazy(() => import('./intel/IntelHub.jsx')); // the AI Intelligence section — renders inline as the body of the "Intelligence" page (the renamed Insights)
 const LazyIntelArticle = lazy(() => import('./intel/IntelArticle.jsx')); // #intel/<id> — a single briefing's own article page
 const LazyServiceDetail = lazy(() => import('./store/ServiceDetail.jsx')); // #service/<slug> — a single service's own page
-const LazyInquiryDrawer = lazy(() => import('./store/InquiryUI.jsx'));      // floating multi-select service-inquiry drawer
 
 // Branded loading state for the lazy Intel Hub chunk. Self-contained (inline styles + scoped
 // keyframes) because intel.css ships *inside* that chunk and isn't available while it loads.
@@ -93,7 +95,6 @@ const VersionHistory = lazy(() => import('./cms/VersionHistory.jsx'));
 const ActivityPanel = lazy(() => import('./cms/ActivityPanel.jsx'));
 const OverviewPanel = lazy(() => import('./cms/OverviewPanel.jsx'));
 const ReleaseBoard = lazy(() => import('./cms/ReleaseBoard.jsx'));
-const TeamPanel = lazy(() => import('./cms/TeamPanel.jsx'));
 const PagesPanel = lazy(() => import('./cms/PagesPanel.jsx'));
 const NavigationPanel = lazy(() => import('./cms/NavigationPanel.jsx'));
 const LinkAuditPanel = lazy(() => import('./cms/LinkAuditPanel.jsx'));
@@ -136,16 +137,14 @@ import { bulkSetStatus } from './lib/bulk-status.mjs';
 import { bulkSetSchedule, bulkClearSchedule, bulkSetNote, bulkClearNote, bulkSetAssignee, bulkClearAssignee } from './lib/bulk-meta.mjs';
 const BackgroundPanel = lazy(() => import('./cms/BackgroundPanel.jsx'));
 const StudioPanel = lazy(() => import('./cms/StudioPanel.jsx'));
-const AdminConsole = lazy(() => import('./cms/AdminConsole.jsx'));
 const SiteSettingsPanel = lazy(() => import('./cms/SiteSettingsPanel.jsx'));
 const MediaLibraryPanel = lazy(() => import('./cms/MediaLibraryPanel.jsx'));
-import SignIn from './cms/SignIn.jsx';
 import EditorTopMenu from './cms/EditorTopMenu.jsx';
 import Tour from './cms/Tour.jsx';
 import { useTour } from './cms/useTour.mjs';
 import Modal from './cms/Modal.jsx';
 import { ROLES } from './cms/auth.js'; // prototype roster roles (the Team panel is still a prototype)
-import { staffCan, ROLE_LABEL, roleNotice } from './cms/staffRoles.mjs'; // the signed-in user's Supabase role → capabilities
+import { staffCan, ROLE_LABEL } from './cms/staffRoles.mjs'; // the signed-in user's Supabase role → capabilities
 import { parseAdminHash, PER_PAGE_SECTIONS } from './cms/adminRoute.mjs';
 import { load, persist, addPageTo, pushVersion, TRANSITIONS, canTransition, removePage, duplicatePage, renamePage, movePage, setSlug, addAsset, listAssets, rid, RESERVED_SLUGS, addProduct, updateProduct, removeProduct, addCategory, removeCategory, inviteTeamMember, updateTeamMember, removeTeamMember, logActivity, findProductBySlug, catalogHasDrift, publishCatalog, discardCatalogDraft, inviteStatus, acceptInvite, resendInvite, updateSettings, setNavigation, removeAsset, updateAsset, auditLinks, resolveRedirect, addRedirect, removeRedirect, setRedirect, listRedirects, validateRedirect, addSection, removeSection, renameSection, listSections, buildInsertBlock, addPageFromStarter, listStarters } from './store.js';
 import AcceptInvite from './cms/AcceptInvite.jsx';
@@ -156,6 +155,7 @@ import { LinkContext } from './cms/LinkField.jsx';
 import { CatalogContext } from './cms/CatalogContext.js';
 import { ServicesContext, servicesFromPage } from './store/services.mjs';
 import { parsePortalHash } from './portal/portal-model.mjs';
+import { parseInterviewHash } from './portal/interview/route.mjs';
 
 const STATUSES = [
   { id: 'draft', label: 'Draft' },
@@ -189,11 +189,11 @@ function readJoinHash() {
   const m = (typeof location !== 'undefined' ? location.hash : '').match(/^#\/?join\/([\w-]+)/i);
   return m ? m[1] : null;
 }
-// #admin[/<section>[/<slug>]] → the admin console (or the editor when section==='editor'). Defers to
-// the pure, unit-tested parseAdminHash so the URL, the rendered destination and the active rail item
-// can never disagree. Sections: overview|pages|releases|seo|background|history|activity|team|editor.
-function readAdminHash() {
-  return parseAdminHash(typeof location !== 'undefined' ? location.hash : '');
+// #admin[/<section>[/<slug>]] was the browser-only CMS console, sign-in and Team screen. They saved only to
+// the visitor's own browser, so they are retired (GRE-4786): pages, media, redirects and people are managed in
+// GSAM. An old #admin link or bookmark now lands on the homepage (see the effect below).
+function readRetiredAdminHash() {
+  return !!parseAdminHash(typeof location !== 'undefined' ? location.hash : '');
 }
 // #breakdown → the full-screen interactive methodology explorer (the method Hero's "interactive breakdown")
 function readBreakdownHash() {
@@ -228,19 +228,22 @@ function readConfirmHash() {
 function readAccountHash() {
   return /^#\/?account\b/i.test(typeof location !== 'undefined' ? location.hash : '');
 }
-// Better Auth returns reset tokens and invalid-link errors in the URL query.
-// Capture them before routing so a bare email landing opens the account screen.
-const _authQuery = typeof location !== 'undefined' ? new URLSearchParams(location.search) : new URLSearchParams();
-const AUTH_LANDING = _authQuery.has('token') || _authQuery.has('error');
-const RECOVERY_LANDING = _authQuery.has('token');
-const AUTH_ERROR_MSG = _authQuery.has('error') ? 'That link is invalid or has expired.' : null;
+// Capture auth email results before routing so a bare landing opens the account screen.
+const AUTH_LANDING = readAuthLanding(typeof location !== 'undefined' ? location.search : '');
 // #org → customer organization dashboard (company hub, members, DX engagement timeline)
 function readOrgHash() {
   return /^#\/?org\b/i.test(typeof location !== 'undefined' ? location.hash : '');
 }
-// #portal, #portal/doc/<id>, #portal/receipt/<id> → client portal (route parsing is unit-tested in portal-model)
+// #portal, #portal/doc/<id>, #portal/receipt/<id> → client portal (route parsing is unit-tested in portal-model).
+// #portal/interview… belongs to the interview engine, so it is checked first and never reaches the portal.
 function readPortalHash() {
-  return parsePortalHash(typeof location !== 'undefined' ? location.hash : '');
+  const h = typeof location !== 'undefined' ? location.hash : '';
+  return parseInterviewHash(h) ? null : parsePortalHash(h);
+}
+// #portal/interview[/session|complete|goodbye|discarded|results], #join/<token> and #privacy/interviews (the full
+// interview privacy notice, GRE-4303) → interview engine (GRE-2612)
+function readInterviewHash() {
+  return parseInterviewHash(typeof location !== 'undefined' ? location.hash : '');
 }
 // #invoice/<orderId> → printable VAT invoice
 function readInvoiceHash() {
@@ -365,27 +368,30 @@ export default function App() {
   const [catalogueStaff, setCatalogueStaff] = useState(null); // the catalogue console reports its own staff up (it owns its auth)
   const tourEmail = (user && user.email) || (catalogueStaff && catalogueStaff.email) || ''; // whoever we know is signed in
   const tour = useTour(tourEmail);                  // guided onboarding tours (active id + per-user seen-state)
-  const [authChecked, setAuthChecked] = useState(false); // resolved the Supabase session yet (lazy, on #admin)
-  const [authNotice, setAuthNotice] = useState(null); // why an authenticated session can't use the CMS (no/read-only role)
-  const authSubRef = useRef(null);                  // the onAuthStateChange subscription (set up once)
-  const mountedRef = useRef(true);                  // App lifetime — the long-lived auth subscription guards on this, not a per-run flag
-  const [adminNav, setAdminNav] = useState(readAdminHash); // { section, slug } | null — the one admin-route source
+  const [adminNav, setAdminNav] = useState(null);   // { section, slug } | null — no URL opens it since #admin was retired
+  const [retiredAdmin, setRetiredAdmin] = useState(readRetiredAdminHash); // an old #admin link → send it to the homepage
   const [productSlug, setProductSlug] = useState(readProductHash); // #product/<slug> → public detail view
   const [svcSlug, setSvcSlug] = useState(readServiceHash); // #service/<slug> → public service detail view
   const [joinToken, setJoinToken] = useState(readJoinHash);        // #join/<token> → invite-accept screen
   const [shopRoute, setShopRoute] = useState(readShopHash);        // #shop[/<vendor>] → live storefront
   const [catalogueAdmin, setCatalogueAdmin] = useState(readCatalogueHash); // #catalogue → live catalogue admin (Supabase auth)
   const [confirmRoute, setConfirmRoute] = useState(readConfirmHash); // #order-confirmed → Stripe success page
-  const [accountRoute, setAccountRoute] = useState(readAccountHash); // #account → customer self-serve portal
-  const [authLanding, setAuthLanding] = useState(AUTH_LANDING); // arrived via a Supabase auth email link → mount the account portal
-  const [recovery, setRecovery] = useState(RECOVERY_LANDING);  // …and if it was a password-reset link, show the reset form
-  const [authError, setAuthError] = useState(AUTH_ERROR_MSG);  // …or if the link was bad, the reason to show on the sign-in screen
+  const [accountRoute, setAccountRoute] = useState(() => readAccountHash() || AUTH_LANDING.verified); // #account → customer self-serve portal
+  const [authLanding, setAuthLanding] = useState(AUTH_LANDING.openAccount); // arrived via an auth email link → mount the account portal
+  const [verifiedLanding, setVerifiedLanding] = useState(AUTH_LANDING.verified);
+  const [recovery, setRecovery] = useState(AUTH_LANDING.recovery);  // password-reset link → show the reset form
+  const [authError, setAuthError] = useState(AUTH_LANDING.error);  // bad link → show the reason on the sign-in screen
   const [orgRoute, setOrgRoute] = useState(readOrgHash); // #org → organization dashboard
   const [portalRoute, setPortalRoute] = useState(readPortalHash); // #portal… → client portal
+  const [interviewRoute, setInterviewRoute] = useState(readInterviewHash); // #portal/interview…, #join/<token> → interview engine
   const [invoiceRoute, setInvoiceRoute] = useState(readInvoiceHash); // #invoice/<orderId> → printable invoice
   const [breakdownRoute, setBreakdownRoute] = useState(readBreakdownHash); // #breakdown → full-screen method explorer
   const [intelRoute, setIntelRoute] = useState(readIntelHash); // legacy bare #intel → redirect to the Intelligence page
   const [intelArticle, setIntelArticle] = useState(readIntelArticle); // #intel/<id> → a briefing's own article page
+  // #join/<token> is shared with the studio's team invitation: a token the studio issued wins; any other token is
+  // an interview round's link. `interview` is the interview route actually shown (GRE-2612).
+  const cmsJoin = !!joinToken && inviteStatus(state, joinToken).kind !== 'notfound';
+  const interview = interviewRoute && (interviewRoute.view !== 'join' || !cmsJoin) ? interviewRoute : null;
   const [storageError, setStorageError] = useState(false); // sticky: persist() failed (quota), edits at risk
   const [modal, setModal] = useState(null); // on-brand prompt/confirm (replaces window.prompt/confirm)
   const toastTimer = useRef(null);
@@ -450,7 +456,7 @@ export default function App() {
   }, []);
 
   useEffect(() => {
-    const onHash = () => { setPageHash(location.hash); setAdminNav(readAdminHash()); setProductSlug(readProductHash()); setSvcSlug(readServiceHash()); setJoinToken(readJoinHash()); setShopRoute(readShopHash()); setCatalogueAdmin(readCatalogueHash()); setConfirmRoute(readConfirmHash()); setAccountRoute(readAccountHash()); setOrgRoute(readOrgHash()); setPortalRoute(readPortalHash()); setInvoiceRoute(readInvoiceHash()); setBreakdownRoute(readBreakdownHash()); setIntelRoute(readIntelHash()); setIntelArticle(readIntelArticle()); setAuthLanding(false); if (!readAccountHash()) setAuthError(null);
+    const onHash = () => { setPageHash(location.hash); setRetiredAdmin(readRetiredAdminHash()); setProductSlug(readProductHash()); setSvcSlug(readServiceHash()); setJoinToken(readJoinHash()); setShopRoute(readShopHash()); setCatalogueAdmin(readCatalogueHash()); setConfirmRoute(readConfirmHash()); setAccountRoute(readAccountHash()); setOrgRoute(readOrgHash()); setPortalRoute(readPortalHash()); setInterviewRoute(readInterviewHash()); setInvoiceRoute(readInvoiceHash()); setBreakdownRoute(readBreakdownHash()); setIntelRoute(readIntelHash()); setIntelArticle(readIntelArticle()); setAuthLanding(false); if (!readAccountHash()) { setAuthError(null); setVerifiedLanding(false); }
       // Back, Forward, a pasted link and a reload all land on the right page.
       const page = readPageHash();
       if (page) setCurrent(page);
@@ -461,7 +467,12 @@ export default function App() {
   }, [readPageHash]);
 
   // First paint: honour a deep link straight to a marketing page.
+  // A path link (/dev-tools, which the frozen doors and the Next pages use) becomes its hash route here,
+  // otherwise this build serves the homepage for it.
   useEffect(() => {
+    if (typeof location === 'undefined') return;
+    const path = location.pathname.match(/^\/([a-z0-9-]+)\/?$/i);
+    if (path && !location.hash && stateRef.current.pages?.[path[1].toLowerCase()]) history.replaceState(null, '', '/' + location.search + '#' + path[1].toLowerCase());
     const page = readPageHash();
     if (page) setCurrent(page);
   }, [readPageHash]);
@@ -492,6 +503,11 @@ export default function App() {
     setIntelRoute(false);
     navigate(state.pages['ai-market-intelligence'] ? 'ai-market-intelligence' : state.order[0]);
   }, [intelRoute]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    if (!retiredAdmin) return;
+    setRetiredAdmin(false);
+    navigate(state.order[0]);
+  }, [retiredAdmin]); // eslint-disable-line react-hooks/exhaustive-deps
   // Editing is URL-addressable. (A) A #admin/editor/<slug> URL — refresh, a shared link, Back/Forward
   // — restores the editor on the right page. (B) While editing under the admin area, mirror the page
   // in the hash so a refresh keeps you in the editor and Back leaves it cleanly. (C) Per-page console
@@ -523,37 +539,6 @@ export default function App() {
       setCurrent(adminNav.slug);
     }
   }, [adminNav]); // eslint-disable-line react-hooks/exhaustive-deps
-  // Resolve the signed-in Greatstone staff user LAZILY — only once you enter the admin area (#admin),
-  // so a public visitor never loads the Supabase client (it stays out of the eager bundle). The same
-  // account controls the console, the editor and the catalogue. We resolve once, then stay subscribed
-  // to sign-in/out so the chrome updates live. (The catalogue owns its own auth and reports its staff up
-  // via onStaff → catalogueStaff, so the catalogue tour has an identity without loading auth twice here.)
-  useEffect(() => {
-    if (!onAdmin || authChecked) return;
-    let alive = true;
-    import('./store/adminAuth.mjs').then(async (m) => {
-      // guard on mountedRef (App lifetime), NOT the per-run `alive`: the onAuth subscription below is
-      // long-lived, and `alive` flips false as soon as setAuthChecked(true) re-runs this effect — which
-      // would otherwise leave every later sign-in/out/expiry event unable to update the chrome.
-      const resolve = async () => {
-        const s = await m.getSession().catch(() => null);
-        if (!s) { if (mountedRef.current) { setUser(null); setAuthNotice(null); } return; }
-        const staff = await m.getStaffUser().catch(() => null);
-        if (!mountedRef.current) return;
-        if (staff && m.isStaff(staff)) { setUser({ email: staff.email, name: staff.full_name || staff.email, role: staff.role }); setAuthNotice(null); }
-        else {
-          // authenticated, but no usable CMS role — surface why instead of a blank sign-in form
-          setUser(null);
-          setAuthNotice(staff ? roleNotice(staff.role) : 'You’re signed in, but this account isn’t set up for the Greatstone admin. Ask an owner or admin to add you.');
-        }
-      };
-      await resolve();
-      if (alive) setAuthChecked(true);
-      if (!authSubRef.current) { const { data } = m.onAuth(() => resolve()); authSubRef.current = data ? data.subscription : null; }
-    }).catch(() => { if (alive) setAuthChecked(true); });
-    return () => { alive = false; };
-  }, [onAdmin, authChecked]);
-  useEffect(() => () => { mountedRef.current = false; if (authSubRef.current) try { authSubRef.current.unsubscribe(); } catch { /* noop */ } }, []);
   // keep the document <head> in sync — a product detail route gets its own per-product SEO
   // (name/summary/image), otherwise the current page's SEO. applyHead handles canonical + og/twitter.
   useEffect(() => {
@@ -567,6 +552,7 @@ export default function App() {
     if (invoiceRoute) { utility('Invoice', 'home', 'View and print the details of your Greatstone order.'); return; }
     if (accountRoute || authLanding) { utility('Your account', 'home', 'Manage your Greatstone account, orders and details.'); return; }
     if (orgRoute) { utility('Your organisation', 'home', 'Manage your organisation, team and orders with Greatstone.'); return; }
+    if (interview) { utility(interview.view === 'join' ? 'Join the conversation' : interview.view === 'results' ? 'Discovery read-out' : interview.view === 'privacy' ? 'Interview privacy notice' : 'Your conversation', 'home', interview.view === 'privacy' ? 'How Greatstone handles your interview answers, and your rights.' : 'A confidential conversation about how your work really gets done, run independently by Greatstone.'); return; }
     if (portalRoute) { utility(portalRoute.view === 'receipt' ? 'Receipt' : portalRoute.view === 'doc' ? 'Document' : 'Client portal', 'home', 'Your Greatstone client portal.'); return; }
     if (confirmRoute) { utility('Order confirmed', 'home', 'Your Greatstone order is confirmed. Review the details.'); return; }
     if (catalogueAdmin) { utility('Catalogue admin', 'home', 'Manage the Greatstone product catalogue.'); return; }
@@ -579,14 +565,14 @@ export default function App() {
     }
     const p = state.pages[current] || state.pages[state.order[0]];
     if (p) applyHead(p.seo, p.title, current);
-  }, [current, state.pages, productSlug, svcSlug, state.publishedProducts, breakdownRoute, intelArticle, adminNav, invoiceRoute, accountRoute, orgRoute, portalRoute, confirmRoute, catalogueAdmin, shopRoute, authLanding]);
+  }, [current, state.pages, productSlug, svcSlug, state.publishedProducts, breakdownRoute, intelArticle, adminNav, invoiceRoute, accountRoute, orgRoute, portalRoute, interview, confirmRoute, catalogueAdmin, shopRoute, authLanding]);
   // analytics: init once (dormant unless VITE_GTM_ID is set), then a page_view per route. This effect is
   // defined AFTER applyHead so document.title is already the new route's title when we report the view.
   useEffect(() => { initAnalytics(); injectStructuredData(); }, []);
   useEffect(() => {
     if (typeof location === 'undefined') return;
     pageview(location.pathname + location.hash, document.title);
-  }, [current, productSlug, shopRoute, accountRoute, orgRoute, portalRoute, confirmRoute, catalogueAdmin, invoiceRoute, breakdownRoute, intelArticle, adminNav]);
+  }, [current, productSlug, shopRoute, accountRoute, orgRoute, portalRoute, interview, confirmRoute, catalogueAdmin, invoiceRoute, breakdownRoute, intelArticle, adminNav]);
   // a product route opens at the top, like a fresh page
   useEffect(() => { if (productSlug) try { scrollTo({ top: 0, behavior: 'instant' }); } catch (e) { scrollTo(0, 0); } }, [productSlug]);
   // on a public page change, move keyboard/screen-reader focus to the main content (skip the first
@@ -596,7 +582,7 @@ export default function App() {
     if (mode !== 'view') return;
     const m = document.getElementById('gs-main');
     if (m && typeof m.focus === 'function') m.focus({ preventScroll: true });
-  }, [current, shopRoute, productSlug, accountRoute, orgRoute, portalRoute, catalogueAdmin, confirmRoute, invoiceRoute]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [current, shopRoute, productSlug, accountRoute, orgRoute, portalRoute, interview, catalogueAdmin, confirmRoute, invoiceRoute]); // eslint-disable-line react-hooks/exhaustive-deps
   // in-app CTA links: "#book" → contact page; "#go/<slug>" → that page (so cross-page ghost CTAs
   // navigate within the SPA instead of hitting a dead .html href). preventDefault keeps the hash clean.
   useEffect(() => {
@@ -749,6 +735,8 @@ export default function App() {
   // the Releases change-review queue (Approve) share one path. Returns true once published, false on cancel.
   async function publishPage(slug, data) {
     if (!canPublish) { flash('Editors can’t publish directly. Request review, then an admin publishes.'); return false; }
+    const proofProblem = proofBarsProblem(data?.content);
+    if (proofProblem) { flash(proofProblem); return false; }
     // accessibility/SEO preflight: warn (don't hard-block) if any image is missing alt text
     const missing = findMissingAlt(data && data.content, state.products);
     if (missing.length) {
@@ -1137,7 +1125,6 @@ export default function App() {
     setAdminNav({ section: 'editor', slug: target });
   }
   function switchPage(slug) { setCurrent(slug); setPuckKey((k) => k + 1); setPanel(null); } // jump pages while staying in the editor
-  function goSignIn() { location.hash = 'admin'; }
   // await the sign-out before clearing local state: if it fails, keep the signed-in chrome so it can't
   // desync from a still-active Supabase/catalogue session (the user stays signed in, with a clear notice).
   async function doSignOut() {
@@ -1362,26 +1349,14 @@ export default function App() {
     </>
   );
 
-  // the separate admin entry (#admin): sign in before any editing is possible
   // #join/<token>: the public invite-accept screen — renders regardless of sign-in or mode
-  if (joinToken) {
+  if (joinToken && !(interview && interview.view === 'join')) {
     const exitJoin = () => { if (location.hash) location.hash = ''; setJoinToken(null); };
     return (
       <div className="is-view">
         {styleTag}
         <Stage background={bg} />
         <AcceptInvite key={joinToken} status={inviteStatus(state, joinToken)} org={state.org} onAccept={() => acceptInviteToken(joinToken)} onBack={exitJoin} />
-      </div>
-    );
-  }
-
-  // resolving the Supabase session on first #admin entry — avoid flashing the sign-in over a live session
-  if (onAdmin && !authChecked) {
-    return (
-      <div className="is-view">
-        {styleTag}
-        <Stage background={bg} />
-        <div className="gs-editor-loading" role="status" style={{ minHeight: '70vh', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>Checking your session…</div>
       </div>
     );
   }
@@ -1404,89 +1379,6 @@ export default function App() {
     );
   }
 
-  if (onAdmin && !authed) {
-    return (
-      <div className="is-view">
-        {styleTag}
-        <Stage background={bg} />
-        <SignIn
-          notice={authNotice}
-          onAuthed={(u) => { setUser(u); setAuthNotice(null); setAuthChecked(true); flash(staffCan(u, 'edit') ? ('Signed in as ' + u.name + '. Choose what to manage.') : ('Signed in as ' + u.name + ' (read-only).')); }}
-          onCancel={() => { location.hash = ''; setAdminNav(null); setAuthNotice(null); }} />
-      </div>
-    );
-  }
-
-  // Central admin CONSOLE — the full-screen shell you land on after signing in (mode!=='edit' so the
-  // 'Page editor' destination falls through to the editor branch below). Every destination renders
-  // here WITHOUT mounting the Puck editor; only the 3D background view mounts the Stage so its live
-  // preview works. The panels are rendered embedded (no dialog chrome) straight into the console body.
-  if (onAdmin && authed && adminSection !== 'editor' && mode !== 'edit') {
-    const section = adminSection || 'overview';
-    const onConsoleClose = () => {}; // embedded panels have no close ×; the rail/Back owns navigation
-    const consolePanels = {
-      overview: <OverviewPanel embedded onSection={goAdmin} onCatalogue={() => { if (typeof location !== 'undefined') location.hash = 'catalogue'; }} order={state.order} pages={state.pages} team={state.team} activity={state.activity} org={state.org} />,
-      pages: <PagesPanel embedded order={state.order} pages={state.pages} current={current} onOpen={openPageInEditor} onNew={newPage} onDelete={deletePage} onDuplicate={clonePage} onRename={retitlePage} onMove={reorderPage} onClose={onConsoleClose} onBulkStatus={bulkStatusMut} onBulkSchedule={bulkScheduleMut} onBulkClearSchedule={bulkClearScheduleMut} onBulkNote={bulkNoteMut} onBulkClearNote={bulkClearNoteMut} onBulkAssign={bulkAssignMut} onBulkClearAssign={bulkClearAssignMut} canEdit={canEdit} />,
-      ...(canEdit ? { navigation: <NavigationPanel embedded navigation={state.navigation} pages={state.pages} order={state.order} onChange={setNav} onClose={onConsoleClose} /> } : {}),
-      releases: <ReleaseBoard embedded order={state.order} pages={state.pages} current={current} review={reviewReport} canPublish={canPublish} onApprove={approvePage} onDiscard={discardPage} onApproveMany={approveAll} onDiscardMany={discardAll} onOpen={openPageInEditor} onClose={onConsoleClose} />,
-      ...(canEdit ? { links: <LinkAuditPanel embedded audit={auditLinks(state)} pages={state.pages} onOpen={openPageInEditor} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { copy: <CopyCoachPanel embedded report={voiceReport} pages={state.pages} onOpen={openPageInEditor} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { access: <A11yPanel embedded report={a11yReport} pages={state.pages} onOpen={openPageInEditor} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { outline: <OutlinePanel embedded report={outlineReport} pages={state.pages} onOpen={openPageInEditor} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { conversion: <CtaConsistencyPanel embedded report={ctaReport} pages={state.pages} onOpen={openPageInEditor} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { services: <ServicesManagerPanel embedded catalog={serviceCatalog} onChange={setCatalog} onNotify={(n) => flash(n.message, { label: 'Undo', onAction: n.undo })} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { seohealth: <SeoHealthPanel embedded report={seoReport} pages={state.pages} onFix={(slug) => goAdmin('seo', slug)} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { navcheck: <NavCoveragePanel embedded report={navCoverageReport} pages={state.pages} onFix={(section) => goAdmin(section)} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { mediausage: <MediaUsagePanel embedded report={mediaReport} pages={state.pages} onOpen={openPageInEditor} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { inventory: <ContentInventoryPanel embedded report={contentReport} onOpen={openPageInEditor} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { blocks: <BlockUsagePanel embedded report={blockReport} onOpen={openPageInEditor} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { templates: <StartersPanel embedded starters={listStarters()} onPick={startFromTemplate} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { sitehealth: <SiteHealthPanel embedded report={healthReport} onFix={(section) => goAdmin(section)} onClose={onConsoleClose} /> } : {}),
-      ...(canManageUsers ? { gettingstarted: <GettingStartedPanel embedded report={onboardingReport} onFix={(section) => goAdmin(section)} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { schedule: <SchedulePanel embedded order={state.order} pages={state.pages} onOpen={openPageInEditor} onSchedule={onSchedule} onClear={onClear} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { notes: <NotesPanel embedded order={state.order} pages={state.pages} onOpen={openPageInEditor} onSetNote={onSetNote} onClearNote={onClearNote} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { search: <ContentSearchPanel embedded state={state} onOpen={openPageInEditor} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { redirects: <RedirectsPanel embedded rows={listRedirects(state)} pages={state.pages} order={state.order} error={state._redirectError} onAdd={addRedirectMut} onRepoint={repointRedirect} onRemove={dropRedirect} onClose={onConsoleClose} /> } : {}),
-      ...(canEdit ? { sections: <SavedSectionsPanel embedded sections={listSections(state)} pages={state.pages} order={state.order} current={current} browseSlug={browseSlug} browseBlocks={sectionBrowseBlocks} labelFor={labelFor} onBrowse={setSectionBrowse} onSave={saveSection} onInsert={insertSection} onRename={renameSavedSection} onRemove={removeSavedSection} onClose={onConsoleClose} /> } : {}),
-      seo: <SeoPanel embedded seo={page.seo} pageTitle={page.title} slug={current} onChange={setSeo} onSlug={(next) => renameSlug(current, next)} slugLocked={RESERVED_SLUGS.includes(current)} onClose={onConsoleClose} />,
-      background: <BackgroundPanel embedded value={page.background || state.settings.background} onChange={setBgModel} onPreview={setPreviewP} blocks={(page.data && page.data.content) || []} onClose={onConsoleClose} />,
-      history: <VersionHistory embedded versions={page.versions} current={page.data} labelFor={labelFor} onRestore={restoreVersion} onClose={onConsoleClose} />,
-      activity: <ActivityPanel embedded statusHistory={page.statusHistory} status={page.status} approvedBy={page.approvedBy} activity={state.activity} pageTitle={page.title} onClose={onConsoleClose} />,
-      ...(canManageUsers ? { team: <TeamPanel embedded team={state.team} org={state.org} currentEmail={user && user.email} onInvite={inviteTeammate} onUpdate={editTeammate} onRemove={removeTeammate} onResend={resendTeammateInvite} onClose={onConsoleClose} /> } : {}),
-      ...(canManageUsers ? { settings: <SiteSettingsPanel embedded settings={state.settings} onChange={setSettings} onClose={onConsoleClose} /> } : {}),
-      media: <MediaLibraryPanel embedded assets={listAssets(state)} onAdd={registerAsset} onUpdateAlt={editAssetAlt} onRemove={deleteAsset} onClose={onConsoleClose} />,
-    };
-    return (
-      <CatalogContext.Provider value={draftCatalog}>
-      <MediaContext.Provider value={mediaCtxValue}>
-      <LinkContext.Provider value={linkCtxValue}>
-      <div className={'is-view ac-root' + (section === 'background' ? ' ac-has-stage' : '')}>
-        {overlays}
-        <a className="gs-skip" href="#admin-main">Skip to content</a>
-        {section === 'background' && <Stage background={page.background || state.settings.background} previewP={previewP} />}
-        <Suspense fallback={<div className="gs-editor-loading" role="status">Opening the studio…</div>}>
-        <AdminConsole
-          user={user} canEdit={canEdit} canManageUsers={canManageUsers} attention={studioAttention}
-          section={section} panels={consolePanels}
-          order={state.order} pages={state.pages} current={current}
-          onSection={goAdmin} onEditor={() => openPageInEditor(current)} onEditPage={openPageInEditor}
-          onSelectPage={(slug) => { setPreviewP(null); goAdmin(section, slug); }}
-          onCommerce={(tab) => { if (typeof location !== 'undefined') location.hash = 'catalogue' + (tab && tab !== 'offerings' ? '/' + tab : ''); }}
-          onStore={goShop}
-          onAccount={() => { if (typeof location !== 'undefined') location.hash = 'account'; }}
-          onExport={exportSiteJson}
-          onSignOut={doSignOut}
-          onSite={() => navigate(current)}
-          logo={state.settings.logo} siteName={state.settings.siteName}
-        />
-        </Suspense>
-      </div>
-      </LinkContext.Provider>
-      </MediaContext.Provider>
-      </CatalogContext.Provider>
-    );
-  }
-
   if (canEdit && (mode === 'edit' || (onAdmin && adminSection === 'editor'))) {
     return (
       <CatalogContext.Provider value={draftCatalog}>
@@ -1501,7 +1393,6 @@ export default function App() {
             home: <OverviewPanel embedded onCatalogue={() => { if (typeof location !== 'undefined') location.hash = 'catalogue'; }} order={state.order} pages={state.pages} team={state.team} activity={state.activity} org={state.org} onClose={() => setPanel(null)} />,
             pages: <PagesPanel order={state.order} pages={state.pages} current={current} onOpen={switchPage} onNew={newPage} onDelete={deletePage} onDuplicate={clonePage} onRename={retitlePage} onMove={reorderPage} onClose={() => setPanel(null)} embedded onBulkStatus={bulkStatusMut} onBulkSchedule={bulkScheduleMut} onBulkClearSchedule={bulkClearScheduleMut} onBulkNote={bulkNoteMut} onBulkClearNote={bulkClearNoteMut} onBulkAssign={bulkAssignMut} onBulkClearAssign={bulkClearAssignMut} canEdit={canEdit} />,
             releases: <ReleaseBoard order={state.order} pages={state.pages} current={current} review={reviewReport} canPublish={canPublish} onApprove={approvePage} onDiscard={discardPage} onApproveMany={approveAll} onDiscardMany={discardAll} onOpen={switchPage} onClose={() => setPanel(null)} embedded />,
-            ...(canManageUsers ? { team: <TeamPanel team={state.team} org={state.org} currentEmail={user && user.email} onInvite={inviteTeammate} onUpdate={editTeammate} onRemove={removeTeammate} onResend={resendTeammateInvite} onClose={() => setPanel(null)} embedded /> } : {}),
             background: <BackgroundPanel value={page.background || state.settings.background} onChange={setBgModel} onPreview={setPreviewP} onClose={() => setPanel(null)} blocks={(page.data && page.data.content) || []} embedded />,
             seo: <SeoPanel seo={page.seo} pageTitle={page.title} slug={current} onChange={setSeo} onSlug={(next) => renameSlug(current, next)} slugLocked={RESERVED_SLUGS.includes(current)} onClose={() => setPanel(null)} embedded />,
             history: <VersionHistory versions={page.versions} current={page.data} labelFor={labelFor} onRestore={restoreVersion} onClose={() => setPanel(null)} embedded />,
@@ -1585,23 +1476,25 @@ export default function App() {
       {/* The 3D stage is a hero backdrop for the storefront/public pages only. Utility pages
           (account, catalogue admin, order confirmation) and the Intelligence section render on their
           own solid surface — no bleed-through, no WebGL cost. */}
-      {!(accountRoute || orgRoute || portalRoute || catalogueAdmin || confirmRoute || invoiceRoute || intelArticle || current === 'ai-market-intelligence') && !saveData && <Stage background={bg} />}
+      {!(accountRoute || orgRoute || portalRoute || interview || catalogueAdmin || confirmRoute || invoiceRoute || intelArticle || current === 'ai-market-intelligence' || (current === 'dx-consultancy' && (page.published || page.data)?.content?.some((item) => item.type === 'Hero' && item.props?.variant === 'consultancy' && item.props?.tide))) && !saveData && <Stage background={bg} />}
       <Header
         order={state.order} pages={state.pages} navigation={state.navigation} current={current} query={query}
         onSearch={setQuery} onNavigate={navigate} onNewPage={newPage} onShop={goShop} shopActive={!!shopRoute}
-        onAccount={() => { if (typeof location !== 'undefined') location.hash = 'portal'; }} accountActive={!!(portalRoute || accountRoute)}
+        onAccount={() => { if (typeof location !== 'undefined') location.hash = 'portal'; }} accountActive={!!(portalRoute || interview || accountRoute)}
         onEdit={() => canEdit && setMode('edit')} bg={bg} onSetBg={setBg} onCommand={() => setCmdOpen(true)}
-        user={user} canEdit={canEdit} onSignIn={goSignIn} onSignOut={doSignOut}
+        user={user} canEdit={canEdit} onSignOut={doSignOut}
         logo={state.settings.logo} ctaLabel={state.settings.headerCtaLabel} siteName={state.settings.siteName}
       />
-      <main className="gs-public" id="gs-main" tabIndex={-1} key={intelArticle ? 'intel:' + intelArticle : invoiceRoute ? 'invoice' : accountRoute ? 'account' : orgRoute ? 'org' : portalRoute ? 'portal' : confirmRoute ? 'confirm' : catalogueAdmin ? 'catalogue' : shopRoute ? 'shop' : productSlug ? 'product:' + productSlug : svcSlug ? 'service:' + svcSlug : current}>
-        <EditorBoundary key={intelArticle ? 'intel:' + intelArticle : invoiceRoute ? 'invoice' : (accountRoute || authLanding) ? 'account' : orgRoute ? 'org' : portalRoute ? 'portal' : confirmRoute ? 'confirm' : catalogueAdmin ? 'catalogue' : shopRoute ? 'shop' : productSlug ? 'pd:' + productSlug : svcSlug ? 'sd:' + svcSlug : 'vb:' + current} label="page" onHome={current === state.order[0] && !shopRoute && !productSlug && !svcSlug && !accountRoute && !orgRoute && !portalRoute && !invoiceRoute && !confirmRoute && !catalogueAdmin ? undefined : () => navigate(state.order[0])}>
+      <main className="gs-public" id="gs-main" tabIndex={-1} key={intelArticle ? 'intel:' + intelArticle : invoiceRoute ? 'invoice' : accountRoute ? 'account' : orgRoute ? 'org' : interview ? 'interview' : portalRoute ? 'portal' : confirmRoute ? 'confirm' : catalogueAdmin ? 'catalogue' : shopRoute ? 'shop' : productSlug ? 'product:' + productSlug : svcSlug ? 'service:' + svcSlug : current}>
+        <EditorBoundary key={intelArticle ? 'intel:' + intelArticle : invoiceRoute ? 'invoice' : (accountRoute || authLanding) ? 'account' : orgRoute ? 'org' : interview ? 'interview' : portalRoute ? 'portal' : confirmRoute ? 'confirm' : catalogueAdmin ? 'catalogue' : shopRoute ? 'shop' : productSlug ? 'pd:' + productSlug : svcSlug ? 'sd:' + svcSlug : 'vb:' + current} label="page" onHome={current === state.order[0] && !shopRoute && !productSlug && !svcSlug && !accountRoute && !orgRoute && !portalRoute && !interview && !invoiceRoute && !confirmRoute && !catalogueAdmin ? undefined : () => navigate(state.order[0])}>
           {invoiceRoute
             ? <Suspense fallback={<div style={{ minHeight: '60vh' }} />}><LazyInvoice orderId={invoiceRoute} /></Suspense>
             : (accountRoute || authLanding)
-            ? <Suspense fallback={<div style={{ minHeight: '60vh' }} />}><LazyAccount recovery={recovery} authError={authError} onRecoveryDone={() => setRecovery(false)} onLanded={() => { if (!/^#\/?account\b/i.test(location.hash)) location.hash = 'account'; }} /></Suspense>
+            ? <Suspense fallback={<div style={{ minHeight: '60vh' }} />}><LazyAccount recovery={recovery} authError={authError} verified={verifiedLanding} onRecoveryDone={() => setRecovery(false)} onLanded={() => { if (!consumeVerifiedLanding(location, history) && !readAccountHash()) location.hash = 'account'; }} /></Suspense>
             : orgRoute
             ? <Suspense fallback={<div style={{ minHeight: '60vh' }} />}><LazyOrg /></Suspense>
+            : interview
+            ? <Suspense fallback={<div style={{ minHeight: '100vh' }} />}><LazyInterview route={interview} /></Suspense>
             : portalRoute
             ? <Suspense fallback={<div style={{ minHeight: '100vh' }} />}><LazyPortal route={portalRoute} /></Suspense>
             : confirmRoute
@@ -1621,8 +1514,7 @@ export default function App() {
             : <PublicRender config={config} data={(!canEdit && page.status !== 'published' && !page.published) ? { content: [], root: {} } : (page.published || page.data)} />}
         </EditorBoundary>
       </main>
-      {(shopRoute || productSlug) && <Suspense fallback={null}><LazyStoreCart /></Suspense>}
-      {(svcSlug || current === 'services') && <Suspense fallback={null}><LazyInquiryDrawer email={publishedServices.email} /></Suspense>}
+      {!confirmRoute && (shopRoute || productSlug || svcSlug || current === 'services') && <Suspense fallback={null}><LazyStoreCart /></Suspense>}
       <Footer order={state.order} pages={state.pages} onNavigate={navigate} canEdit={canEdit} logo={state.settings.logo} tagline={state.settings.footerTagline} siteName={state.settings.siteName} footerEmail={state.settings.footerEmail} legalName={state.settings.legalName} />
     </div>
     </ServicesContext.Provider>

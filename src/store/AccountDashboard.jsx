@@ -1,19 +1,22 @@
 // Customer self-serve portal (#account). Sign in / create account / reset, then a four-section
 // account: identity header + Profile / Security / Billing, and a collapsible, mobile-friendly order
 // history (customer_self RLS → only their own). One-click re-order. Mirrors CatalogueAdmin's gate idiom.
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { customerStore } from './customer-store-api.mjs';
 import { fmtMoney } from '../lib/pricing.mjs';
-import { signIn, signUp, signOut, signOutAll, getSession, onAuth, resetPassword, resendConfirmation, updatePassword, getCustomerProfile, isCustomer, isCompanyAdmin } from './customerAuth.mjs';
+import { signIn, finishSignIn, signUp, signOut, signOutAll, getSession, onAuth, resetPassword, resendConfirmation, updatePassword, getCustomerProfile, isCustomer, isCompanyAdmin, nextProfile } from './customerAuth.mjs';
 import { addItem } from './cart.mjs';
 import LicenceKeys from './LicenceKeys.jsx';
 import PasswordInput from './PasswordInput.jsx';
+import TwoFactorCard from './TwoFactorCard.jsx';
+import { twoFactorError, restartsSignIn } from './two-factor-ui.mjs';
 import { isExpiringSoon, daysUntil } from './licence-expiry.mjs';
 import { orderRefDisplay } from '../lib/order-ref.mjs';
 import { sinceLastVisit, firstNameOf } from './welcome-back.mjs';
 import { pickAdmin, askAdminMailto } from './ask-admin.mjs';
 import { PRIMARY_CTA_LABEL } from '../lib/brand.mjs';
 import { resetTokenFromLocation } from '../lib/better-auth-client.mjs';
+import InterviewDataCard from '../portal/InterviewDataCard.jsx';
 import './store.css';
 import './admin.css';
 
@@ -26,7 +29,7 @@ const quoteLabel = (s) => QUOTE_LABEL[s] || (String(s || '').charAt(0).toUpperCa
 // One tab per account area — each panel shows ONLY its own content (purchases, keys, then settings).
 const ACCOUNT_TABS = [{ id: 'orders', label: 'Purchases' }, { id: 'keys', label: 'Licence keys' }, { id: 'profile', label: 'Profile' }, { id: 'security', label: 'Security' }, { id: 'billing', label: 'Billing' }];
 
-export default function AccountDashboard({ recovery = false, authError = null, onRecoveryDone, onLanded } = {}) {
+export default function AccountDashboard({ recovery = false, authError = null, verified = false, onRecoveryDone, onLanded } = {}) {
   const [session, setSession] = useState(undefined); // undefined = checking
   const [profile, setProfile] = useState(undefined); // undefined = not yet fetched (vs null = fetched, no customer row)
   useEffect(() => {
@@ -35,11 +38,20 @@ export default function AccountDashboard({ recovery = false, authError = null, o
     const { data } = onAuth(s => setSession(s || null));
     return () => data?.subscription?.unsubscribe?.();
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
-  useEffect(() => { if (session) getCustomerProfile().then(setProfile); else setProfile(null); }, [session]);
+  const profileUser = useRef(null); // whose profile is in state, so a reload for the same user can keep it
+  useEffect(() => {
+    if (!session) { profileUser.current = null; setProfile(null); return; }
+    const userId = session.user?.id ?? null;
+    getCustomerProfile().then((loaded) => {
+      const sameUser = userId != null && profileUser.current === userId;
+      profileUser.current = userId;
+      setProfile((previous) => nextProfile(previous, loaded, sameUser));
+    });
+  }, [session]);
 
   if (session === undefined) return <div className="ca-wrap"><div className="ca-center">Checking…</div></div>;
   if (recovery || isResetMode()) return <SetNewPassword onDone={onRecoveryDone} />;
-  if (!session) return <AuthGate initialError={authError} />;
+  if (!session) return <AuthGate initialError={authError} verified={verified} />;
   if (profile === undefined) return <div className="ca-wrap"><div className="ca-center">Loading your account…</div></div>;
   // resolved to no customer row → a staff member, or someone not yet set up as a customer. Either way
   // the buyer dashboard is wrong; show a real explanation instead of an empty "Welcome back" with £0.
@@ -48,12 +60,15 @@ export default function AccountDashboard({ recovery = false, authError = null, o
       <h2>No customer account here</h2>
       <p>{session.user?.email} isn't set up as a customer. If you manage the Greatstone catalogue, use the <a className="ca-link" href="#catalogue">catalogue admin</a>. Otherwise <a className="ca-link" href="#go/contact">contact us</a> and we'll get you set up.</p>
       <button className="gs-btn ghost" onClick={() => signOut()}>Sign out</button>
-    </div></div>
+    </div>
+    {/* GRE-2653: interviewees often have a website account but no customer row */}
+    <InterviewDataCard />
+    </div>
   );
-  return <Dashboard session={session} profile={profile} onProfile={setProfile} />;
+  return <Dashboard session={session} profile={profile} onProfile={setProfile} verified={verified} />;
 }
 
-export function AuthGate({ initialError = null } = {}) {
+export function AuthGate({ initialError = null, verified = false } = {}) {
   const [mode, setMode] = useState('signin'); // signin | signup | forgot
   const [email, setEmail] = useState(''); const [pw, setPw] = useState('');
   const [company, setCompany] = useState(''); const [name, setName] = useState('');
@@ -61,6 +76,7 @@ export function AuthGate({ initialError = null } = {}) {
   // A bad email-link landing (expired / already-used / scanner-consumed confirm or reset link) drops the
   // visitor here. Keep an offer to send a fresh confirmation link visible so it's a recoverable dead-end.
   const [linkFailed] = useState(!!initialError);
+  const [codeStep, setCodeStep] = useState(null); // 'app' | 'recovery' once the password is right and 2FA is on
 
   const submit = async (e) => {
     e.preventDefault(); setBusy(true); setErr(null); setMsg(null);
@@ -70,6 +86,7 @@ export function AuthGate({ initialError = null } = {}) {
     else res = await resetPassword(email);
     setBusy(false);
     if (res?.error) { setErr(res.error.message || 'Something went wrong.'); return; }
+    if (res?.twoFactor) { setPw(''); setCodeStep('app'); return; }
     if (mode === 'signup') setMsg(res?.data?.session ? null : 'Account created. Check your email to confirm, then sign in.');
     if (mode === 'forgot') setMsg('If that email has an account, a reset link is on its way.');
   };
@@ -83,10 +100,13 @@ export function AuthGate({ initialError = null } = {}) {
     setMsg('A fresh confirmation link is on its way — check your email (and spam).');
   };
 
+  if (codeStep) return <SignInCode step={codeStep} onStep={setCodeStep} onRestart={(message) => { setCodeStep(null); setErr(message); }} />;
+
   return (
     <div className="ca-wrap"><div className="ca-signin">
       <span className="st-kicker">Your account</span>
       <h1>{mode === 'signup' ? 'Create your account' : mode === 'forgot' ? 'Reset your password' : 'Sign in'}</h1>
+      {verified && mode === 'signin' && <p className="ca-ok" role="status">Email confirmed. You can now sign in.</p>}
       <p className="ca-sub">Order history, saved cards and faster checkout for the Greatstone software store.</p>
       {mode !== 'forgot' && (
         // Migrated customers arrive with a real order history but no password (only their email came across
@@ -138,6 +158,46 @@ export function AuthGate({ initialError = null } = {}) {
   );
 }
 
+// Second sign-in step when two-factor sign-in is on: a code from the authenticator app, or a recovery code.
+function SignInCode({ step, onStep, onRestart }) {
+  const [code, setCode] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState(null);
+  const recovery = step === 'recovery';
+  const submit = async (e) => {
+    e.preventDefault(); setBusy(true); setErr(null);
+    const { error } = await finishSignIn(code, { recovery });
+    setBusy(false);
+    if (!error) return; // onAuth swaps this screen for the account
+    if (restartsSignIn(error)) { onRestart(twoFactorError(error)); return; }
+    setErr(twoFactorError(error));
+  };
+  const swap = () => { setCode(''); setErr(null); onStep(recovery ? 'app' : 'recovery'); };
+  return (
+    <div className="ca-wrap"><div className="ca-signin">
+      <span className="st-kicker">Two-factor sign-in</span>
+      <h1>{recovery ? 'Use a recovery code' : 'Enter your code'}</h1>
+      <p className="ca-sub">{recovery
+        ? 'Type one of the recovery codes you saved when you turned on two-factor sign-in. Each code works once.'
+        : 'Open your authenticator app and type the 6-digit code it shows for Greatstone.'}</p>
+      <form onSubmit={submit}>
+        <label htmlFor="ca-code">{recovery ? 'Recovery code' : 'Code from your app'}
+          <input id="ca-code" className="tf-code" value={code} onChange={e => { setCode(e.target.value); setErr(null); }} required autoFocus
+            inputMode={recovery ? 'text' : 'numeric'} autoComplete="one-time-code" autoCapitalize="characters" spellCheck={false}
+            maxLength={recovery ? 14 : 7} placeholder={recovery ? 'XXXXX-XXXXX' : '123456'}
+            aria-invalid={err ? 'true' : undefined} aria-describedby={err ? 'ca-code-err' : undefined} />
+        </label>
+        {err && <div id="ca-code-err" className="ca-err" role="alert">{err}</div>}
+        <button className="gs-btn primary" type="submit" disabled={busy || !code.trim()}>{busy ? 'Checking…' : 'Sign in'}</button>
+      </form>
+      <p className="ca-note" style={{ marginTop: 12 }}>
+        <button className="ca-link" type="button" onClick={swap}>{recovery ? 'Use your authenticator app instead' : 'Lost your phone? Use a recovery code'}</button>
+      </p>
+      <p className="ca-note">
+        <button className="ca-link" type="button" onClick={() => onRestart(null)}>Back to sign in</button>
+      </p>
+    </div></div>
+  );
+}
+
 function SetNewPassword({ onDone }) {
   const [pw, setPw] = useState(''); const [busy, setBusy] = useState(false); const [err, setErr] = useState(null); const [done, setDone] = useState(false);
   const submit = async (e) => {
@@ -162,7 +222,7 @@ function SetNewPassword({ onDone }) {
   );
 }
 
-function Dashboard({ session, profile, onProfile }) {
+function Dashboard({ session, profile, onProfile, verified = false }) {
   const [orders, setOrders] = useState([]);
   const [loadingOrders, setLoadingOrders] = useState(true);
   const [ordersErr, setOrdersErr] = useState(null);
@@ -332,6 +392,7 @@ function Dashboard({ session, profile, onProfile }) {
 
   return (
     <div className="ca-wrap" role="region" aria-label="Your account">
+      {verified && <p className="ca-ok" role="status">Email confirmed. Your account is ready.</p>}
       {/* role=region (not a 2nd <main>; the shell's #gs-main owns the single unlabelled main) gives SR users a named dashboard landmark. The store is hash-routed, so a bare href would change the route; intercept and just move focus to the content */}
       <a className="gs-skip" href="#acct-main" onClick={(e) => { e.preventDefault(); const m = document.getElementById('acct-main'); if (m) { m.focus(); m.scrollIntoView({ block: 'start' }); } }}>Skip to your account</a>
       <header className="acct-id" id="acct-main" tabIndex={-1}>
@@ -348,6 +409,7 @@ function Dashboard({ session, profile, onProfile }) {
         </div>
         <div className="acct-id-actions">
           {profile?.customer && <a className="gs-btn ghost sm" href="#org">Go to your organisation →</a>}
+          {profile?.customer && <a className="gs-btn ghost sm" href="#portal">Client portal →</a>}
           <a className="gs-btn ghost sm" href="#shop">Continue shopping</a>
           <button className="gs-btn ghost sm" onClick={() => signOut()}>Sign out</button>
         </div>
@@ -538,9 +600,11 @@ function Dashboard({ session, profile, onProfile }) {
 
         <div role="tabpanel" tabIndex={-1} id="acct-panel-profile" aria-labelledby="acct-tab-profile" hidden={tab !== 'profile'}>
           <ProfileCard profile={profile} onProfile={onProfile} flash={flash} />
+          <InterviewDataCard flash={flash} />
         </div>
         <div role="tabpanel" tabIndex={-1} id="acct-panel-security" aria-labelledby="acct-tab-security" hidden={tab !== 'security'}>
           <SecurityCard email={profile?.email} lastSignIn={session.user?.last_sign_in_at} flash={flash} />
+          <TwoFactorCard enabled={session.user?.twoFactorEnabled === true} flash={flash} />
         </div>
         <div role="tabpanel" tabIndex={-1} id="acct-panel-billing" aria-labelledby="acct-tab-billing" hidden={tab !== 'billing'}>
           <div className="pr-form">
@@ -617,7 +681,7 @@ function SecurityCard({ email, lastSignIn, flash }) {
     <form className="pr-form" onSubmit={save}>
       <h2>Security</h2>
       {lastSignIn && <p className="ca-note" style={{ marginTop: -4 }}>Last signed in {fmtWhen(lastSignIn)}.</p>}
-      {/* honest security posture — only what's true today (password + TLS + sign-out-everywhere); no promised/fake 2FA */}
+      {/* honest security posture — only what's true today (password + TLS + sign-out-everywhere); two-factor sign-in has its own card below */}
       <p className="ca-trust">
         <svg className="ca-trust-ic" width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6l7-3z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" /></svg>
         Your account is protected by your password over an encrypted connection. Use a strong, unique password, and sign out of all your devices below if you ever lose one.
@@ -628,10 +692,6 @@ function SecurityCard({ email, lastSignIn, flash }) {
       {err && <div className="ca-err" role="alert">{err}</div>}
       <button className="gs-btn primary" type="submit" disabled={busy || !pw}>{busy ? 'Updating…' : 'Update password'}</button>
       <div className="acct-seclist">
-        <div className="acct-secrow">
-          <div className="acct-secinfo"><b>Two-factor authentication</b><span>Add a second step at sign-in for extra protection.</span></div>
-          <a className="gs-btn ghost sm" href="#go/contact" aria-label="Ask us to enable two-factor authentication">Ask us to enable</a>
-        </div>
         <div className="acct-secrow">
           <div className="acct-secinfo"><b>Active sessions</b><span>Signed in as {email}. Use this if you've signed in on a shared or lost device.</span></div>
           <button type="button" className="gs-btn ghost sm" onClick={signOutEverywhere} disabled={signingOut} aria-label="Sign out everywhere — end all active sessions">{signingOut ? 'Signing out…' : 'Sign out everywhere'}</button>

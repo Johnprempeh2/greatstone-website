@@ -14,6 +14,24 @@ export class BridgeRequestError extends Error {
   }
 }
 
+/** Global per-site cursor. PostgreSQL bigint stays a decimal string in JavaScript. */
+export async function bridgeActivityEvents(client, params) {
+  const keys = [...params.keys()];
+  if (keys.length !== 2 || !keys.includes('cursor') || !keys.includes('limit'))
+    throw new BridgeRequestError('bad_request', 'cursor and limit required');
+  const cursor = params.get('cursor');
+  const limit = params.get('limit');
+  if (!cursor || cursor.length > 19 || !/^(0|[1-9]\d*)$/.test(cursor) ||
+      !/^(?:[1-9]|[1-9]\d|100)$/.test(limit || '') ||
+      BigInt(cursor) > 9223372036854775807n) throw new BridgeRequestError('bad_request', 'invalid cursor or limit');
+  const { rows } = await client.query(`SELECT e.sequence::text AS sequence,e.id,
+      organisation_id AS "organisationId",kind,subject_id AS "subjectId",label,
+      to_char(occurred_at AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US"Z"') AS "occurredAt"
+    FROM public.client_activity_outbox e WHERE e.org_id=app_bridge_org() AND e.sequence > $1::bigint
+    ORDER BY e.sequence LIMIT $2::integer`, [cursor, Number(limit)]);
+  return { items: rows, nextCursor: rows.at(-1)?.sequence || cursor };
+}
+
 /** Opens the bridge transaction, runs work(client, org) and closes the audit row with what work returned. */
 export async function asBridgeReader(pool, call, work) {
   const client = await pool.connect();
@@ -58,10 +76,20 @@ export const CHILD_COLUMNS = {
   pricing_rule_targets: ['id', 'rule_id', 'vendor_id', 'category_id', 'offering_id', 'tier_id'],
 };
 
+// What an order bought (GSAM shows names first, the code as small print): orders, invoices and the payment report.
+const ORDER_ITEMS_SQL = `(SELECT COALESCE(jsonb_agg(jsonb_build_object('id',i.id,'offering_id',i.offering_id,'variant_id',i.variant_id,
+  'offering_name',i.offering_name,'variant_name',i.variant_name,'qty',i.qty,'unit_price_minor',i.unit_price_minor,
+  'line_total_minor',i.line_total_minor,'currency',i.currency,
+  'sku',(SELECT v.sku FROM offering_variants v WHERE v.id = i.variant_id)) ORDER BY i.created_at, i.id), '[]'::jsonb)
+  FROM order_items i WHERE i.order_id = x.id)`;
+
+// Whether the quote an order came from holds the buyer's PO file (orders/<id>/po-document streams it).
+const PO_OF_ORDER_SQL = 'bridge_quote_has_po(x.quote_id)';
+
 const RESOURCES = {
   customers: {
     table: 'customers', time: 'created_at', updated: 'updated_at', customer: 'id', live: 'x.deleted_at IS NULL',
-    columns: ['id', 'slug', 'name', 'tier_id', 'domain', 'billing_currency', 'notes', 'is_test_client', 'created_at', 'updated_at'],
+    columns: ['id', 'slug', 'name', 'tier_id', 'domain', 'billing_currency', 'notes', 'created_at', 'updated_at', 'row_version', 'is_test_client'],
     extra: { users: `(SELECT COALESCE(jsonb_agg(jsonb_build_object('id',u.id,'email',u.email,'full_name',u.full_name,
       'phone',u.phone,'is_primary',u.is_primary,'role',u.role,'created_at',u.created_at) ORDER BY u.is_primary DESC, u.created_at, u.id),
       '[]'::jsonb) FROM customer_users u WHERE u.customer_id = x.id AND u.deleted_at IS NULL)` },
@@ -71,7 +99,8 @@ const RESOURCES = {
     columns: ['id', 'reference', 'customer_id', 'customer_user_id', 'contact_name', 'contact_email', 'contact_company',
       'contact_phone', 'message', 'status', 'source', 'currency', 'indicative_total_minor', 'quoted_total_minor',
       'po_reference', 'valid_until', 'created_at', 'updated_at', 'row_version'],
-    extra: { items: items('quote_items', 'quote_id', ['id', 'offering_id', 'variant_id', 'offering_name', 'variant_name',
+    // whether the buyer uploaded a PO file (028, 073); the bytes come from <id>/po-document
+    extra: { has_po_document: 'bridge_quote_has_po(x.id)', items: items('quote_items', 'quote_id', ['id', 'offering_id', 'variant_id', 'offering_name', 'variant_name',
       'qty', 'list_price_minor', 'captured_price_minor', 'currency']) },
   },
   orders: {
@@ -79,8 +108,13 @@ const RESOURCES = {
     columns: ['id', 'reference', 'quote_id', 'customer_id', 'customer_user_id', 'customer_email', 'status', 'currency',
       'subtotal_minor', 'total_minor', 'refunded_minor', 'po_reference', 'invoice_number', 'placed_at', 'created_at',
       'updated_at', 'row_version'],
-    extra: { items: items('order_items', 'order_id', ['id', 'offering_id', 'variant_id', 'offering_name', 'variant_name',
-      'qty', 'unit_price_minor', 'line_total_minor', 'currency']) },
+    extra: { items: ORDER_ITEMS_SQL, has_po_document: PO_OF_ORDER_SQL },
+  },
+  'billing-lines': {
+    table: 'billing_lines', time: 'created_at', updated: 'updated_at', customer: 'customer_id', live: 'x.deleted_at IS NULL',
+    columns: ['id', 'customer_id', 'offering_id', 'variant_id', 'order_id', 'description', 'qty', 'unit_price_minor',
+      'currency', 'billing_period', 'starts_on', 'next_bill_on', 'ends_on', 'status', 'notes', 'created_at',
+      'updated_at', 'row_version'],
   },
   // There is no invoices table: an invoice is an order with an invoice number (014).
   invoices: {
@@ -89,16 +123,29 @@ const RESOURCES = {
     columns: ['id', 'invoice_number', 'reference', 'customer_id', 'customer_email', 'status', 'currency',
       'subtotal_minor', 'total_minor', 'refunded_minor', 'po_reference', 'placed_at', 'created_at', 'updated_at',
       'row_version'],
+    extra: { items: ORDER_ITEMS_SQL },
   },
   licences: {
     table: 'licence_keys', time: 'created_at', updated: 'updated_at', customer: 'customer_id', live: 'x.deleted_at IS NULL',
     columns: ['id', 'customer_id', 'order_id', 'offering_name', 'variant_name', 'licence_key_last4', 'seats', 'status',
-      'delivered_at', 'expires_at', 'file_name', 'created_at', 'updated_at'],
+      'delivered_at', 'expires_at', 'file_name', 'created_at', 'updated_at', 'row_version'],
+  },
+  // The client timeline (GRE-4782): a shared item is what the client sees.
+  engagements: {
+    table: 'engagements', time: 'created_at', updated: 'updated_at', customer: 'customer_id', live: 'x.deleted_at IS NULL',
+    columns: ['id', 'customer_id', 'kind', 'status', 'title', 'summary', 'body_html', 'external_url', 'occurred_on', 'phase',
+      'owner_name', 'attendees', 'tags', 'pinned', 'created_at', 'updated_at', 'row_version'],
+  },
+  // A client admin's request for a new seat (017); a person decides it with invite-requests/<id>/decision (073).
+  'invite-requests': {
+    table: 'member_invite_requests', time: 'created_at', updated: 'created_at', customer: 'customer_id', live: 'true',
+    columns: ['id', 'customer_id', 'full_name', 'email', 'role', 'note', 'status', 'created_at', 'handled_at'],
   },
   'portal-documents': {
     table: 'portal_documents', time: 'created_at', updated: 'updated_at', customer: 'customer_id', live: 'true',
     columns: ['id', 'customer_id', 'kind', 'series', 'version', 'title', 'summary', 'action', 'signatory_email', 'status',
-      'created_by_kind', 'created_run_id', 'published_at', 'withdrawn_at', 'created_at', 'updated_at'],
+      'created_by_kind', 'created_run_id', 'published_at', 'withdrawn_at', 'created_at', 'updated_at', 'content_sha256',
+      'row_version', 'approval_id'],
     extra: { has_pdf: 'x.pdf_sha256 IS NOT NULL' },
   },
   'portal-acceptances': {
@@ -167,6 +214,7 @@ const ENQUIRIES = `
     'source', 'front-door', 'page', f.source #>> '{page}', 'utm', f.source -> 'firstTouch',
     'consent', jsonb_build_object('given', f.consent_given, 'at', f.consent_at, 'version', f.consent_version),
     'industry', f.industry, 'sizeBand', f.team_size, 'role', f.contact_role, 'status', f.status,
+    'agentPackage', bridge_lead_has_package(f.id),
     'createdAt', coalesce(f.contact_at, f.created_at))
   FROM front_door_leads f WHERE f.contact_email IS NOT NULL`;
 
@@ -180,7 +228,7 @@ function toEnquiry(e, id) {
     organisationName: e.organisationName || null, phone: null, message: e.message || null, source: e.source,
     page: e.page || null, utm, ...(e.consent ? { consent: e.consent } : {}), createdAt: new Date(e.createdAt).toISOString(),
     services: e.services, industry: e.industry || null, sizeBand: e.sizeBand || null, role: e.role || null,
-    status: e.status,
+    status: e.status, ...(e.source === 'front-door' ? { agentPackage: e.agentPackage === true } : {}),
   };
 }
 
@@ -277,16 +325,48 @@ export async function bridgeRow(client, resource, id) {
   return rows[0] || null;
 }
 
-/** The FX rate, its row version and the last 50 changes (no user ids). */
+/** The FX rate, the shop currency (074), the row version and the last 50 changes to either (no user ids). */
 export async function bridgeFx(client) {
   const { rows } = await client.query(`SELECT s.id, s.usd_to_gbp_display_rate::text AS usd_to_gbp_display_rate,
-      s.row_version, s.updated_at,
+      s.shop_currency, s.row_version, s.updated_at,
       (SELECT COALESCE(jsonb_agg(jsonb_build_object('id', h.id, 'old_rate', h.old_rate::text, 'new_rate', h.new_rate::text,
+         'old_currency', h.old_currency, 'new_currency', h.new_currency,
          'changed_at', h.changed_at, 'note', h.note) ORDER BY h.changed_at DESC, h.id), '[]'::jsonb)
-         FROM (SELECT id, old_rate, new_rate, changed_at, note FROM fx_rate_history ORDER BY changed_at DESC, id LIMIT 50) h) AS history
+         FROM (SELECT id, old_rate, new_rate, old_currency, new_currency, changed_at, note FROM fx_rate_history
+                ORDER BY changed_at DESC, id LIMIT 50) h) AS history
     FROM org_settings s LIMIT 1`);
   if (!rows.length) throw new BridgeRequestError('not_found');
   return rows[0];
+}
+
+/**
+ * Client users by Better Auth id (GRE-2631): ?ids=<id,id,...>, 1 to 100 uuids. id, email, name and memberships
+ * ({ organisationId, membershipId }) from bridge_client_users (054). An id with no client user is left out.
+ */
+export async function bridgeUsers(client, searchParams) {
+  for (const name of searchParams.keys()) if (name !== 'ids') throw new BridgeRequestError('bad_request', `unknown parameter ${name}`);
+  const raw = searchParams.getAll('ids');
+  if (raw.length !== 1) throw new BridgeRequestError('bad_request', 'ids');
+  const ids = raw[0].split(',').map((s) => s.trim().toLowerCase());
+  if (ids.length > MAX_LIMIT || !ids.every((x) => UUID.test(x))) throw new BridgeRequestError('bad_request', 'ids');
+  const { rows: [r] } = await client.query('SELECT bridge_client_users($1::uuid[]) AS items', [[...new Set(ids)]]);
+  return r.items;
+}
+
+// People and access (GRE-4082, migration 066): the whole list in one page, as a staff or member list is short.
+const ACCESS_READ = {
+  'access-staff': 'bridge_access_staff()',
+  'access-portal-approvers': 'bridge_access_portal_approvers()',
+  'access-members': 'bridge_access_client_members($1::uuid)',
+};
+/** Staff, portal approvers or one client organisation's members, as { items, nextCursor: null }. */
+export async function bridgeAccess(client, target, searchParams) {
+  if ([...searchParams.keys()].length) throw new BridgeRequestError('bad_request', 'access lists take no parameters');
+  if (target.id !== undefined && !UUID.test(target.id)) throw new BridgeRequestError('not_found');
+  const { rows: [r] } = await client.query(`SELECT ${ACCESS_READ[target.resource]} AS items`,
+    target.id !== undefined ? [target.id] : []);
+  if (r.items === null) throw new BridgeRequestError('not_found');
+  return { items: r.items, nextCursor: null };
 }
 
 const ROWS_CURSOR = /^\d{1,9}$/;
@@ -321,10 +401,9 @@ export async function bridgePayments(client, searchParams, stripeMode) {
   const known = new Set(['from', 'to', 'limit', 'cursor']);
   for (const name of searchParams.keys()) if (!known.has(name)) throw new BridgeRequestError('bad_request', `unknown parameter ${name}`);
   const opts = listOptions(new URLSearchParams([...searchParams].filter(([k]) => k === 'limit' || k === 'cursor')), { customerFilter: false });
-  // A missing, deleted or marked customer is not safe to count as real business.
-  const range = ['x.deleted_at IS NULL', 'x.paid_by_stripe', `EXISTS (
-    SELECT 1 FROM customers c WHERE c.id = x.customer_id AND c.org_id = x.org_id
-      AND c.deleted_at IS NULL AND c.is_test_client IS FALSE)`];
+  // GRE-2650: orders of the marked test client are not real business.
+  const range = ['x.deleted_at IS NULL', 'x.paid_by_stripe',
+    'NOT EXISTS (SELECT 1 FROM customers c WHERE c.id = x.customer_id AND c.is_test_client)'];
   const params = [];
   const p = (v) => { params.push(v); return `$${params.length}`; };
   for (const [name, op] of [['from', '>='], ['to', '<']]) {
@@ -345,6 +424,7 @@ export async function bridgePayments(client, searchParams, stripeMode) {
          'created_at', r.created_at,
          'waiting_on_stripe', r.status = 'approved' AND r.decided_at < now() - interval '7 days')
          ORDER BY r.created_at, r.id), '[]'::jsonb) FROM refund_requests r WHERE r.order_id = x.id) AS refund_requests,
+      ${ORDER_ITEMS_SQL} AS items,
       x.created_at::text AS _t
     FROM orders x WHERE ${where.join(' AND ')} ORDER BY x.created_at, x.id LIMIT ${p(opts.limit + 1)}`, params);
   const orders = page(rows, opts.limit, (r) => r.id);
@@ -354,4 +434,24 @@ export async function bridgePayments(client, searchParams, stripeMode) {
   const { rows: requests } = await client.query(`SELECT r.status, count(*)::int AS requests, sum(r.amount_minor)::bigint AS amount_minor
     FROM refund_requests r JOIN orders x ON x.id = r.order_id WHERE ${range.join(' AND ')} GROUP BY r.status ORDER BY r.status`, rangeParams);
   return { stripeMode, totals, refundRequests: requests, items: orders.items, nextCursor: orders.nextCursor };
+}
+
+/**
+ * The buyer's PO file for a quote, or for the quote an order came from: { path, name } in the private po-documents
+ * store, or not_found. The caller streams the bytes; the path never leaves the site.
+ */
+export async function bridgePoDocument(client, resource, id) {
+  if (!UUID.test(id)) throw new BridgeRequestError('not_found');
+  const { rows: [r] } = await client.query('SELECT bridge_po_document($1, $2::uuid) AS file', [resource, id]);
+  if (!r.file?.path) throw new BridgeRequestError('not_found');
+  return r.file;
+}
+
+/** A front door lead's agents and saved package (036), for the agent package .zip, or not_found. */
+export async function bridgeLeadPackage(client, id) {
+  const m = /^fd-([0-9a-f-]{36})$/.exec(id);
+  if (!m || !UUID.test(m[1])) throw new BridgeRequestError('not_found');
+  const { rows: [r] } = await client.query('SELECT bridge_lead_package($1::uuid) AS lead', [m[1]]);
+  if (!r.lead) throw new BridgeRequestError('not_found');
+  return r.lead;
 }

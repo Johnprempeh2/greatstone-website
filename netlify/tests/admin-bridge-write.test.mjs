@@ -47,12 +47,13 @@ function signed(path, { method = 'GET', kid = 'test-read-1', body = '', actor = 
 }
 const write = (path, body, opts = {}) => signed(path, { method: 'POST', kid: 'test-write-1', body, ...opts });
 const patch = (path, body, opts = {}) => signed(path, { method: 'PATCH', kid: 'test-write-1', body, ...opts });
+const remove = (path, body, opts = {}) => signed(path, { method: 'DELETE', kid: 'test-write-1', body, ...opts });
 
 test('the v2 signing vectors verify, and the v1 cases are byte for byte unchanged', () => {
-  // the v1 part of the file, as GRE-2323 merged it (sha256 of the whole 048 file: be6ae25e…1327)
+  // Pin the v1 vectors in the canonical vendored contract (GSAM d405c29e0).
   const v1 = RAW.slice(0, RAW.indexOf('  ],\n  "_commentV2"'));
-  assert.equal(v1.length, 3962);
-  assert.equal(createHash('sha256').update(v1).digest('hex'), '11ea48dac5b5c5937f3452978af20b3d29c9ea8e4d0558fb3fa0ae37d76cb221');
+  assert.equal(v1.length, 3954);
+  assert.equal(createHash('sha256').update(v1).digest('hex'), 'fb1686f0c91e67ba6b19dc831810e130f0d6decf0d1a87e4af7272c464d9c439');
   assert.equal(CONTRACT.vectors.length, 4);
   assert.ok(CONTRACT.vectorsV2.length >= 4);
   for (const v of CONTRACT.vectorsV2) {
@@ -99,12 +100,14 @@ const TIER = 'a3000000-0000-4000-8000-000000000001';
 const JOB = 'a4000000-0000-4000-8000-000000000001';
 const QUOTE = 'a5000000-0000-4000-8000-000000000001';
 const PAID = 'a6000000-0000-4000-8000-000000000001';
-const REAL_CUSTOMER = 'a7000000-0000-4000-8000-000000000001';
+const CUSTOMER = 'a7000000-0000-4000-8000-000000000001';
+const OTHER_CUSTOMER = 'a7000000-0000-4000-8000-000000000002';
 const TEST_CUSTOMER = '050a4d9d-ecb2-4e61-ad24-8b35cf8cbbc2';
 let db;
 let pool;
 let handler;
 const logs = [];
+const placed = []; // PO orders whose email and Pipedrive deal followed an issue (GRE-6336)
 
 before(async () => {
   if (skip) return;
@@ -131,15 +134,16 @@ before(async () => {
     INSERT INTO import_job_rows (org_id, job_id, row_number, raw, action) SELECT '${ORG}', '${JOB}', g, '{"secret":"raw"}', 'noop' FROM generate_series(1, 5) g;
     INSERT INTO quotes (id, org_id, reference, contact_email) VALUES ('${QUOTE}', '${ORG}', 'Q-9', 'buyer@example.test');
     INSERT INTO quote_items (org_id, quote_id, offering_name, qty, captured_price_minor) VALUES ('${ORG}', '${QUOTE}', 'Words', 1, 1000);
-    INSERT INTO customers (id, org_id, slug, name, is_test_client)
-      VALUES ('${REAL_CUSTOMER}', '${ORG}', 'fixture-real', 'Fixture Real', false),
-             ('${TEST_CUSTOMER}', '${ORG}', 'fixture-test', 'Fixture Test', true);
-    INSERT INTO orders (id, org_id, reference, customer_id, status, total_minor, refunded_minor, stripe_payment_intent, currency)
-      VALUES ('${PAID}', '${ORG}', 'O-PAID', '${REAL_CUSTOMER}', 'confirmed', 5000, 1000, 'pi_secret_123', 'GBP'),
-             ('a6000000-0000-4000-8000-000000000002', '${ORG}', 'O-INVOICE', '${REAL_CUSTOMER}', 'confirmed', 700, 0, NULL, 'GBP'),
-             ('a6000000-0000-4000-8000-000000000003', '${ORG}', 'cs_test_checkout_123', '${REAL_CUSTOMER}', 'confirmed', 800, 0, 'pi_secret_456', 'GBP');`);
+    INSERT INTO orders (id, org_id, reference, status, total_minor, refunded_minor, stripe_payment_intent, currency)
+      VALUES ('${PAID}', '${ORG}', 'O-PAID', 'confirmed', 5000, 1000, 'pi_secret_123', 'GBP'),
+             ('a6000000-0000-4000-8000-000000000002', '${ORG}', 'O-INVOICE', 'confirmed', 700, 0, NULL, 'GBP'),
+             ('a6000000-0000-4000-8000-000000000003', '${ORG}', 'cs_test_checkout_123', 'confirmed', 800, 0, 'pi_secret_456', 'GBP');`);
+  run(`INSERT INTO customers (id, org_id, slug, name) VALUES
+    ('${CUSTOMER}', '${ORG}', 'billing-a', 'Billing A'),
+    ('${OTHER_CUSTOMER}', '${OTHER}', 'billing-b', 'Billing B');`);
   pool = new pg.Pool({ connectionString: db.url, max: 4 });
-  handler = makeAdminBridgeHandler({ pool: () => pool, keys: KEYS, allowedIps: new Set(), log: (m) => logs.push(m), stripe: () => 'test' });
+  handler = makeAdminBridgeHandler({ pool: () => pool, keys: KEYS, allowedIps: new Set(), log: (m) => logs.push(m), stripe: () => 'test',
+    followUp: { poPlaced: async (_db, id) => { placed.push(id); return { email: 'sent', crm: 'synced' }; } } });
 });
 
 after(async () => { await pool?.end(); db?.stop(); });
@@ -195,27 +199,79 @@ test('the payment report comes from the site database only: a boolean for Stripe
   assert.equal((await call(signed('/api/admin/v1/payments?customer=x'))).status, 400);
 });
 
-test('marked and unlinked orders never enter payment rows, totals or refund totals', { skip }, async () => {
-  const testOrder = 'a6000000-0000-4000-8000-000000000004';
-  const unlinkedOrder = 'a6000000-0000-4000-8000-000000000005';
-  sql(`INSERT INTO orders (id, org_id, reference, customer_id, status, total_minor, refunded_minor, stripe_payment_intent, currency)
-    VALUES ('${testOrder}', '${ORG}', 'O-TEST', '${TEST_CUSTOMER}', 'confirmed', 9000, 200, 'pi_test', 'GBP'),
-           ('${unlinkedOrder}', '${ORG}', 'O-UNLINKED', NULL, 'confirmed', 4000, 0, 'pi_unlinked', 'GBP');
+test('a marked test client order never enters payment rows, totals or refund totals', { skip }, async () => {
+  const order = 'a6000000-0000-4000-8000-000000000004';
+  const before = (await call(signed('/api/admin/v1/payments'))).body;
+  sql(`INSERT INTO customers (id, org_id, slug, name, is_test_client)
+      VALUES ('${TEST_CUSTOMER}', '${ORG}', 'fixture-test', 'Fixture Test', true);
+    INSERT INTO orders (id, org_id, reference, customer_id, status, total_minor, refunded_minor, stripe_payment_intent, currency)
+      VALUES ('${order}', '${ORG}', 'O-TEST', '${TEST_CUSTOMER}', 'confirmed', 9000, 200, 'pi_test', 'GBP');
     INSERT INTO refund_requests (org_id, order_id, amount_minor, currency, reason, requested_by)
-    VALUES ('${ORG}', '${testOrder}', 100, 'GBP', 'Fixture', 'system:fixture');`);
-  const customers = await call(signed('/api/admin/v1/customers'));
-  assert.deepEqual(customers.body.items.map((c) => [c.id, c.is_test_client]),
-    [[TEST_CUSTOMER, true], [REAL_CUSTOMER, false]]);
-  const report = await call(signed('/api/admin/v1/payments?limit=1'));
-  assert.deepEqual(report.body.totals, [{ currency: 'GBP', orders: 2, total_minor: '5800', refunded_minor: '1000' }]);
-  assert.deepEqual(report.body.refundRequests, []);
-  assert.deepEqual(report.body.items.map((o) => o.reference), ['O-PAID']);
-  const page2 = await call(signed(`/api/admin/v1/payments?limit=1&cursor=${report.body.nextCursor}`));
-  assert.deepEqual(page2.body.items.map((o) => o.reference), [null]);
-  assert.equal(page2.body.nextCursor, null);
-  const refusal = db.psql(`UPDATE customers SET is_test_client = false WHERE id = '${TEST_CUSTOMER}';`);
-  assert.notEqual(refusal.status, 0, 'reserved customer cannot lose its marker');
-  assert.match(refusal.stderr, /customers_reserved_test_client_marked/);
+      VALUES ('${ORG}', '${order}', 100, 'GBP', 'Fixture', 'system:fixture');`);
+  try {
+    const customers = await call(signed('/api/admin/v1/customers'));
+    assert.equal(customers.body.items.find((c) => c.id === TEST_CUSTOMER).is_test_client, true);
+    assert.equal(customers.body.items.find((c) => c.id === CUSTOMER).is_test_client, false);
+    const report = (await call(signed('/api/admin/v1/payments'))).body;
+    assert.deepEqual([report.totals, report.refundRequests, report.items.map((o) => o.id)],
+      [before.totals, before.refundRequests, before.items.map((o) => o.id)]);
+    assert.equal(report.items.some((o) => o.id === order), false);
+    const refusal = db.psql(`UPDATE customers SET is_test_client = false WHERE id = '${TEST_CUSTOMER}';`);
+    assert.notEqual(refusal.status, 0, 'reserved customer cannot lose its marker');
+    assert.match(refusal.stderr, /customers_reserved_test_client_marked/);
+  } finally {
+    sql(`DELETE FROM refund_requests WHERE order_id = '${order}'; DELETE FROM orders WHERE id = '${order}';
+      DELETE FROM customers WHERE id = '${TEST_CUSTOMER}';`);
+  }
+});
+
+test('billing lines list by customer, page, get, create, update, end and soft delete with audit', { skip }, async () => {
+  const path = '/api/admin/v1/billing-lines';
+  const create = async (description) => call(write(path, { customerId: CUSTOMER, description, qty: 2,
+    unitPriceMinor: 1250, currency: 'GBP', billingPeriod: 'monthly', startsOn: '2026-11-01', nextBillOn: '2026-12-01' }));
+  const first = await create('Monthly record');
+  assert.equal(first.status, 201);
+  assert.deepEqual([first.body.item.customer_id, first.body.item.unit_price_minor, first.body.item.row_version],
+    [CUSTOMER, '1250', 1]);
+  const second = await create('Second record');
+  assert.equal(second.status, 201);
+  const list = await call(signed(`${path}?customer=${CUSTOMER}&limit=1`));
+  assert.equal(list.status, 200);
+  assert.equal(list.body.items.length, 1);
+  assert.ok(list.body.nextCursor);
+  const next = await call(signed(`${path}?customer=${CUSTOMER}&limit=1&cursor=${encodeURIComponent(list.body.nextCursor)}`));
+  assert.equal(next.status, 200);
+  assert.deepEqual(new Set([list.body.items[0].id, next.body.items[0].id]), new Set([first.body.item.id, second.body.item.id]));
+  assert.deepEqual((await call(signed(`${path}?customer=${OTHER_CUSTOMER}`))).body.items, []);
+  const id = first.body.item.id;
+  assert.equal((await call(signed(`${path}/${id}`))).body.item.description, 'Monthly record');
+  const edited = await call(patch(`${path}/${id}`, { expectedRowVersion: 1, description: 'Updated record' }));
+  assert.deepEqual([edited.status, edited.body.item.description, edited.body.item.row_version], [200, 'Updated record', 2]);
+  const stale = await call(patch(`${path}/${id}`, { expectedRowVersion: 1, qty: 3 }));
+  assert.equal(stale.status, 409);
+  assert.equal(stale.body.current.row_version, 2);
+  const ended = await call(write(`${path}/${id}/end`, { expectedRowVersion: 2, endsOn: '2026-12-31' }));
+  assert.deepEqual([ended.status, ended.body.item.status, ended.body.item.next_bill_on], [200, 'ended', null]);
+  const deleted = await call(remove(`${path}/${id}`, { expectedRowVersion: 3 }));
+  assert.equal(deleted.status, 200);
+  assert.equal((await call(signed(`${path}/${id}`))).status, 404);
+  assert.equal(sql(`SELECT count(*) FROM admin_bridge_change WHERE table_name = 'billing_lines' AND row_id = '${id}';`), '4');
+  assert.equal((await call(write(path, { customerId: OTHER_CUSTOMER, description: 'Wrong org', qty: 1,
+    unitPriceMinor: 1, currency: 'GBP', billingPeriod: 'monthly', startsOn: '2026-11-01' }))).status, 400);
+  assert.equal((await call(write(path, { customerId: CUSTOMER, description: 'Wrong period', qty: 1,
+    unitPriceMinor: 1, currency: 'GBP', billingPeriod: 'one_time', startsOn: '2026-11-01' }))).status, 400);
+});
+
+test('billing line RLS keeps another organisation invisible to bridge readers', { skip }, () => {
+  const line = sql(`INSERT INTO billing_lines (org_id, customer_id, description, qty, unit_price_minor, currency,
+    billing_period, starts_on) VALUES ('${OTHER}', '${OTHER_CUSTOMER}', 'Other org record', 1, 100, 'GBP', 'monthly', '2026-11-01') RETURNING id;`);
+  const r = db.psql(`BEGIN;
+    SET LOCAL ROLE gsam_bridge_read;
+    SELECT set_config('request.jwt.claims', '{"role":"gsam_bridge","cap":"read","org":"${ORG}"}', true);
+    SELECT count(*) FROM billing_lines WHERE id = '${line}';
+    ROLLBACK;`);
+  assert.equal(r.status, 0, r.stderr);
+  assert.equal(r.stdout.trim().split('\n').at(-1), '0');
 });
 
 test('capability comes from the key: read cannot write, write cannot read or ask for a refund, refund cannot write', { skip }, async () => {
@@ -286,13 +342,16 @@ test('the same idempotency key twice writes once; another body under the key is 
 
 test('two calls with the same key at once: one writes, the other waits on the key and replays its answer', { skip }, async () => {
   const idem = key16();
+  const nonces = [key16(), key16()];
   const body = { status: 'contacted', expectedRowVersion: 1 };
-  const [a, b] = await Promise.all([call(patch(`/api/admin/v1/quotes/${QUOTE}`, body, { idem })), call(patch(`/api/admin/v1/quotes/${QUOTE}`, body, { idem }))]);
+  const [a, b] = await Promise.all(nonces.map((nonce) => call(patch(`/api/admin/v1/quotes/${QUOTE}`, body, { idem, nonce }))));
   assert.deepEqual(a, b);
   assert.equal(a.status, 200);
   assert.equal(sql(`SELECT status || ' ' || row_version FROM quotes WHERE id = '${QUOTE}';`), 'contacted 2');
-  assert.equal(sql(`SELECT string_agg(outcome, ' ' ORDER BY outcome) FROM admin_bridge_audit a JOIN admin_bridge_idempotency i ON i.kid = a.kid
-    WHERE i.key = '${idem}' AND a.path = '/api/admin/v1/quotes/${QUOTE}' AND a.at >= i.at;`), 'ok replayed');
+  // Find the two audit rows by nonce, not by time: audit.at is each transaction's start, and the call that began
+  // first need not be the one that claimed the key, so a time filter could drop the replay (GRE-3707).
+  assert.equal(sql(`SELECT string_agg(outcome, ' ' ORDER BY outcome) FROM admin_bridge_audit
+    WHERE nonce IN ('${nonces[0]}', '${nonces[1]}');`), 'ok replayed');
 });
 
 test('a stale expectedRowVersion is a 409 with the current row; a missing one is a 400', { skip }, async () => {
@@ -334,6 +393,9 @@ test('quote to invoice: an agent converts and edits the draft, a person issues i
   const issued = await call(write(`/api/admin/v1/invoices/${order}/issue`, { expectedRowVersion: 2 }, { actor: JOHN }));
   assert.equal(issued.body.item.status, 'confirmed');
   assert.match(issued.body.item.invoice_number, /^INV-\d{4}-\d{5}$/);
+  // only the issue that committed places the order; the refused and stale calls did not (GRE-6336)
+  assert.deepEqual(issued.body.followUp, { email: 'sent', crm: 'synced' });
+  assert.deepEqual(placed, [order]);
 });
 
 test('an import: an agent makes the dry run, a person applies it', { skip }, async () => {
@@ -361,6 +423,29 @@ test('FX: a person sets the rate at its row version; the change log names them',
     WHERE a.nonce = '${nonce}' AND c.table_name = 'org_settings';`), JOHN);
   assert.equal((await call(patch('/api/admin/v1/fx', { usdToGbpDisplayRate: '1.33', expectedRowVersion: 1 }, { actor: JOHN }))).status, 409);
   assert.equal((await call(patch('/api/admin/v1/fx', { usdToGbpDisplayRate: '500', expectedRowVersion: 2 }, { actor: JOHN }))).status, 400);
+});
+
+test('shop currency: only a person switches it, at the row version, and it joins the rate history', { skip }, async () => {
+  const fx = (await call(signed('/api/admin/v1/fx'))).body.item;
+  assert.equal(fx.shop_currency, 'GBP');
+  const version = sql('SELECT row_version FROM org_settings;');
+  // an agent is refused, by the route and again by the database function
+  const refused = await call(patch('/api/admin/v1/fx', { shopCurrency: 'USD', expectedRowVersion: Number(version) }));
+  assert.deepEqual([refused.status, refused.body.error.code], [403, 'denied']);
+  assert.equal(sql('SELECT shop_currency FROM org_settings;'), 'GBP');
+  // one change at a time, and only GBP or USD
+  assert.equal((await call(patch('/api/admin/v1/fx', { shopCurrency: 'USD', usdToGbpDisplayRate: '1.40', expectedRowVersion: Number(version) }, { actor: JOHN }))).status, 400);
+  assert.equal((await call(patch('/api/admin/v1/fx', { shopCurrency: 'EUR', expectedRowVersion: Number(version) }, { actor: JOHN }))).status, 400);
+  const res = await call(patch('/api/admin/v1/fx', { shopCurrency: 'USD', expectedRowVersion: Number(version) }, { actor: JOHN }));
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.equal(res.body.item.shop_currency, 'USD');
+  assert.deepEqual([res.body.item.history[0].old_currency, res.body.item.history[0].new_currency, res.body.item.history[0].new_rate],
+    ['GBP', 'USD', res.body.item.usd_to_gbp_display_rate]);
+  assert.equal((await call(patch('/api/admin/v1/fx', { shopCurrency: 'GBP', expectedRowVersion: Number(version) }, { actor: JOHN }))).status, 409);
+  const back = await call(patch('/api/admin/v1/fx', { shopCurrency: 'GBP', expectedRowVersion: res.body.item.row_version }, { actor: JOHN }));
+  assert.deepEqual([back.status, back.body.item.shop_currency, back.body.item.history[0].new_currency], [200, 'GBP', 'GBP']);
+  // the database refuses an agent too
+  assert.match(db.psql(`SELECT bridge_set_shop_currency('USD', 1);`).stderr, /bridge|denied|permission/i);
 });
 
 test('refund requests go through the refund key; a person decides; no Stripe call is made', { skip }, async () => {

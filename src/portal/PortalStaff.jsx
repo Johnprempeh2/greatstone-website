@@ -12,14 +12,13 @@ import { sanitizeHtml } from '../lib/sanitize-html.mjs';
 import DocumentView from './DocumentView.jsx';
 import { downloadPortalPdf, portalFileStatus } from './portal-file.mjs';
 import ActionPanel from './ActionPanel.jsx';
-import { ReceiptView, nudgeReceiptWorker } from './Portal.jsx';
+import { ReceiptView } from './Portal.jsx';
 import { KIND_LABEL, STAFF_STATUS, receiptJobLabel, cleanSections, cleanDemos, fmtDay } from './portal-model.mjs';
 import { confirmationTemplate, fillWording } from './wording.mjs';
-import { MAX_ATTEMPTS } from '../../supabase/functions/_shared/portal-receipt.mjs';
+import { MAX_ATTEMPTS } from '../../netlify/functions/lib/shared/portal-receipt.mjs';
 import './portal.css';
 
-// phase 1 uses the first four kinds (spec section 4); the rest come with later phases
-const PHASE1_KINDS = ['engagement_pack', 'nda', 'gita', 'terms'];
+const EDITOR_KINDS = ['engagement_pack', 'nda', 'gita', 'terms', 'deep_dive'];
 const ACTIONS = [['none', 'Nothing (read only)'], ['accept', 'Accept'], ['agree_in_principle', 'Agree in principle']];
 const STATUS_CLS = { draft: 'ca-draft', pending_approval: 'ca-ord-pending', published: 'ca-published', withdrawn: 'ca-archived', superseded: 'ca-archived' };
 const errText = (e) => (e && e.message) || 'Something went wrong.';
@@ -78,7 +77,6 @@ export default function PortalStaff({ customer, staff, members = [], flash }) {
   };
   const sendAgain = (a) => act(a.id, async () => {
     const r = await staffDb.rpc('portal_requeue_receipt', { p_acceptance_id: a.id });
-    if (!r.error) nudgeReceiptWorker();
     return r;
   }, 'Queued again. The email goes within a minute.');
   const newVersion = (d) => setEditing({
@@ -367,7 +365,7 @@ function DraftEditor({ draft, customer, members, onClose, onSaved }) {
       <div className="pr-row">
         <label>Kind
           <select value={kind} onChange={(e) => setKind(e.target.value)} disabled={!!draft.series}>
-            {PHASE1_KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
+            {EDITOR_KINDS.map((k) => <option key={k} value={k}>{KIND_LABEL[k]}</option>)}
           </select>
         </label>
         <label>What the client is asked to do

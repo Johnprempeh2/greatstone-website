@@ -112,10 +112,11 @@ test('launch:check fails until the ICO number is set, then passes', () => {
 test('Transformation Services navigation links to approved section anchors', () => {
   const nav = STORE.slice(STORE.indexOf('export function DEFAULT_NAVIGATION'), STORE.indexOf('const blk ='));
   const slugs = [...nav.matchAll(/pageSlug: '([\w-]+)'/g)].map((m) => m[1]);
-  assert.deepEqual(slugs, ['dx-consultancy', 'dev-tools', 'method', 'case-studies', 'about', 'insights']);
+  assert.deepEqual(slugs, ['dx-consultancy', 'dev-tools', 'transformation-services', 'method', 'case-studies', 'about', 'insights']);
   assert.match(nav, /pageSlug: 'dx-consultancy', label: 'DX Consultancy'/);
   assert.match(nav, /pageSlug: 'dev-tools', label: 'DX Dev Tools'/);
   assert.match(nav, /label: 'Transformation Services', children:/);
+  assert.match(nav, /pageSlug: 'transformation-services', label: 'All transformation services'/);
   assert.match(nav, /pageSlug: 'case-studies', label: 'Case Studies'/);
   assert.match(nav, /pageSlug: 'about', label: 'About'/);
   assert.match(nav, /href: '#go\/transformation-services\/' \+ id/);
@@ -127,7 +128,7 @@ test('store-only customers can reach orders from the portal and the account butt
   const noClient = portal.slice(portal.indexOf("if (!isCustomer(profile))"), portal.indexOf("if (route.view === 'deep-dive')"));
   assert.match(noClient, /<a href="#account">Your account and orders/);
   const app = read('../App.jsx');
-  assert.match(app, /accountActive=\{!!\(portalRoute \|\| accountRoute\)\}/);
+  assert.match(app, /accountActive=\{!!\(portalRoute \|\| interview \|\| accountRoute\)\}/);
 });
 
 // GRE-970: the contact form carries GRE-652 §4.6, reconciled with GRE-1358 (interest choice kept, size band is
@@ -135,6 +136,7 @@ test('store-only customers can reach orders from the portal and the account butt
 test('the contact enquiry form follows GRE-652 §4.6 and makes no reply-time promise', () => {
   const contact = STORE.slice(STORE.indexOf('contact: seedPage('), STORE.indexOf('// fold in the rest of the site'));
   for (const s of ["nameLabel: 'Your name (required)'", "emailLabel: 'Work email (required)'", "companyLabel: 'Organisation'",
+    "roleLabel: 'Your role (required)'", "body: 'A few short questions. Only your name, email and role are required.'",
     "sizeLabel: 'How many people work there?'", 'sizes: SIZE_BANDS.map', 'showSector: false', "submitLabel: 'Send enquiry'",
     "messageLabel: 'Which work would you most like to get time back from?'",
     "messagePlaceholder: 'For example: weekly reporting, proposals, social content, research'",

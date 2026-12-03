@@ -5,16 +5,16 @@
 // about several at once, or just this one. Reuses store.css's sp-* product-detail classes for parity.
 import { useEffect } from 'react';
 import { useServices, findService, serviceSlug, shortFormat } from './services.mjs';
-import { InquiryToggle, InquiryBar } from './InquiryUI.jsx';
-import { openInquiryDrawer } from './inquiry.mjs';
+import { InquiryToggle, InquiryBar } from './BasketServiceControls.jsx';
+import { openCart, addService } from './cart.mjs';
 import { bumpService } from './popularity.mjs';
 import { track } from '../lib/analytics.js';
-import { safeMailto } from '../lib/safe-url.js';
 import ServiceDemo from './service-demos/index.jsx';
 import './store.css';
 import './service-detail.css';
 
-export default function ServiceDetail({ slug, onBack, applyHead }) {
+// `catalogueHref` is the listing the breadcrumb returns to (the Next site passes the page that lists the services).
+export default function ServiceDetail({ slug, onBack, applyHead, catalogueHref = '#go/services' }) {
   const { services, email } = useServices();
   const svc = findService(services, slug);
 
@@ -40,25 +40,14 @@ export default function ServiceDetail({ slug, onBack, applyHead }) {
   const related = services.filter((s) => s.category === svc.category && serviceSlug(s) !== slugOf).slice(0, 4);
   const bullets = Array.isArray(svc.bullets) ? svc.bullets : [];
 
-  const inquireOne = () => {
-    const subject = 'Service inquiry · ' + svc.name;
-    const body = [
-      'I would like to inquire about: ' + svc.name,
-      svc.oneLiner ? '(' + svc.oneLiner + ')' : '',
-      '', '— About us —', 'Company:', 'Work email:', '',
-      'What we are trying to solve:', '',
-    ].filter((l) => l !== undefined).join('\n');
-    track('generate_lead', { form: 'service_inquiry', count: 1, services: slugOf });
-    const to = safeMailto(email);
-    if (to !== '#') { try { if (typeof window !== 'undefined') window.location.href = to + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body); } catch (e) { /* ignore */ } }
-  };
+  const inquireOne = () => { addService({ slug: slugOf, name: svc.name, category: svc.category }); openCart(); };
 
   return (
     <>
       <div className="st-scrim" aria-hidden="true" />
       <div className="sp-wrap sd-wrap">
         <nav className="sp-crumb" aria-label="Breadcrumb">
-          <a href="#go/services">Services</a><span className="sep" aria-hidden="true">›</span>
+          <a href={catalogueHref}>Services</a><span className="sep" aria-hidden="true">›</span>
           <span className="here">{svc.category}</span><span className="sep" aria-hidden="true">›</span>
           <span className="here">{svc.name}</span>
         </nav>
@@ -73,10 +62,10 @@ export default function ServiceDetail({ slug, onBack, applyHead }) {
           </div>
           {svc.oneLiner ? <p className="sp-lead">{svc.oneLiner}</p> : null}
           <div className="sd-cta">
-            <InquiryToggle service={svc} size="lg" onAdded={openInquiryDrawer} />
-            <button type="button" className="gs-btn ghost" onClick={inquireOne}>Inquire about just this</button>
+            <InquiryToggle service={svc} size="lg" onAdded={openCart} />
+            <button type="button" className="gs-btn ghost" onClick={inquireOne}>Enquire about just this</button>
           </div>
-          <p className="sp-note">No obligation. Tell us what you’re solving and we’ll scope it to your numbers. Add more services to inquire about several at once.</p>
+          <p className="sp-note">No obligation. Tell us what you’re solving and we’ll scope it to your numbers. Add more services to enquire about several at once.</p>
         </div>
 
         {/* The interactive prototype for this service's category, if one exists. Renders nothing when the

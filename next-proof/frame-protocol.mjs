@@ -4,12 +4,12 @@ export const NONCE_PATTERN = /^[A-Za-z0-9_-]{22}$/;
 
 // Navigation hints for the block library at this engine commit. Identity comes from the block id and type.
 const blockSourceLines = {
-  TwoDoors: 227, TwoDoorsStory: 246, TwoDoorsProof: 259, TwoDoorsTools: 271, TwoDoorsClose: 272, TwoDoorsBottom: 273, DevTools: 275,
-  Hero: 310, Prose: 41, Panels: 208, ServiceCatalog: 292, TransformationServices: 54, DxConsultancyMethod: 67, Invite: 101,
-  Steps: 74, FeatureGrid: 54, Faq: 96, PillarCards: 77, MaturityModel: 78,
-  Chapter: 80, Team: 103, LogoWall: 60, IntelBand: 86, MaturityMap: 189,
-  Ladder: 60, MethodTieIn: 79, IndustryPicker: 211, BookDeepDive: 271,
-  AiBaselineSurvey: 319, AiCostCalculator: 218, MotionBand: 29,
+  TwoDoors: 246, TwoDoorsStory: 265, TwoDoorsProof: 278, TwoDoorsTools: 291, TwoDoorsClose: 292, TwoDoorsBottom: 293, DevTools: 295,
+  Hero: 318, Prose: 41, Panels: 208, ServiceCatalog: 292, TransformationServices: 94, DxConsultancyMethod: 119, Invite: 101,
+  Steps: 74, FeatureGrid: 54, Faq: 96, PillarCards: 89, MaturityModel: 78,
+  Chapter: 80, Team: 82, LogoWall: 76, IntelBand: 86, MaturityMap: 189,
+  Ladder: 60, MethodTieIn: 79, IndustryPicker: 211, BookDeepDive: 316,
+  AiBaselineSurvey: 321, AiCostCalculator: 242, MotionBand: 29,
 };
 
 export function allowedHostOrigins(value, development = false) {

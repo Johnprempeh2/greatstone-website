@@ -56,7 +56,7 @@
           "type": { "enum": ["product"] },
           "attributes": { "type": "object", "additionalProperties": false,
             "properties": { "icon": { "$ref": "#/$defs/image" }, "gallery": { "type": "array", "items": { "$ref": "#/$defs/image" } }, "mainImage": { "$ref": "#/$defs/image" }, "sourceUrl": { "$ref": "#/$defs/image" } } },
-          "vendor": { "$ref": "#/$defs/vendorSummary" }, "category": { "$ref": "#/$defs/categorySummary" },
+          "vendor": { "$ref": "#/$defs/vendorSummary" }, "category": { "anyOf": [{ "$ref": "#/$defs/categorySummary" }, { "type": "null" }] },
           "description": { "$ref": "#/$defs/text" },
           "seo": { "type": "object", "additionalProperties": false,
             "properties": { "metaTitle": { "$ref": "#/$defs/text" }, "metaDescription": { "$ref": "#/$defs/text" }, "socialImage": { "$ref": "#/$defs/image" } } },
@@ -89,6 +89,21 @@
           "required": ["value", "label"], "properties": { "value": { "$ref": "#/$defs/name" }, "label": { "$ref": "#/$defs/name" } } } }
       },
       "if": { "properties": { "type": { "const": "select" } } }, "then": { "required": ["options"] }
+    },
+    "services": {
+      "type": "object", "additionalProperties": false,
+      "required": ["category", "name", "slug", "oneLiner", "format", "featured", "outcome", "idealClient", "bullets"],
+      "properties": {
+        "category": { "$ref": "#/$defs/name" }, "name": { "$ref": "#/$defs/name" }, "slug": { "$ref": "#/$defs/slug" },
+        "oneLiner": { "$ref": "#/$defs/text" }, "format": { "$ref": "#/$defs/text" },
+        "featured": { "type": "boolean" }, "isNew": { "type": "boolean" },
+        "outcome": { "$ref": "#/$defs/text" }, "idealClient": { "$ref": "#/$defs/text" },
+        "bullets": { "type": "array", "items": { "type": "object", "additionalProperties": false, "required": ["text"], "properties": { "text": { "$ref": "#/$defs/text" } } } }
+      }
+    },
+    "service-categories": {
+      "type": "object", "additionalProperties": false, "required": ["name", "blurb"],
+      "properties": { "name": { "$ref": "#/$defs/name" }, "blurb": { "$ref": "#/$defs/text" } }
     },
     "redirects": {
       "type": "object", "additionalProperties": false, "required": ["id", "from", "to", "status"],
