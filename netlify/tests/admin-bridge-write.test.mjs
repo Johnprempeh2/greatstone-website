@@ -99,6 +99,8 @@ const TIER = 'a3000000-0000-4000-8000-000000000001';
 const JOB = 'a4000000-0000-4000-8000-000000000001';
 const QUOTE = 'a5000000-0000-4000-8000-000000000001';
 const PAID = 'a6000000-0000-4000-8000-000000000001';
+const REAL_CUSTOMER = 'a7000000-0000-4000-8000-000000000001';
+const TEST_CUSTOMER = '050a4d9d-ecb2-4e61-ad24-8b35cf8cbbc2';
 let db;
 let pool;
 let handler;
@@ -129,10 +131,13 @@ before(async () => {
     INSERT INTO import_job_rows (org_id, job_id, row_number, raw, action) SELECT '${ORG}', '${JOB}', g, '{"secret":"raw"}', 'noop' FROM generate_series(1, 5) g;
     INSERT INTO quotes (id, org_id, reference, contact_email) VALUES ('${QUOTE}', '${ORG}', 'Q-9', 'buyer@example.test');
     INSERT INTO quote_items (org_id, quote_id, offering_name, qty, captured_price_minor) VALUES ('${ORG}', '${QUOTE}', 'Words', 1, 1000);
-    INSERT INTO orders (id, org_id, reference, status, total_minor, refunded_minor, stripe_payment_intent, currency)
-      VALUES ('${PAID}', '${ORG}', 'O-PAID', 'confirmed', 5000, 1000, 'pi_secret_123', 'GBP'),
-             ('a6000000-0000-4000-8000-000000000002', '${ORG}', 'O-INVOICE', 'confirmed', 700, 0, NULL, 'GBP'),
-             ('a6000000-0000-4000-8000-000000000003', '${ORG}', 'cs_test_checkout_123', 'confirmed', 800, 0, 'pi_secret_456', 'GBP');`);
+    INSERT INTO customers (id, org_id, slug, name, is_test_client)
+      VALUES ('${REAL_CUSTOMER}', '${ORG}', 'fixture-real', 'Fixture Real', false),
+             ('${TEST_CUSTOMER}', '${ORG}', 'fixture-test', 'Fixture Test', true);
+    INSERT INTO orders (id, org_id, reference, customer_id, status, total_minor, refunded_minor, stripe_payment_intent, currency)
+      VALUES ('${PAID}', '${ORG}', 'O-PAID', '${REAL_CUSTOMER}', 'confirmed', 5000, 1000, 'pi_secret_123', 'GBP'),
+             ('a6000000-0000-4000-8000-000000000002', '${ORG}', 'O-INVOICE', '${REAL_CUSTOMER}', 'confirmed', 700, 0, NULL, 'GBP'),
+             ('a6000000-0000-4000-8000-000000000003', '${ORG}', 'cs_test_checkout_123', '${REAL_CUSTOMER}', 'confirmed', 800, 0, 'pi_secret_456', 'GBP');`);
   pool = new pg.Pool({ connectionString: db.url, max: 4 });
   handler = makeAdminBridgeHandler({ pool: () => pool, keys: KEYS, allowedIps: new Set(), log: (m) => logs.push(m), stripe: () => 'test' });
 });
@@ -188,6 +193,29 @@ test('the payment report comes from the site database only: a boolean for Stripe
   assert.equal((await call(signed('/api/admin/v1/orders/a6000000-0000-4000-8000-000000000003'))).body.item.reference, null);
   assert.equal((await call(signed('/api/admin/v1/payments?from=yesterday'))).status, 400);
   assert.equal((await call(signed('/api/admin/v1/payments?customer=x'))).status, 400);
+});
+
+test('marked and unlinked orders never enter payment rows, totals or refund totals', { skip }, async () => {
+  const testOrder = 'a6000000-0000-4000-8000-000000000004';
+  const unlinkedOrder = 'a6000000-0000-4000-8000-000000000005';
+  sql(`INSERT INTO orders (id, org_id, reference, customer_id, status, total_minor, refunded_minor, stripe_payment_intent, currency)
+    VALUES ('${testOrder}', '${ORG}', 'O-TEST', '${TEST_CUSTOMER}', 'confirmed', 9000, 200, 'pi_test', 'GBP'),
+           ('${unlinkedOrder}', '${ORG}', 'O-UNLINKED', NULL, 'confirmed', 4000, 0, 'pi_unlinked', 'GBP');
+    INSERT INTO refund_requests (org_id, order_id, amount_minor, currency, reason, requested_by)
+    VALUES ('${ORG}', '${testOrder}', 100, 'GBP', 'Fixture', 'system:fixture');`);
+  const customers = await call(signed('/api/admin/v1/customers'));
+  assert.deepEqual(customers.body.items.map((c) => [c.id, c.is_test_client]),
+    [[TEST_CUSTOMER, true], [REAL_CUSTOMER, false]]);
+  const report = await call(signed('/api/admin/v1/payments?limit=1'));
+  assert.deepEqual(report.body.totals, [{ currency: 'GBP', orders: 2, total_minor: '5800', refunded_minor: '1000' }]);
+  assert.deepEqual(report.body.refundRequests, []);
+  assert.deepEqual(report.body.items.map((o) => o.reference), ['O-PAID']);
+  const page2 = await call(signed(`/api/admin/v1/payments?limit=1&cursor=${report.body.nextCursor}`));
+  assert.deepEqual(page2.body.items.map((o) => o.reference), [null]);
+  assert.equal(page2.body.nextCursor, null);
+  const refusal = db.psql(`UPDATE customers SET is_test_client = false WHERE id = '${TEST_CUSTOMER}';`);
+  assert.notEqual(refusal.status, 0, 'reserved customer cannot lose its marker');
+  assert.match(refusal.stderr, /customers_reserved_test_client_marked/);
 });
 
 test('capability comes from the key: read cannot write, write cannot read or ask for a refund, refund cannot write', { skip }, async () => {

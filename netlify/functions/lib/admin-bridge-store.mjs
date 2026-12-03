@@ -61,7 +61,7 @@ export const CHILD_COLUMNS = {
 const RESOURCES = {
   customers: {
     table: 'customers', time: 'created_at', updated: 'updated_at', customer: 'id', live: 'x.deleted_at IS NULL',
-    columns: ['id', 'slug', 'name', 'tier_id', 'domain', 'billing_currency', 'notes', 'created_at', 'updated_at'],
+    columns: ['id', 'slug', 'name', 'tier_id', 'domain', 'billing_currency', 'notes', 'is_test_client', 'created_at', 'updated_at'],
     extra: { users: `(SELECT COALESCE(jsonb_agg(jsonb_build_object('id',u.id,'email',u.email,'full_name',u.full_name,
       'phone',u.phone,'is_primary',u.is_primary,'role',u.role,'created_at',u.created_at) ORDER BY u.is_primary DESC, u.created_at, u.id),
       '[]'::jsonb) FROM customer_users u WHERE u.customer_id = x.id AND u.deleted_at IS NULL)` },
@@ -321,7 +321,10 @@ export async function bridgePayments(client, searchParams, stripeMode) {
   const known = new Set(['from', 'to', 'limit', 'cursor']);
   for (const name of searchParams.keys()) if (!known.has(name)) throw new BridgeRequestError('bad_request', `unknown parameter ${name}`);
   const opts = listOptions(new URLSearchParams([...searchParams].filter(([k]) => k === 'limit' || k === 'cursor')), { customerFilter: false });
-  const range = ['x.deleted_at IS NULL', 'x.paid_by_stripe'];
+  // A missing, deleted or marked customer is not safe to count as real business.
+  const range = ['x.deleted_at IS NULL', 'x.paid_by_stripe', `EXISTS (
+    SELECT 1 FROM customers c WHERE c.id = x.customer_id AND c.org_id = x.org_id
+      AND c.deleted_at IS NULL AND c.is_test_client IS FALSE)`];
   const params = [];
   const p = (v) => { params.push(v); return `$${params.length}`; };
   for (const [name, op] of [['from', '>='], ['to', '<']]) {
