@@ -128,3 +128,21 @@
 .td-bottom{padding:0 0 var(--td-section-space)}
 .td-tool-card p{margin:var(--td-size-8) 0 var(--td-size-16)}
 /* GRE-5823: the clients row is one marquee; its sizes live with the other .td-clients-row rules above. */
+
+/* John, 3 Dec (option B): Our story as one wide liquid glass card, and the two doors as glass tiles, so the copy reads
+   clearly over the tide. Whole tile clickable (the link covers it), lifts on hover. Blur only on these panels. */
+.td-story,.td-range>div{position:relative;border:1px solid rgba(255,255,255,.1);background:linear-gradient(135deg,rgba(255,255,255,.07),rgba(255,255,255,0) 40%),rgba(18,18,18,.62);-webkit-backdrop-filter:blur(16px) saturate(140%);backdrop-filter:blur(16px) saturate(140%);box-shadow:inset 1px 1px 0 rgba(255,255,255,.08),0 24px 48px -28px rgba(0,0,0,.7)}
+.td-story{margin-top:72px;padding:44px 48px;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:48px;border-radius:24px}
+.td-story>div:nth-child(2) p+p{margin-top:.9em}
+.td-story>div:nth-child(2) p:last-child{margin-bottom:0}
+.td-range{padding-top:24px}
+.td-range>div{padding:32px 36px 28px;border-radius:22px;transition:transform .25s var(--td-ease,ease),border-color .25s var(--td-ease,ease)}
+.td-range>div:hover,.td-range>div:focus-within{transform:translateY(-4px);border-color:rgba(200,255,0,.45)}
+.td-range-ic{display:grid;place-items:center;width:48px;height:48px;margin-bottom:18px;border-radius:14px;color:var(--td-lime);background:rgba(200,255,0,.06);box-shadow:inset 0 0 0 1px rgba(200,255,0,.3)}
+.td-range a{display:inline-flex;align-items:center;gap:8px;text-decoration:none}
+.td-range a:after{content:"";position:absolute;inset:0;border-radius:22px}
+.td-arrow{display:inline-block;transition:transform .25s var(--td-ease,ease)}
+.td-range>div:hover .td-arrow,.td-range>div:focus-within .td-arrow{transform:translateX(6px)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.td-story,.td-range>div{background:rgba(14,16,14,.94)}}
+@media(max-width:760px){.td-story{margin-top:48px;padding:24px 20px}.td-story>div:nth-child(2){margin-top:12px}.td-range>div{padding:22px 20px}}
+@media(prefers-reduced-motion:reduce){.td-range>div,.td-arrow{transition:none}.td-range>div:hover,.td-range>div:focus-within{transform:none}}
