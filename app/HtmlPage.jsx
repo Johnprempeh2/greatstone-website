@@ -6,9 +6,9 @@ import { sanitiseHtml } from '../next-proof/html-sanitiser.mjs';
 import { sanitiseCss } from '../next-proof/css-sanitiser.mjs';
 import { ISLANDS, islandPlaceholderCss } from '../next-proof/islands.mjs';
 import { CHROME_KEYS } from '../next-proof/chrome-keys.mjs';
-import { IslandBlock } from './ProofBlocks.jsx';
 import { CookieSettings } from './ConsentAnalytics.jsx';
-import { AccountEntry, AnimationIsland, DxHeroIsland, QuoteIsland, ServiceBasketIsland, SiteSearch, StoneIsland, TideBackdropIsland, TimeCostIsland } from './islands.jsx';
+// Speed (3 Dec 2026): through app/lazy-client.jsx, so a page downloads only the islands it shows.
+import { IslandBlock, AccountEntry, AnimationIsland, DxHeroIsland, QuoteIsland, ServiceBasketIsland, SiteSearch, StoneIsland, TideBackdropIsland, TimeCostIsland } from './lazy-client.jsx';
 import ProductListIsland from './ProductListIsland.jsx';
 import IntelDashboardIsland from './IntelDashboardIsland.jsx';
 import { Region } from './html-regions.mjs';
@@ -19,6 +19,7 @@ import HtmlBehaviours from './HtmlBehaviours.jsx';
 import { ldScript } from '../src/lib/ld-json.mjs';
 import { publicNavOrder } from '../src/lib/nav-order.js';
 import { siteChrome } from './site-chrome.mjs';
+import { sharedReleaseCss, siteCssPath } from './site-css.mjs';
 import { releaseServices, withReleaseServices, categoryServices } from '../next-proof/service-pages.mjs';
 
 const REACT_NAMES = { class: 'className', tabindex: 'tabIndex', colspan: 'colSpan', rowspan: 'rowSpan', srcset: 'srcSet', datetime: 'dateTime', hreflang: 'hrefLang' };
@@ -85,7 +86,9 @@ function region(document, scope, context) {
   return { children: toReact(nodes, context, scope), css: css.css };
 }
 
-export default function HtmlPage({ page, release, placeholders = false, markIslands = false }) {
+// `linkedCss` (speed, 3 Dec 2026): the public site links the release's shared CSS as one cached file
+// (app/site-css.mjs) instead of inlining it in every page; live design and the checks keep it inline.
+export default function HtmlPage({ page, release, placeholders = false, markIslands = false, linkedCss = false }) {
   const context = { media: release.media, forms: release.collections?.forms, services: releaseServices(release), pageSlug: page.slug,
     pagePaths: release.pages.map((item) => item.path), removed: [], release, placeholders, markIslands };
   const site = sanitiseCss(release.stylesheet, { media: release.media, fontFace: true });
@@ -93,11 +96,13 @@ export default function HtmlPage({ page, release, placeholders = false, markIsla
   const chrome = Object.fromEntries(CHROME_KEYS.map((key) => [key, region(release.chrome?.[key], key, context)]));
   const body = region(page, 'page', context);
   if (context.removed.length) console.warn(`[html-page] release ${release.release.number} ${page.path}: removed ${context.removed.join(', ')}`);
-  const css = [site.css, placeholders ? islandPlaceholderCss() : '', ...CHROME_KEYS.map((key) => chrome[key].css), body.css].filter(Boolean).join('\n');
+  const shared = linkedCss && !placeholders && !markIslands ? sharedReleaseCss(release) : null;
+  const css = (shared ? [body.css] : [site.css, placeholders ? islandPlaceholderCss() : '', ...CHROME_KEYS.map((key) => chrome[key].css), body.css]).filter(Boolean).join('\n');
   // GRE-3789: FAQ structured data comes from page SEO (plain text, escaped by ldScript).
   const faq = page.seo?.faq?.length ? ldScript({ '@context': 'https://schema.org', '@type': 'FAQPage',
     mainEntity: page.seo.faq.map(({ q, a }) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }) : '';
   return <>
+    {shared?.css && <link rel="stylesheet" href={siteCssPath(shared.hash)} />}
     {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
     {faq && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faq }} />}
     <Region scope="header">{chrome.header.children}</Region>

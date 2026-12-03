@@ -43,11 +43,12 @@ import { publicLinkProps } from '../next-proof/public-links.mjs';
 import { motionField, MOTION_BY_BLOCK, resolveMotion, resolveMotionFields } from '../next-proof/motion-contract.mjs';
 import { createMotionCoordinator } from '../next-proof/motion-runtime.mjs';
 import { pageSceneBackground } from '../next-proof/page-scene.mjs';
-import PageSceneField from './editor/PageSceneField.jsx';
 
 const modules = { TwoDoors, TwoDoorsStory, TwoDoorsProof, TwoDoorsTools, TwoDoorsClose, TwoDoorsBottom, DevTools, Hero, MotionBand, Prose, Panels, ServiceCatalog, TransformationServices, DxConsultancyMethod, Invite, Steps, FeatureGrid, Faq, PillarCards, MaturityModel, Chapter, Team, LogoWall, IntelBand, MaturityMap, Ladder, MethodTieIn, IndustryPicker, BookDeepDive, AiBaselineSurvey, AiCostCalculator };
 export const proofBlockCss = Object.values(modules).map((module) => module.css || '').join('\n') + containedMotionCss;
 const InsertAfter = lazy(() => import('./editor/InsertAfter.jsx'));
+// Editor only: the 3D background field reads Puck's state, so a static import put the whole editor in every public page.
+const PageSceneField = lazy(() => import('./editor/PageSceneField.jsx'));
 const Stage = dynamic(() => import('../src/Stage.jsx'), { ssr: false });
 export const PreviewContext = createContext(false);
 function PageScene({ value }) {
@@ -83,7 +84,7 @@ export const proofConfig = {
     label: 'Page settings',
     fields: {
       title: { type: 'text', label: 'Page title' },
-      pageScene: { type: 'custom', label: '3D background', render: (props) => <PageSceneField {...props} /> },
+      pageScene: { type: 'custom', label: '3D background', render: (props) => <Suspense fallback={null}><PageSceneField {...props} /></Suspense> },
     },
     defaultProps: { pageScene: { surface: 'plain', preset: 'stone', motion: 'animate' } },
     render: ({ children, pageScene }) => <><PageScene value={pageScene} /><div className="gs-proof-content">{children}</div></>,

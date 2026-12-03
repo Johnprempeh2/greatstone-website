@@ -10,14 +10,12 @@ import { ServiceShelf, serviceShelfCss, CategoryMedia, CatalogueBackdrop } from 
 import StoreCart from '../src/store/StoreCart.jsx';
 import { useCart, openCart } from '../src/store/cart.mjs';
 import { getSession, onAuth } from '../src/store/customerAuth.mjs';
-import { StoneSymbol, css as heroCss } from '../src/blocks/Hero.jsx';
-import { DxHeroEcosystem, css as dxHeroCss } from '../src/blocks/DxHeroEcosystem.jsx';
-import { ContainedMotion, css as containedMotionCss } from '../src/blocks/ContainedMotion.jsx';
-import { TimeCostChip, css as timeCounterCss } from '../src/blocks/TimeCounter.jsx';
-import { createMotionCoordinator } from '../next-proof/motion-runtime.mjs';
 import { UserIcon } from '../src/Header.jsx';
 import { Search } from '../src/blocks/icons.jsx';
-import CommandPalette from '../src/cms/CommandPalette.jsx';
+import dynamic from 'next/dynamic';
+
+// Speed (3 Dec 2026): the search palette opens only on a click or ⌘K, so it loads then, not with the page.
+const CommandPalette = dynamic(() => import('../src/cms/CommandPalette.jsx'), { ssr: false });
 
 export const islandCss = `
 .gs-island-quote{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
@@ -134,23 +132,6 @@ export function SiteSearch({ links = [] }) {
   </>;
 }
 
-// The 3D stone. The still paints first, phones included; Hero's StoneSymbol loads the renderer on capable
-// desktops only, and never with reduced motion or Save-Data.
-export function StoneIsland({ size = 'hero' }) {
-  return <><style>{heroCss + islandCss}</style>
-    <span className={`gs-island-stone gs-island-stone--${size}`}><StoneSymbol kind={size === 'accent' ? 'accent' : 'hero'} /></span></>;
-}
-
-// GRE-6664: the /consultancy hero. The page's own CSS lays it beside the intro, as the DxConsultancyMethod block does.
-export function DxHeroIsland() {
-  return <><style>{dxHeroCss}</style><DxHeroEcosystem /></>;
-}
-
-// GRE-6737: the booking page's live time-on-page chip, from the TimeCounter block. The page HTML holds the words around it.
-export function TimeCostIsland({ clockLabel = 'on this page' }) {
-  return <><style>{timeCounterCss}</style><TimeCostChip reveal={false} label={<span className="b-tc-label">{clockLabel}</span>} /></>;
-}
-
 // GRE-6737: the 2D "tide of time" arcs behind the booking page hero. It fills its positioned parent; the canvas
 // module loads after mount, paints one still frame with reduced motion, and pauses while the tab is hidden.
 export function TideBackdropIsland() {
@@ -166,22 +147,5 @@ export function TideBackdropIsland() {
   return <><style>{islandCss}</style><div ref={host} className="gs-island-tide" aria-hidden="true" /></>;
 }
 
-// A decorative background animation in its own box. The shared motion coordinator decides still or
-// animate (visible winner, reduced motion, phones, Save-Data), as it does for blocks.
-let motionCoordinator;
-let motionUsers = 0;
-export function AnimationIsland({ effect = 'haze', intensity = 'subtle', speed = 'slow', colour = 'emerald' }) {
-  const node = useRef(null);
-  const [mode, setMode] = useState('still');
-  useEffect(() => {
-    if (!node.current) return undefined;
-    motionCoordinator ||= createMotionCoordinator();
-    motionUsers++;
-    const unregister = motionCoordinator.register(node.current, intensity, setMode);
-    return () => { unregister(); if (--motionUsers === 0) { motionCoordinator.destroy(); motionCoordinator = undefined; } };
-  }, [intensity]);
-  return <><style>{containedMotionCss + islandCss}</style>
-    <div ref={node} className="gs-island-animation" aria-hidden="true">
-      <ContainedMotion effect={`bg.${effect}`} intensity={intensity} mode={mode} speed={speed} colour={colour} />
-    </div></>;
-}
+// Speed (3 Dec 2026): the 3D stone, consultancy hero, time-on-page chip and background animation islands live in
+// island-parts.jsx, so their renderers load only on the pages that show them (app/lazy-client.jsx).
