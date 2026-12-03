@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { currentClientActions, engagementStageView } from './home-model.mjs';
+import { currentClientActions, engagementStageView, interviewCardView } from './home-model.mjs';
 
 test('home actions include only open requests and documents this person can act on', () => {
   const docs = [
@@ -28,4 +28,12 @@ test('the stage shows the GSAM name and status from its kind, and nothing withou
   assert.equal(engagementStageView({ schema: 'gs-deep-dive-sync-v1', documentRequests: [{ status: 'received' }] }), null,
     'a v1 snapshot has no stage, and none is inferred from its documents');
   assert.equal(engagementStageView(null), null);
+});
+
+test('the interview card follows the engine state and is absent without an open round', () => {
+  assert.deepEqual(interviewCardView({ state: 'start' }), { state: 'start', title: 'Start your interview',
+    detail: 'Your interview round is open.', href: '#portal/interview' });
+  assert.equal(interviewCardView({ state: 'resume' }).title, 'Continue your interview');
+  assert.equal(interviewCardView({ state: 'done' }).href, '#portal/interview');
+  for (const card of [{ state: null }, null, undefined, { state: 'declined' }]) assert.equal(interviewCardView(card), null);
 });

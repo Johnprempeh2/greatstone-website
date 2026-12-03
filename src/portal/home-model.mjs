@@ -22,3 +22,16 @@ export function engagementStageView(snapshot) {
   return { name: stage.name, kind: stage.kind, status: KIND_LABEL[stage.kind],
     updatedAt: Number.isNaN(updated) ? null : new Date(updated).toISOString() };
 }
+
+const INTERVIEW_CARD = {
+  start: { title: 'Start your interview', detail: 'Your interview round is open.' },
+  resume: { title: 'Continue your interview', detail: 'Pick up where you left off.' },
+  done: { title: 'Your interview is complete', detail: 'Thank you. Your answers are with your project team.' },
+};
+
+// The interview engine's own state for this person (hub-card op): a card only for an open round. Every state links
+// to the engine's home, which claims, resumes or shows the sign-off; the hub never routes past it.
+export function interviewCardView(card) {
+  const view = INTERVIEW_CARD[card?.state];
+  return view ? { state: card.state, ...view, href: '#portal/interview' } : null;
+}
