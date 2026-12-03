@@ -12,7 +12,7 @@ import { downloadPortalPdf } from './portal-file.mjs';
 import DeepDiveClient from './DeepDiveClient.jsx';
 import InterviewAgreement from './InterviewAgreement.jsx';
 import PortalHeader from './PortalHeader.jsx';
-import { currentClientActions } from './home-model.mjs';
+import { currentClientActions, engagementStageView } from './home-model.mjs';
 import {
   KIND_LABEL, docState, panelState, acceptanceFor, signatoryLabel,
 } from './portal-model.mjs';
@@ -126,6 +126,21 @@ function NotFound() {
   );
 }
 
+function EngagementStage({ deepDive, deepDiveError }) {
+  if (deepDive === undefined) return <p className="pt-muted" aria-busy="true">Checking your engagement stage…</p>;
+  if (deepDiveError) return <p className="pt-muted">Your engagement stage could not load. Try again later.</p>;
+  const stage = engagementStageView(deepDive);
+  if (!stage) return <p className="pt-muted">Your project team has not published a stage here yet.</p>;
+  return (
+    <p className="pt-stage">
+      <span className="pt-stage-name">{stage.name}</span>
+      <span className={`pt-stage-kind is-${stage.kind}`}>{stage.status}</span>
+      {stage.updatedAt && <span className="pt-muted pt-stage-when">Since <time dateTime={stage.updatedAt}>
+        {new Date(stage.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time></span>}
+    </p>
+  );
+}
+
 function Home({ docs, acceptances, email, err, onRetry, deepDive, deepDiveError }) {
   const actions = currentClientActions(docs, acceptances, email, deepDive);
   return (
@@ -134,7 +149,7 @@ function Home({ docs, acceptances, email, err, onRetry, deepDive, deepDiveError 
       {err && <p className="pt-fail" role="alert">Some of your portal did not load. <button className="ca-link" onClick={onRetry}>Try again</button></p>}
       <section className="pt-card" aria-labelledby="pt-where">
         <h2 id="pt-where" className="pt-h2">Engagement stage</h2>
-        <p className="pt-muted">Your project team has not published a stage here yet.</p>
+        <EngagementStage deepDive={deepDive} deepDiveError={deepDiveError} />
       </section>
 
       <section className="pt-card" aria-labelledby="pt-waiting">

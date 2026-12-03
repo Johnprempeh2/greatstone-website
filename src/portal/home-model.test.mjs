@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { currentClientActions } from './home-model.mjs';
+import { currentClientActions, engagementStageView } from './home-model.mjs';
 
 test('home actions include only open requests and documents this person can act on', () => {
   const docs = [
@@ -16,4 +16,16 @@ test('home actions include only open requests and documents this person can act 
     { id: 'request:d', title: 'Send evidence', detail: 'Send the requested information', href: '#portal/deep-dive' },
     { id: 'document:a', title: 'Read me', detail: 'Read and respond to this document', href: '#portal/doc/a' },
   ]);
+});
+
+test('the stage shows the GSAM name and status from its kind, and nothing without a published stage', () => {
+  const stage = { stageId: 's1', key: 'deep-dive', name: 'Deep dive', kind: 'review', updatedAt: '2026-10-24T09:00:00Z' };
+  assert.deepEqual(engagementStageView({ engagementStage: stage }),
+    { name: 'Deep dive', kind: 'review', status: 'In review', updatedAt: '2026-10-24T09:00:00.000Z' });
+  assert.equal(engagementStageView({ engagementStage: { ...stage, key: 'done' } }).status, 'In review', 'key is never used');
+  assert.equal(engagementStageView({ engagementStage: null, engagementStageMissing: 'no_case' }), null);
+  assert.equal(engagementStageView({ engagementStage: { ...stage, kind: 'paused' } }), null);
+  assert.equal(engagementStageView({ schema: 'gs-deep-dive-sync-v1', documentRequests: [{ status: 'received' }] }), null,
+    'a v1 snapshot has no stage, and none is inferred from its documents');
+  assert.equal(engagementStageView(null), null);
 });
