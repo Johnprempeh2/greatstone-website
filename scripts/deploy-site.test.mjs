@@ -7,6 +7,7 @@ import { spawnSync, spawn } from 'node:child_process';
 import { generateKeyPairSync, sign, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import htmlSample from '../next-proof/fixtures/html-release-sample.json' with { type: 'json' };
+import { SITE_CONTRACT } from '../next-proof/site-contract.mjs';
 
 const script = new URL('./deploy-site.mjs', import.meta.url).pathname;
 const site = 'gre1795-website-db-staging';
@@ -39,7 +40,7 @@ async function fixture(t) {
   git(cwd, 'config', 'user.email', 'test@example.invalid');
   git(cwd, 'config', 'user.name', 'Test');
   await writeFile(join(cwd, 'src', 'app.js'), 'original');
-  await writeFile(join(cwd, 'contracts', 'check.mjs'), `if (process.argv[2] !== '--site-speaks' || process.argv[3] !== '1' || process.env.CONTRACT_CHECK_FAIL === '1') process.exitCode = 1;\n`);
+  await writeFile(join(cwd, 'contracts', 'check.mjs'), `if (process.argv[2] !== '--site-speaks' || process.argv[3] !== '${SITE_CONTRACT}' || process.env.CONTRACT_CHECK_FAIL === '1') process.exitCode = 1;\n`);
   // Stand-ins for the editor alias step (GRE-2804): the prepared copy carries src and scripts
   // from this checkout, and the alias upload logs its site and the engine commit it must report.
   await mkdir(join(cwd, 'next-proof', 'scripts'), { recursive: true });
