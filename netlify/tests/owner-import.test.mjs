@@ -434,7 +434,8 @@ test('the window check is pure: only staging allows proof', () => {
   assert.deepEqual(SITES['gre1795-website-db-staging'].modes, ['identities', 'proof']);
   assert.deepEqual(SITES['gre2567-cutover-rehearsal'].modes, ['tables', 'identities']);
   assert.deepEqual(SITES['gre3833-next-db-staging'].modes,
-    ['tables', 'staging-approver', 'verify-test-account', 'staging-test-approver', 'staging-test-approver-off']);
+    ['tables', 'staging-approver', 'verify-test-account', 'staging-test-approver', 'staging-test-approver-off',
+      'identity-snapshot']);
   assert.deepEqual(Object.values(SITES).map((site) => site.identityCount), [8, 10, 10, 0]);
   const ok = checkWindow({ env: ENV, context: STAGING, now: NOW });
   assert.equal(ok.site, SITES['gre1795-website-db-staging']);
