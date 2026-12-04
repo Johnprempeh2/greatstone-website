@@ -251,7 +251,8 @@ async function checkLive({ deploy_id: deployId, deploy_url: deployUrl }, before,
 
 // The staging check (GRE-6350). On 26 Nov two staging uploads of ad0a4f8 published with 42 functions and no Next
 // server handler, so every page answered 404, and the script still said success. After a staging upload the new
-// deploy must list the handler and staging's home must answer 200; if not, the deploy live before is put back.
+// deploy must list the handler and staging must answer 200 on the same pages and APIs the live promote checks
+// (GRE-7162), so a break shows on staging, not when John presses Deploy; if not, the deploy live before is put back.
 export const SERVER_HANDLER = '___netlify-server-handler';
 
 async function checkStaging({ deploy_id: deployId, deploy_url: deployUrl }, before) {
@@ -259,13 +260,15 @@ async function checkStaging({ deploy_id: deployId, deploy_url: deployUrl }, befo
   const failures = [];
   const functions = (await netlifyApi(`/deploys/${deployId}`)).available_functions || [];
   if (!functions.some((fn) => (fn.n || fn.name) === SERVER_HANDLER)) failures.push(`${SERVER_HANDLER} missing (${functions.length} functions)`);
-  const home = await status(`${live}/`);
-  if (home !== 200) failures.push(`/ answered ${home || 'no response'}`);
+  for (const path of [...PAGE_CHECKS, ...API_CHECKS]) {
+    const code = await status(live + path);
+    if (code !== 200) failures.push(`${path} answered ${code || 'no response'}`);
+  }
   if (failures.length) {
     if (before) await netlifyApi(`/sites/${sites.get(site)}/deploys/${before}/restore`, 'POST');
     throw new Error(`${failures.join(', ')} after publishing ${deployId} to ${site}; ${before ? `restored ${before}` : 'no earlier deploy to restore'}`);
   }
-  console.log(`Published ${deployId}: ${SERVER_HANDLER} present (${functions.length} functions), / answered 200`);
+  console.log(`Published ${deployId}: ${SERVER_HANDLER} present (${functions.length} functions), ${PAGE_CHECKS.length} pages and ${API_CHECKS.length} APIs answered 200`);
 }
 
 /** A page fetched with redirects followed (a 308 to a 200 passes), with its body. */
