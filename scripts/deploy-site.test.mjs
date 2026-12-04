@@ -879,7 +879,7 @@ test('staging uploads the Next copy of main to the staging site with no card, an
   assert.equal(await readFile(f.log, 'utf8'),
     `deploy --site 6689e558-855b-40b1-be45-c530531fed45 --message gsam-source:staging:${f.base} --prod --json\n`);
   assert.match(await readFile(f.env.TOML_LOG, 'utf8'), /NEXT_CATALOGUE_API/);
-  assert.match(result.stdout, /Published draft-1: ___netlify-server-handler present \(2 functions\), \/ answered 200/);
+  assert.match(result.stdout, /Published draft-1: ___netlify-server-handler present \(2 functions\), 7 pages and 4 APIs answered 200/);
   assert.deepEqual(f.restores, []);
 });
 
@@ -903,6 +903,20 @@ test('a staging upload whose home page does not answer 200 puts the earlier stag
   const result = await f.run('staging', 'gre3833-next-db-staging');
   assert.equal(result.status, 1);
   assert.match(result.stderr, /\/ answered 500 after publishing draft-1 to gre3833-next-db-staging; restored live-before/);
+  assert.deepEqual(f.restores, ['live-before']);
+});
+
+// GRE-7162: staging checks the same pages and APIs as the live promote, so a broken /shop or API fails here.
+test('a staging upload whose /shop or an API does not answer 200 puts the earlier staging deploy back and fails', async (t) => {
+  const f = await fixture(t);
+  f.serve('gre3833-next-db-staging');
+  git(f.cwd, 'checkout', '-q', 'main');
+  f.failing.add('/shop');
+  f.failing.add('/api/catalogue');
+  const result = await f.run('staging', 'gre3833-next-db-staging');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /\/shop answered 500, \/api\/catalogue answered 500 after publishing draft-1 to gre3833-next-db-staging; restored live-before/);
+  assert.doesNotMatch(result.stdout, /answered 200/);
   assert.deepEqual(f.restores, ['live-before']);
 });
 
