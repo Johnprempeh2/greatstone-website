@@ -147,6 +147,8 @@ export function siteHeader(header, win, { path = win.location.pathname, title = 
     if (button) detach.push(menu(button, win, { hover: group }));
   }
   const phoneButton = header.querySelector('.gs-navmenu-btn');
+  // Its visible label names it (GRE-5822); headers saved before that still carry aria-label="Open navigation" (GRE-7279).
+  phoneButton?.removeAttribute('aria-label');
   if (phoneButton) detach.push(menu(phoneButton, win));
   const onClick = (event) => {
     const cta = event.target.closest?.('[data-cta]');
