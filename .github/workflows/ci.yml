@@ -50,6 +50,33 @@ jobs:
       - name: Org scoping and no duplicate client credentials (netlify/database/migrations — the live website DB)
         run: npm run org-scope:check:netlify
 
+  a11y-warn:
+    # Warn-only accessibility check (GRE-7228): axe-core on the top 10 pages of staging at 1440 and 390 wide.
+    # It reports and never fails the job; making it blocking on serious/critical is John's separate decision.
+    name: Accessibility (axe-core, warn only)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Chromium for Playwright
+        run: npx playwright install --with-deps chromium || true
+      - name: axe-core on the top 10 pages (warn only)
+        run: |
+          node scripts/a11y-check.mjs || true
+          [ -f a11y-report/summary.md ] && cat a11y-report/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Upload the full report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-report
+          path: a11y-report/
+          if-no-files-found: ignore
+
   netlify-db-rls:
     # The Netlify Database migrations and their RLS suites (GRE-1795) on Postgres 18, the version Netlify Database
     # runs. The build-test job's npm test runs the same suites on the runner's own Postgres.

@@ -22,3 +22,4 @@ docs/_schema-only.sql
 .impeccable/reports/
 .impeccable/live/
 .impeccable/config.local.json
+a11y-report/
