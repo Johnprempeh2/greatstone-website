@@ -15,6 +15,9 @@
 //                     the Next cutover can prove the signed-in pages; it takes an email of a fixed shape and nothing else
 //   staging-test-approver(-off)  staging only: makes that verified audit account an active Greatstone owner and portal
 //                     approver, or switches it off again, for the signed-in approve, accept and receipt check (GRE-2621)
+//   identity-snapshot  staging only: one read-only copy of Better Auth user identity fields and live Greatstone client
+//                     memberships for the GRE-2624 dry run (GRE-7124). Its rows go to one private blob the runner moves
+//                     into run scratch and deletes; the result and the log still carry counts only
 //
 // Guards, in order. Until the first three pass it reads nothing and writes nothing:
 //   1. OWNER_IMPORT_UNTIL is set, in the future and at most 60 minutes away
@@ -41,8 +44,10 @@ export const SITES = Object.freeze({
   'gre2567-cutover-rehearsal': { id: '6dce28c9-4b0d-4141-bf95-731dc0c4c843', context: 'production', modes: ['tables', 'identities'], identityCount: 10 },
   // The Next staging site's database starts empty (GRE-4222): the fake GRE-4103 org and test client, and the fake
   // approver for the bridge's approve and publish check (GRE-4081), and the signed-in test approver (GRE-2621).
+  // identity-snapshot is the read-only copy for the GRE-2624 dry run (GRE-7124).
   'gre3833-next-db-staging': { id: '6689e558-855b-40b1-be45-c530531fed45', context: 'production',
-    modes: ['tables', 'staging-approver', 'verify-test-account', 'staging-test-approver', 'staging-test-approver-off'], identityCount: 0 },
+    modes: ['tables', 'staging-approver', 'verify-test-account', 'staging-test-approver', 'staging-test-approver-off',
+      'identity-snapshot'], identityCount: 0 },
 });
 
 // The Supabase tables with rows (cut-over plan, section 1), parents before children. The order is checked against the
@@ -603,6 +608,53 @@ export async function removeTestApprover(pool, data, apply) {
   });
 }
 
+// --- the staging identity snapshot (GRE-7124, for the GRE-2624 dry run) ---
+// The read-only role cannot read better_auth or the client tables (052 forces RLS), so this owner-run mode makes the
+// one copy. It reads, never writes: dry-run only, in a READ ONLY repeatable-read transaction that is always rolled back.
+// Fixed fields (Ridge, GRE-2898): Better Auth user id, email, name; live memberships of live Greatstone clients joined
+// by auth_subject (id, org_id, customer_id, auth_subject, role) with the client's name. Nothing from account, session
+// or verification. The payload names the asking ticket and nothing else. Allowed on gre3833 only.
+export const SNAPSHOT_KEY = (hash) => `snapshot/${hash}`;
+export const SNAPSHOT_FIELDS = Object.freeze({
+  users: Object.freeze(['id', 'email', 'name']),
+  memberships: Object.freeze(['id', 'org_id', 'customer_id', 'auth_subject', 'role', 'customer_name']),
+});
+
+export function validateIdentitySnapshot(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data) || Object.keys(data).join(',') !== 'ticket')
+    refuse('identity-snapshot-fields');
+  if (typeof data.ticket !== 'string' || !/^GRE-[0-9]{1,6}$/.test(data.ticket)) refuse('identity-snapshot-ticket');
+  return data;
+}
+
+export async function snapshotIdentities(pool, data, apply) {
+  validateIdentitySnapshot(data);
+  if (apply) refuse('identity-snapshot-read-only');
+  const client = await pool.connect();
+  await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+  try {
+    const { rows: [who] } = await client.query('SELECT current_user AS role, now() AS at');
+    if (who?.role !== OWNER) refuse('owner-role-required');
+    const users = (await client.query(`SELECT u."id" AS id, u."email" AS email, u."name" AS name
+      FROM better_auth."user" u ORDER BY u."id"`)).rows;
+    const memberships = (await client.query(`SELECT cu.id, cu.org_id, cu.customer_id, cu.auth_subject, cu.role::text AS role,
+        c.name AS customer_name
+      FROM public.customer_users cu
+      JOIN public.customers c ON c.id = cu.customer_id AND c.org_id = cu.org_id AND c.deleted_at IS NULL
+      JOIN better_auth."user" u ON u."id" = cu.auth_subject
+     WHERE cu.org_id = $1 AND cu.deleted_at IS NULL
+     ORDER BY cu.auth_subject, cu.id`, [GREATSTONE_ORG_ID])).rows;
+    const snapshotAt = new Date(who.at).toISOString();
+    return {
+      counts: { identitySnapshot: { users: users.length, memberships: memberships.length, snapshotAt } },
+      snapshot: { source: 'gre3833-next-db-staging', ticket: data.ticket, snapshotAt, fields: SNAPSHOT_FIELDS, users, memberships },
+    };
+  } finally {
+    await client.query('ROLLBACK');
+    client.release();
+  }
+}
+
 // Counts and fixed reasons only: a pg error's message and detail can carry row values.
 function safeError(error) {
   if (error instanceof Refusal) return { reason: error.message };
@@ -651,8 +703,14 @@ export async function runOwnerImport({ env, context, store, openPool, log = cons
                     : mode === 'verify-test-account' ? await verifyTestAccount(pool, data, action === 'apply')
                       : mode === 'staging-test-approver' ? await registerTestApprover(pool, data, action === 'apply')
                         : mode === 'staging-test-approver-off' ? await removeTestApprover(pool, data, action === 'apply')
-                          : await moveTables(pool, data, action === 'apply');
+                          : mode === 'identity-snapshot' ? await snapshotIdentities(pool, data, action === 'apply')
+                            : await moveTables(pool, data, action === 'apply');
       } finally { await pool.end(); }
+      // the snapshot's rows go only to their own private blob, written before the result the runner waits for
+      if (mode === 'identity-snapshot') {
+        await store.setJSON(SNAPSHOT_KEY(hash), counts.snapshot);
+        counts = counts.counts;
+      }
       const at = new Date(now).toISOString();
       if (action === 'apply') Object.assign(ledger, { appliedAt: at, counts });
       else Object.assign(ledger, { dryRunAt: at, dryRunCounts: counts });
