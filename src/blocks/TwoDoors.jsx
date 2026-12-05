@@ -188,6 +188,12 @@ export function TwoDoors(props) {
   </div>;
 }
 
+// John, 3 Dec (option B): each door tile carries a lime line icon, a compass for DX Consultancy and code brackets for DX Dev Tools.
+const RANGE_ICONS = [
+  <svg key="compass" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></svg>,
+  <svg key="code" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 7L3.5 12l5 5" /><path d="M15.5 7l5 5-5 5" /><path d="M13.5 5l-3 14" /></svg>,
+];
+
 export function TwoDoorsStory(props) {
   const { storyHeading, storyBody, storyBody2, numbers = [], tide = true, range = [] } = props;
   const copy = { ...props };
@@ -197,7 +203,7 @@ export function TwoDoorsStory(props) {
     <ClientCarousel props={props} />
     <section className="td-story" id="about"><div>{(REVIEW_CONTENT || !copy.storyKicker?.startsWith('Copy placeholder')) && editText(props, 'storyKicker', copy.storyKicker, 'p', 'td-kicker')}<h2>{editText(props, 'storyHeading', storyHeading)}</h2></div><div>{editText(props, 'storyBody', storyBody, 'p')}{editText(props, 'storyBody2', storyBody2, 'p')}</div></section>
     {approvedNumbers.length ? <div className="td-review-strip td-numbers" aria-label={copy.numbersLabel}>{approvedNumbers.map((item, i) => <div key={i}><b>{item.value}</b><span>{item.label}</span></div>)}</div> : REVIEW_CONTENT && <div className="td-review-strip" role="note"><b>{copy.draftNumbersHeading}</b><span>{copy.draftNumbersLine}</span></div>}
-    <section className="td-range" aria-label={copy.rangeLabel}>{range.map((item, i) => <div key={i}><h3>{item.title}</h3><p>{item.line}</p>{item.href && <a href={safeHref(item.href)}>{item.linkLabel || `Explore ${item.title} →`}</a>}</div>)}</section>
+    <section className="td-range" aria-label={copy.rangeLabel}>{range.map((item, i) => <div key={i}><span className="td-range-ic" aria-hidden="true">{RANGE_ICONS[i % RANGE_ICONS.length]}</span><h3>{item.title}</h3><p>{item.line}</p>{item.href && <a href={safeHref(item.href)}>{(item.linkLabel || `Explore ${item.title}`).replace(/\s*→$/, '')}<span className="td-arrow" aria-hidden="true">→</span></a>}</div>)}</section>
   </div>;
 }
 
