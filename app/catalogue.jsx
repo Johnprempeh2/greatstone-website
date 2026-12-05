@@ -67,7 +67,7 @@ export function ShopClose({ release }) {
 
 export function OfferingCard({ item }) {
   const icon = image(item.attributes?.icon || item.vendor?.logo_url);
-  return <a className="st-card" href={'/product/' + encodeURIComponent(item.slug)} aria-label={item.name + ' by ' + (item.vendor?.name || '')}>
+  return <a className="st-card" href={'/product/' + encodeURIComponent(item.slug)}>
     <span className="st-card-icon">{icon && <img src={icon} alt="" width="28" height="28" loading="lazy" decoding="async" />}</span><h3>{item.name}</h3>
     <div className="vendor"><span>{item.vendor?.name}</span></div>{item.short_description && <p className="desc">{item.short_description}</p>}
     {!!item.platforms?.length && <div className="st-badges">{item.platforms.slice(0, 4).map((platform) => <span className="st-badge" key={platform}>{platform}</span>)}</div>}

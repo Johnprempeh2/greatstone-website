@@ -4,6 +4,9 @@
   "type": "module",
   "version": "0.1.0",
   "description": "Proof: the Greatstone front-end native in React, with Puck as the in-app visual editor and the bespoke three.js as a React component.",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "predev": "node scripts/gen-contract-file.mjs",
     "dev": "vite",
@@ -16,6 +19,7 @@
     "deploy:staging": "node scripts/deploy-site.mjs staging gre3833-next-db-staging",
     "deploy:rehearse": "node scripts/deploy-site.mjs rehearse gre3833-next-db-staging",
     "test": "node --test",
+    "test-client:reset": "node scripts/reset-test-client.mjs",
     "check:dist": "node scripts/check-dist-secrets.mjs",
     "redirects": "node scripts/gen-legacy-redirects.mjs",
     "redirects:check": "node scripts/gen-legacy-redirects.mjs --check",
@@ -29,6 +33,7 @@
     "org-scope:check": "node scripts/check-org-scoping.mjs",
     "org-scope:check:netlify": "node scripts/check-org-scoping.mjs netlify/database/migrations scripts/org-scope-allow.netlify.json",
     "design:detect": "node scripts/design-detect.mjs",
+    "a11y:check": "node scripts/a11y-check.mjs",
     "preflight": "npm test && npm run build && npm run redirects:check && npm run secrets:check && npm run rls:check && npm run org-scope:check && npm run org-scope:check:netlify",
     "build:next": "node scripts/gen-seo-files.mjs --no-sitemap && node scripts/gen-contract-file.mjs && node scripts/prepare-puck-css.mjs && node next-proof/scripts/export-build-release.mjs && next build",
     "check:legacy:next": "node next-proof/scripts/check-legacy-urls.mjs",
@@ -46,7 +51,7 @@
     "bcryptjs": "3.0.3",
     "better-auth": "^1.7.12",
     "happy-dom": "^20.14.5",
-    "html2canvas-pro": "2.5.2",
+    "html2canvas-pro": "2.5.0",
     "next": "^15.5.28",
     "pg": "8.23.0",
     "react": "^18.3.1",
@@ -54,8 +59,10 @@
     "three": "0.170.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@netlify/database-dev": "1.0.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "playwright": "^1.65.2",
     "supabase": "^2.106.0",
     "vite": "^6.0.0"
   }

@@ -113,3 +113,12 @@ test('the phone menu button toggles, and a CTA click is counted with where it wa
   header.querySelector('.gs-book').click();
   assert.deepEqual(events, [['cta_click', { cta: 'book_deep_dive', cta_location: 'header' }]]);
 });
+
+test('the phone menu button is named by its visible label, even in a header saved with an old aria-label', () => {
+  const { header, window } = setup('/about', { narrow: true });
+  const button = header.querySelector('.gs-navmenu-btn');
+  button.setAttribute('aria-label', 'Open navigation');
+  siteHeader(header, window, { path: '/about', title: 'About' });
+  assert.equal(button.hasAttribute('aria-label'), false);
+  assert.equal(button.textContent, 'About');
+});

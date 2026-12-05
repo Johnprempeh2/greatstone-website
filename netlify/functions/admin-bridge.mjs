@@ -29,7 +29,7 @@ import { buildAgentPackage, packageFolder } from './lib/shared/front-door-packag
 import { zipFiles } from '../../src/lib/package-zip.mjs';
 import { WRITE_STATUS, asBridgeWriter, licenceMailer, runRoute, writeRoute } from './lib/admin-bridge-write.mjs';
 import { orderFollowUp } from './lib/order-follow-up.mjs';
-import { validateSnapshot } from './lib/deep-dive-client.mjs';
+import { validateSnapshot, validateOrgSnapshot } from './lib/deep-dive-client.mjs';
 import { interviewReadRoute, interviewWriteRoute } from './lib/interview/bridge.mjs';
 import { interviewMailer, startSynthesisRun } from './lib/interview/side-effects.mjs';
 import { SITE_CONTRACT } from '../../next-proof/site-contract.mjs';
@@ -115,7 +115,8 @@ export function makeAdminBridgeHandler({
   blobStore = (name) => getStore(name),
 } = {}) {
   return async (req) => {
-    const isSnapshot = req.method === 'PUT' && /^\/api\/admin\/v1\/deep-dive\/tenants\/[0-9a-f-]{36}$/i.test(new URL(req.url).pathname);
+    const isSnapshot = req.method === 'PUT' &&
+      /^\/api\/admin\/v1\/deep-dive\/(tenants|organisations)\/[0-9a-f-]{36}$/i.test(new URL(req.url).pathname);
     const isPortal = (req.method === 'POST' || req.method === 'PATCH') && PORTAL_WRITE.test(new URL(req.url).pathname);
     const maxBytes = isSnapshot ? MAX_SNAPSHOT_BYTES : isPortal ? MAX_PORTAL_BYTES : MAX_BODY_BYTES;
     if (Number(req.headers.get('content-length')) > maxBytes) return fail('bad_request');
@@ -145,6 +146,24 @@ export function makeAdminBridgeHandler({
           WHERE deep_dive_snapshots.org_id=EXCLUDED.org_id`, [p[2], ctx.org, JSON.stringify(checked)]);
         if (result.rowCount !== 1) throw new BridgeRequestError('not_found', 'tenant belongs to another organisation');
         return { status: 200, body: { ok: true, tenantId: p[2] }, rowCount: 1, resourceId: p[2] };
+      } }
+      : isSnapshot && p.length === 3 && p[0] === 'deep-dive' && p[1] === 'organisations'
+      ? { capability: 'write', resource: 'deep-dive', run: async (client, ctx, snapshot) => {
+        let checked;
+        try { checked = validateOrgSnapshot(p[2], snapshot); } catch { throw new BridgeRequestError('bad_request', 'invalid snapshot'); }
+        // keyed by the website customer; the (customer, org) key refuses a customer of another organisation
+        let result;
+        try {
+          result = await client.query(`INSERT INTO deep_dive_org_snapshots (customer_id, org_id, snapshot)
+            VALUES ($1::uuid, $2::uuid, $3::jsonb)
+            ON CONFLICT (customer_id) DO UPDATE SET snapshot=EXCLUDED.snapshot,synced_at=now()
+            WHERE deep_dive_org_snapshots.org_id=EXCLUDED.org_id`, [p[2], ctx.org, JSON.stringify(checked)]);
+        } catch (error) {
+          if (error?.code === '23503') throw new BridgeRequestError('not_found', 'organisation not found');
+          throw error;
+        }
+        if (result.rowCount !== 1) throw new BridgeRequestError('not_found', 'organisation not found');
+        return { status: 200, body: { ok: true, organisationId: p[2] }, rowCount: 1, resourceId: p[2] };
       } }
       : isRead ? fileRoute(p) || interviewReadRoute(p) || readRoute(p) : interviewWriteRoute(req.method, p) || writeRoute(req.method, p);
     if (!target) return fail('not_found');

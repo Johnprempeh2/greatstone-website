@@ -84,6 +84,12 @@ form.pt-panel .pt-field { max-width: 36rem; }
 .pt-item-m { grid-column: 1; color: var(--pt-muted); font-size: .92rem; }
 .pt-badge { grid-column: 2; grid-row: 1 / span 2; align-self: center; font-size: .85rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--pt-line); white-space: nowrap; }
 .pt-badge.is-accepted, .pt-badge.is-agreed { color: var(--pt-ok); border-color: var(--pt-ok); }
+/* GRE-2618: the GSAM engagement stage on the home; the name is GSAM's, the status comes from its kind */
+.pt-stage { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 0; }
+.pt-stage-name { font-size: 1.1rem; font-weight: 700; color: var(--pt-text); overflow-wrap: anywhere; }
+.pt-stage-kind { font-size: .85rem; font-weight: 700; padding: 3px 10px; border-radius: 999px; border: 1px solid var(--pt-line); }
+.pt-stage-kind.is-done { color: var(--pt-ok); border-color: var(--pt-ok); }
+.pt-stage-when { flex-basis: 100%; font-size: .92rem; }
 @media (max-width: 520px) {
   .pt-item { grid-template-columns: 1fr; }
   .pt-badge { grid-column: 1; grid-row: auto; justify-self: start; white-space: normal; }

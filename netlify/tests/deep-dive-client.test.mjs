@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { validateSnapshot, clientSnapshot, answerForClient } from '../functions/lib/deep-dive-client.mjs';
+import { validateSnapshot, validateOrgSnapshot, clientSnapshot, answerForClient } from '../functions/lib/deep-dive-client.mjs';
 import { sendDeepDiveAnswer } from '../functions/lib/deep-dive-answer.mjs';
 import { generateKeyPairSync, verify, createHash, randomBytes, sign } from 'node:crypto';
 import { canonicalString, canonicalQuery, SCHEME_V2 } from '../functions/lib/admin-bridge-auth.mjs';
@@ -23,8 +23,11 @@ const ajv = new Ajv({ strict: false });
 addFormats(ajv);
 const contractFile = (name) => JSON.parse(readFileSync(new URL(`../../contracts/site-contract/${name}`, import.meta.url), 'utf8'));
 const syncFixture = contractFile('fixtures/deep-dive-sync.json');
+const syncV2Fixture = contractFile('fixtures/deep-dive-sync-v2.json');
 const answerFixture = contractFile('fixtures/document-request-answer.json');
 const ackSchema = ajv.compile(contractFile('schemas/deep-dive-sync-ack.schema.json'));
+const ackV2Schema = ajv.compile(contractFile('schemas/deep-dive-sync-v2-ack.schema.json'));
+const syncV2Schema = ajv.compile(contractFile('schemas/deep-dive-sync-v2.schema.json'));
 const answerSchema = ajv.compile(contractFile('schemas/document-request-answer.schema.json'));
 
 const A = '11111111-1111-4111-8111-111111111111';
@@ -34,6 +37,7 @@ const R = '44444444-4444-4444-8444-444444444444';
 const F = '55555555-5555-4555-8555-555555555555';
 const O = '66666666-6666-4666-8666-666666666666';
 const K = '77777777-7777-4777-8777-777777777777';
+const C = 'aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa';
 const payload = (tenantId = A) => ({ schema: 'gs-deep-dive-sync-v1', tenantId, tenantName: 'Test engagement',
   generatedAt: '2026-10-25T00:00:00Z', items: [{ id: I, type: 'deep_dive_stream', key: 'stream-1', title: 'Stream',
     summary: null, status: 'active', fields: {}, parentId: null, updatedAt: '2026-10-25T00:00:00Z' }],
@@ -64,21 +68,66 @@ test('snapshot accepts the contract and rejects an Internal item and unrelated r
 
 test('client read uses its mapped customer only', async () => {
   const calls = [];
-  const db = { customer: A, query: async (sql, params) => { calls.push({ sql, params }); return { rows: db.customer === A ? [{ snapshot: payload() }] : [] }; } };
+  const db = { customer: A, query: async (sql, params) => { calls.push({ sql, params });
+    return { rows: db.customer === A && !/deep_dive_org_snapshots/.test(sql) ? [{ snapshot: payload() }] : [] }; } };
   assert.deepEqual(await clientSnapshot(db), payload());
   db.customer = B;
   assert.equal(await clientSnapshot(db), null);
-  assert.match(calls[0].sql, /app_customer_id\(\)/);
+  assert.ok(calls.every((call) => /app_customer_id\(\)/.test(call.sql)));
   assert.deepEqual(calls[1].params, []);
 });
 
 test('answer is restricted to an open request in the signed-in customer tenant', async () => {
-  const db = { customer: A, query: async (_sql, params) => ({ rows: db.customer === A ? [{ tenant_id: A, snapshot: payload() }] : [] }) };
+  const db = { customer: A, query: async (sql) => ({ rows: db.customer === A && !/deep_dive_org_snapshots/.test(sql)
+    ? [{ tenant_id: A, snapshot: payload() }] : [] }) };
   assert.equal((await answerForClient(db, R)).tenantId, A);
   db.customer = B;
   assert.equal(await answerForClient(db, R), null);
   db.customer = A;
   assert.equal(await answerForClient(db, B), null);
+});
+
+const orgPayload = (organisationId = C) => ({ ...payload(), schema: 'gs-deep-dive-sync-v2', organisationId,
+  engagementStage: { stageId: 'stage-1', key: 'discovery', name: 'Discovery', kind: 'working',
+    updatedAt: '2026-10-24T09:00:00Z' }, engagementStageMissing: null });
+const noCase = () => ({ ...orgPayload(), tenantId: null, tenantName: null, engagementStage: null,
+  engagementStageMissing: 'no_case', items: [], files: [], documentRequests: [], deliverables: [],
+  findings: [], opportunities: [], kpis: [] });
+
+test('v2 snapshot accepts the contract fixture and keeps the stage and its reason consistent', () => {
+  assert.deepEqual(validateOrgSnapshot(syncV2Fixture.organisationId, syncV2Fixture), syncV2Fixture);
+  assert.equal(validateOrgSnapshot(C, orgPayload()).engagementStage.name, 'Discovery');
+  assert.equal(validateOrgSnapshot(C, noCase()).engagementStage, null);
+  assert.equal(validateOrgSnapshot(C, { ...noCase(), engagementStageMissing: 'ambiguous_case' }).engagementStage, null);
+  assert.throws(() => validateOrgSnapshot(B, orgPayload()), 'path and body organisation must match');
+  assert.throws(() => validateOrgSnapshot(C, { ...orgPayload(), schema: 'gs-deep-dive-sync-v1' }));
+  assert.throws(() => validateOrgSnapshot(C, payload()));
+  assert.throws(() => validateOrgSnapshot(C, { ...orgPayload(), engagementStageMissing: 'no_case' }));
+  assert.throws(() => validateOrgSnapshot(C, { ...noCase(), engagementStageMissing: null }));
+  assert.throws(() => validateOrgSnapshot(C, { ...noCase(), tenantId: A }));
+  assert.throws(() => validateOrgSnapshot(C, { ...orgPayload(), tenantId: null }));
+  assert.throws(() => validateOrgSnapshot(C, { ...orgPayload(), engagementStage: { ...orgPayload().engagementStage, kind: 'paused' } }));
+  assert.throws(() => validateOrgSnapshot(C, { ...orgPayload(), engagementStage: { ...orgPayload().engagementStage, name: ' ' } }));
+  assert.throws(() => validateOrgSnapshot(C, { ...orgPayload(), kpis: undefined }));
+  assert.throws(() => validateOrgSnapshot(C, { ...orgPayload(), items: [{ ...payload().items[0], visibility: 'internal' }] }));
+});
+
+test('a v2 organisation snapshot replaces the v1 tenant snapshot, and answers need the tenant link', async () => {
+  const state = { org: orgPayload(), linked: true };
+  const db = { query: async (sql) => {
+    if (/deep_dive_org_snapshots/.test(sql)) return { rows: state.org ? [{ tenant_id: state.org.tenantId, snapshot: state.org }] : [] };
+    if (/FROM deep_dive_tenant_links WHERE/.test(sql)) return { rows: state.linked ? [{}] : [] };
+    return { rows: [{ tenant_id: A, snapshot: payload() }] };
+  } };
+  assert.equal((await clientSnapshot(db)).engagementStage.name, 'Discovery');
+  assert.equal((await answerForClient(db, R)).tenantId, A);
+  state.linked = false;
+  assert.equal(await answerForClient(db, R), null);
+  state.org = noCase();
+  assert.deepEqual((await clientSnapshot(db)).documentRequests, [], 'no case never falls back to the v1 requests');
+  assert.equal(await answerForClient(db, R), null);
+  state.org = null;
+  assert.equal((await clientSnapshot(db)).schema, 'gs-deep-dive-sync-v1');
 });
 
 test('client endpoint refuses an unauthenticated website request before touching the database', async () => {
@@ -164,8 +213,8 @@ test('signed PUT replaces one tenant and RLS hides it from another customer', { 
     const keys = parseBridgeKeys(JSON.stringify([{ kid: 'stg-write-1', capability: 'write', publicKey },
       { kid: 'stg-read-1', capability: 'read', publicKey: readPair.publicKey.export({ format: 'jwk' }).x }]));
     const handler = makeAdminBridgeHandler({ pool: () => pool, keys, log: () => {} });
-    const put = async (snapshot) => {
-      const url = new URL(`https://site.example.invalid/api/admin/v1/deep-dive/tenants/${A}`);
+    const put = async (snapshot, path = `tenants/${A}`) => {
+      const url = new URL(`https://site.example.invalid/api/admin/v1/deep-dive/${path}`);
       const body = JSON.stringify(snapshot);
       const time = Math.floor(Date.now() / 1000);
       const nonce = randomBytes(16).toString('base64url');
@@ -326,6 +375,33 @@ test('signed PUT replaces one tenant and RLS hides it from another customer', { 
       findings: [], opportunities: [], kpis: [] });
     assert.equal(withdrawn.status, 200);
     assert.deepEqual((await read(USER_A)).items, []);
+    // v2 (site contract v3): one snapshot per website organisation, with the GSAM engagement stage
+    assert.equal(syncV2Schema(syncV2Fixture), true, JSON.stringify(syncV2Schema.errors));
+    const putOrg = (snapshot, customerId = CUSTOMER_A) => put(snapshot, `organisations/${customerId}`);
+    const staged = await putOrg(orgPayload(CUSTOMER_A));
+    assert.equal(staged.status, 200);
+    const stagedAck = await staged.json();
+    assert.equal(ackV2Schema(stagedAck), true, JSON.stringify(ackV2Schema.errors));
+    assert.deepEqual(stagedAck, { ok: true, organisationId: CUSTOMER_A });
+    assert.deepEqual((await read(USER_A)).engagementStage, orgPayload().engagementStage);
+    assert.equal(await read(USER_B), null, 'another customer cannot read the organisation snapshot');
+    assert.equal((await putOrg(orgPayload(CUSTOMER_A), CUSTOMER_B)).status, 400, 'path and body must name one organisation');
+    const OTHER_ORG = '99999999-9999-4999-8999-999999999999';
+    const OTHER_CUSTOMER = 'eeeeeeee-eeee-4eee-8eee-eeeeeeeeeeee';
+    const other = db.psql(`INSERT INTO organisations (id,slug,name) VALUES ('${OTHER_ORG}','other','Other');
+      INSERT INTO customers (id,org_id,slug,name) VALUES ('${OTHER_CUSTOMER}','${OTHER_ORG}','three','Customer C');`);
+    assert.equal(other.status, 0, other.stderr);
+    assert.equal((await putOrg(orgPayload(OTHER_CUSTOMER), OTHER_CUSTOMER)).status, 404, 'a key writes only its own organisation');
+    assert.equal(db.psql(`SELECT count(*) FROM deep_dive_org_snapshots WHERE customer_id='${OTHER_CUSTOMER}'`).stdout.trim(), '0');
+    const customerWrite = customerSql(`UPDATE deep_dive_org_snapshots SET snapshot='{}'::jsonb;`);
+    assert.notEqual(customerWrite.status, 0, 'a customer cannot write the organisation snapshot');
+    assert.equal((await putOrg({ ...orgPayload(CUSTOMER_A), tenantId: null, tenantName: null, engagementStage: null,
+      engagementStageMissing: 'no_case', items: [], files: [], documentRequests: [], deliverables: [],
+      findings: [], opportunities: [], kpis: [] })).status, 200);
+    assert.equal((await read(USER_A)).engagementStage, null, 'no case shows no stage');
+    assert.deepEqual((await read(USER_A)).documentRequests, []);
+    const orgRollback = db.psql(readFileSync(new URL('../database/migrations/080_deep_dive_org_snapshots/rollback.sql', import.meta.url), 'utf8'));
+    assert.equal(orgRollback.status, 0, orgRollback.stderr);
     const statusRollback = db.psql(readFileSync(new URL('../database/migrations/051_deep_dive_answer_status/rollback.sql', import.meta.url), 'utf8'));
     assert.equal(statusRollback.status, 0, statusRollback.stderr);
     const agreementRollback = db.psql(readFileSync(new URL('../database/migrations/069_interview_agreement/rollback.sql', import.meta.url), 'utf8'));

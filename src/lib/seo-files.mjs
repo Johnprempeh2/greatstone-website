@@ -43,8 +43,10 @@ export function buildSitemapXml(origin, { lastmod } = {}) {
 // them is harmless belt-and-braces that also documents intent and future-proofs a later path-based rewrite.
 const DISALLOW = ['/admin', '/account', '/org', '/invoice', '/catalogue'];
 
-// robots.txt: allow the site, keep private/admin surfaces out, point at the sitemap.
-export function buildRobotsTxt(origin) {
+// robots.txt: allow the site, keep private/admin surfaces out, point at the sitemap. A staging build
+// (noindex, GRE-7227) shuts crawlers out of everything: it carries drafts John has not approved.
+export function buildRobotsTxt(origin, { noindex = false } = {}) {
+  if (noindex) return 'User-agent: *\nDisallow: /\n';
   const base = normaliseOrigin(origin);
   const lines = ['User-agent: *', 'Allow: /'];
   for (const p of DISALLOW) lines.push('Disallow: ' + p);

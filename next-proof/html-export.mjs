@@ -279,7 +279,9 @@ export function withoutDraftLinks(chrome, drafts) {
   let footer = chrome.footer.html;
   for (const { path, title } of drafts) {
     const link = `<a href="${path}">${title}</a>`;
-    if (footer.split(link).length !== 2) throw new Error(`${path}: expected one footer link to the staged draft`);
+    // The curated footer (29 Nov 2026) lists no drafts; a page list would list each exactly once.
+    const count = footer.split(link).length - 1;
+    if (count > 1) throw new Error(`${path}: expected one footer link to the staged draft`);
     footer = footer.replace(link, '');
     if (Object.values({ ...chrome, footer: { html: footer } }).some((part) => part.html.includes(`href="${path}"`)))
       throw new Error(`${path}: the chrome links to the staged draft outside the footer list`);

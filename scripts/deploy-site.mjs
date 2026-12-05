@@ -7,6 +7,10 @@ import { SITE_CONTRACT } from '../next-proof/site-contract.mjs';
 import { readGsamRelease } from '../next-proof/gsam-release.mjs';
 import provenRelease from '../next-proof/data/release.json' with { type: 'json' };
 import { expectRunAction, verifyTicket } from './deploy-ticket.mjs';
+import { STAGING_ROBOTS_TAG } from '../next-proof/public-headers.mjs';
+
+// The build flag that keeps a staging upload out of search engines (GRE-7227).
+export const NOINDEX_FLAG = 'GSAM_SITE_NOINDEX';
 
 const sites = new Map([
   ['greatstone-home', '3b1e97e6-e184-4251-badd-deed532be3ab'],
@@ -251,7 +255,8 @@ async function checkLive({ deploy_id: deployId, deploy_url: deployUrl }, before,
 
 // The staging check (GRE-6350). On 26 Nov two staging uploads of ad0a4f8 published with 42 functions and no Next
 // server handler, so every page answered 404, and the script still said success. After a staging upload the new
-// deploy must list the handler and staging's home must answer 200; if not, the deploy live before is put back.
+// deploy must list the handler and staging must answer 200 on the same pages and APIs the live promote checks
+// (GRE-7162), so a break shows on staging, not when John presses Deploy; if not, the deploy live before is put back.
 export const SERVER_HANDLER = '___netlify-server-handler';
 
 async function checkStaging({ deploy_id: deployId, deploy_url: deployUrl }, before) {
@@ -259,13 +264,21 @@ async function checkStaging({ deploy_id: deployId, deploy_url: deployUrl }, befo
   const failures = [];
   const functions = (await netlifyApi(`/deploys/${deployId}`)).available_functions || [];
   if (!functions.some((fn) => (fn.n || fn.name) === SERVER_HANDLER)) failures.push(`${SERVER_HANDLER} missing (${functions.length} functions)`);
-  const home = await status(`${live}/`);
-  if (home !== 200) failures.push(`/ answered ${home || 'no response'}`);
+  for (const path of [...PAGE_CHECKS, ...API_CHECKS]) {
+    const code = await status(live + path);
+    if (code !== 200) failures.push(`${path} answered ${code || 'no response'}`);
+  }
+  // Staging must stay out of search engines (GRE-7227): the home page sends the noindex header and robots.txt
+  // shuts every crawler out, so the Published line also proves staging is noindexed.
+  const tag = (await page(`${live}/`)).headers.get('x-robots-tag');
+  if (!tag?.includes('noindex')) failures.push(`/ sent X-Robots-Tag ${tag ?? 'none'}, not ${STAGING_ROBOTS_TAG}`);
+  if (!/^Disallow: \/\s*$/m.test((await page(`${live}/robots.txt`)).body)) failures.push('/robots.txt does not say Disallow: /');
   if (failures.length) {
     if (before) await netlifyApi(`/sites/${sites.get(site)}/deploys/${before}/restore`, 'POST');
     throw new Error(`${failures.join(', ')} after publishing ${deployId} to ${site}; ${before ? `restored ${before}` : 'no earlier deploy to restore'}`);
   }
-  console.log(`Published ${deployId}: ${SERVER_HANDLER} present (${functions.length} functions), / answered 200`);
+  console.log(`Published ${deployId}: ${SERVER_HANDLER} present (${functions.length} functions), noindex (X-Robots-Tag ${tag}, robots.txt Disallow: /), ` +
+    `${PAGE_CHECKS.length} pages and ${API_CHECKS.length} APIs answered 200`);
 }
 
 /** A page fetched with redirects followed (a 308 to a 200 passes), with its body. */
@@ -572,7 +585,14 @@ async function prepareNext(tree, target) {
   const config = join(target, 'netlify.toml');
   const toml = await readFile(config, 'utf8');
   if (!toml.includes('NEXT_CATALOGUE_REQUIRED = "1"')) throw new Error('next-proof/netlify.toml has no NEXT_CATALOGUE_REQUIRED line to extend');
-  await writeFile(config, toml.replace('NEXT_CATALOGUE_REQUIRED = "1"', `NEXT_CATALOGUE_REQUIRED = "1"\n  NEXT_CATALOGUE_API = "${catalogueApi}"`));
+  // Staging carries drafts John has not approved, so its build is kept out of search engines (GRE-7227): the flag
+  // makes the middleware send X-Robots-Tag and robots.txt say Disallow: /, and the header rule covers static files.
+  // The public site's upload never gets either, so greatstoneint.com stays indexable.
+  const noindex = stagingSites.has(site);
+  let prepared = toml.replace('NEXT_CATALOGUE_REQUIRED = "1"',
+    `NEXT_CATALOGUE_REQUIRED = "1"\n  NEXT_CATALOGUE_API = "${catalogueApi}"${noindex ? `\n  ${NOINDEX_FLAG} = "1"` : ''}`);
+  if (noindex) prepared += `\n[[headers]]\n  for = "/*"\n  [headers.values]\n    X-Robots-Tag = "${STAGING_ROBOTS_TAG}"\n`;
+  await writeFile(config, prepared);
   return target;
 }
 
