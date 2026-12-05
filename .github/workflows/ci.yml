@@ -51,8 +51,9 @@ jobs:
         run: npm run org-scope:check:netlify
 
   a11y-warn:
-    # Warn-only accessibility check (GRE-7228): axe-core on the top 10 pages of staging at 1440 and 390 wide.
-    # It reports and never fails the job; making it blocking on serious/critical is John's separate decision.
+    # Warn-only accessibility check (GRE-7228): axe-core on the top 10 pages at 1440 and 390 wide, on this commit's own
+    # Next build with the sample catalogue (GRE-7329). Staging is the fallback only for a push to main whose build did
+    # not start. It reports and never fails the job; making it blocking on serious/critical is John's separate decision.
     name: Accessibility (axe-core, warn only)
     runs-on: ubuntu-latest
     continue-on-error: true
@@ -65,6 +66,21 @@ jobs:
       - run: npm ci
       - name: Chromium for Playwright
         run: npx playwright install --with-deps chromium || true
+      - name: Build and start this commit (Next, sample catalogue)
+        env:
+          NEXT_CATALOGUE_FIXTURE: next-proof/fixtures/public-catalogue-2026-10-22.json
+        run: |
+          npm run build:next || exit 0
+          nohup npx next start --port 5181 > next-start.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://localhost:5181/; then
+              echo "A11Y_LOCAL_BASE=http://localhost:5181" >> "$GITHUB_ENV"
+              echo "This commit's build is up on http://localhost:5181"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "This commit's build did not start"; cat next-start.log || true
       - name: axe-core on the top 10 pages (warn only)
         run: |
           node scripts/a11y-check.mjs || true

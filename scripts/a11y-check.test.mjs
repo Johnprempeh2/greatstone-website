@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { PAGES, WIDTHS, formatSummary, summarise } from './a11y-check.mjs';
+import { BASE, PAGES, WIDTHS, chooseBase, formatSummary, summarise } from './a11y-check.mjs';
 
 test('the check covers 10 pages at 1440 and 390 wide', () => {
   assert.equal(PAGES.length, 10);
@@ -24,4 +24,13 @@ test('summarise counts failing elements per impact level per page', () => {
   assert.match(text, /\| \/ \| 1440 \| 1 \| 3 \| 0 \| 0 \| color-contrast, image-alt \|/);
   assert.match(text, /\/contact \| 390 .*not checked: HTTP 500/);
   assert.match(text, /never fails the job\. 1 page check\(s\) could not run\./);
+});
+
+test('a PR scans its own build; staging is the fallback only off a PR', () => {
+  const local = 'http://localhost:5181';
+  assert.equal(chooseBase({ GITHUB_EVENT_NAME: 'pull_request', A11Y_LOCAL_BASE: local }).base, local);
+  assert.equal(chooseBase({ GITHUB_EVENT_NAME: 'push', A11Y_LOCAL_BASE: local }).base, local);
+  assert.equal(chooseBase({ GITHUB_EVENT_NAME: 'pull_request' }).base, null);
+  assert.equal(chooseBase({ GITHUB_EVENT_NAME: 'push' }).base, BASE);
+  assert.equal(chooseBase({ GITHUB_EVENT_NAME: 'pull_request', A11Y_LOCAL_BASE: local, A11Y_BASE: 'https://example.test' }).base, 'https://example.test');
 });
