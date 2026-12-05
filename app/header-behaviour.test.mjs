@@ -121,5 +121,5 @@ test('the phone menu button is named by its visible label, even in a header save
   button.setAttribute('aria-label', 'Open navigation');
   siteHeader(header, window, { path: '/about', title: 'About' });
   assert.equal(button.hasAttribute('aria-label'), false);
-  assert.equal(button.textContent, 'About');
+  assert.equal(button.textContent, 'Menu'); // John, 29 Nov: always "Menu", never the page name
 });
