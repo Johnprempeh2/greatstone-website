@@ -13,7 +13,7 @@ const editText = (props, field, value, as = 'span', className, arrayField, index
 const REVIEW_CONTENT = import.meta.env?.VITE_TWO_DOORS_DRAFT_CONTENT === 'true';
 const copyFields = (keys) => Object.fromEntries(keys.map((key) => [key, { type: 'text', label: key.replace(/([A-Z])/g, ' $1') }]));
 const textDefaults = (keys) => Object.fromEntries(keys.map((key) => [key, '']));
-const homeFields = 'headlineSuffix cueText cueSubtext consultancyName toolsName chooseLabel consultancyTag toolsTag moreClosed moreOpen logoLabel logoDraft consultancyPoint1 consultancyPoint1Text consultancyPoint2 consultancyPoint2Text consultancyPoint3 consultancyPoint3Text consultancyCta proofLink toolsCta chooserHeading chooserLine consultancyChooserLine toolsChooserLine orLabel swipeHint toolsPoint1 toolsPoint1Text toolsPoint2 toolsPoint2Text toolsPoint3 toolsPoint3Text chooseHref contactHref proofHref toolsHref'.split(' ');
+const homeFields = 'headlineSuffix heroCta cueText cueSubtext consultancyName toolsName chooseLabel consultancyTag toolsTag moreClosed moreOpen logoLabel logoDraft consultancyPoint1 consultancyPoint1Text consultancyPoint2 consultancyPoint2Text consultancyPoint3 consultancyPoint3Text consultancyCta proofLink toolsCta chooserHeading chooserLine consultancyChooserLine toolsChooserLine orLabel swipeHint toolsPoint1 toolsPoint1Text toolsPoint2 toolsPoint2Text toolsPoint3 toolsPoint3Text chooseHref contactHref proofHref toolsHref'.split(' ');
 const storyFields = 'storyKicker clientsKicker clientsHeading numbersLabel draftNumbersHeading draftNumbersLine rangeLabel'.split(' ');
 const proofFields = 'proofKicker proofHeading draftBadge draftCaseLine pendingLine pendingLink proofHref'.split(' ');
 const devFields = 'devKicker shopCta brandHeading brandCta helpLine helpEmail shopHref'.split(' ');
@@ -146,9 +146,10 @@ export function TwoDoors(props) {
   return <div className="td-home" id="top">
     <section className="td-intro" aria-labelledby="td-heading">
       <TideField enabled={tide} />
-      {editText(props, 'kicker', kicker, 'p', 'td-kicker')}
+      {/* 2 Dec (John, Hallmark review): no eyebrow above the headline; the hero ends on its action instead. */}
       <h1 id="td-heading">{editText(props, 'heading', heading)} {editText(props, 'headlineSuffix', copy.headlineSuffix, 'span', 'td-heading-suffix')}</h1>
       {editText(props, 'intro', intro, 'p', 'td-lede')}
+      <div className="td-hero-actions"><a className="td-pill" href={safeHref(copy.contactHref || '/contact')}>{editText(props, 'heroCta', copy.heroCta || 'Begin transformation')}</a></div>
       {copy.showCue !== false && <a className="td-cue" data-gs-toggle="showCue" href={safeHref(copy.chooseHref)}>↓ &nbsp; {editText(props, 'cueText', copy.cueText)} <small>· {editText(props, 'cueSubtext', copy.cueSubtext)}</small></a>}
     </section>
 
