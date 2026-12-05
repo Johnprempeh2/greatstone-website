@@ -30,6 +30,8 @@ const config = {
     NEXT_PUBLIC_SUPABASE_ANON_KEY: process.env.VITE_SUPABASE_ANON_KEY || '',
     // Baked in at build: a CLI upload has no git and no COMMIT_REF at runtime (GRE-2804).
     GSAM_ENGINE_COMMIT: process.env.GSAM_ENGINE_COMMIT || '',
+    // Baked in at build so the middleware sees it: '1' only on a staging upload (GRE-7227).
+    GSAM_SITE_NOINDEX: process.env.GSAM_SITE_NOINDEX || '',
   },
 };
 

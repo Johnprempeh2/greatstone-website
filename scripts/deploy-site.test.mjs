@@ -78,6 +78,8 @@ if (process.env.ALIAS_FAIL === '1') process.exitCode = 1;
   const publicDeploys = new Map([['aaaaaaaaaaaaaaaaaaaaaaaa', { state: 'ready', context: 'production' }]]);
   // Staging as the pre-Deploy gate sees it (GRE-4707): the pages it answers, the release it serves, its shop.
   const staging = { failing: new Map(), redirects: new Set(), release: '4', emptyShop: false };
+  // What the new deploy answers for the noindex check (GRE-7227): a staging build sends both.
+  const noindex = { tag: 'noindex, nofollow', robots: 'User-agent: *\nDisallow: /\n' };
   const shopPage = (empty) => empty ? '<h3>Catalogue unavailable</h3>' : '<a class="st-card" href="/product/sample-product">';
   const server = createServer((req, res) => {
     res.setHeader('Content-Type', 'application/json');
@@ -85,7 +87,8 @@ if (process.env.ALIAS_FAIL === '1') process.exitCode = 1;
     if (req.url.startsWith('/draft')) {
       const path = req.url.slice('/draft'.length);
       res.statusCode = failing.has(path) ? 500 : 200;
-      res.end(path === '/shop' ? shopPage(failing.has('/shop (empty)')) : '{}');
+      if (noindex.tag) res.setHeader('X-Robots-Tag', noindex.tag);
+      res.end(path === '/shop' ? shopPage(failing.has('/shop (empty)')) : path === '/robots.txt' ? noindex.robots : '{}');
       return;
     }
     if (req.url.startsWith('/staging/')) {
@@ -154,7 +157,7 @@ if (process.env.ALIAS_FAIL === '1') process.exitCode = 1;
   return { cwd, base, env, log, commit, run, ticket, publicDeploys,
     setComments: (value) => { comments = value; }, setInteractions: (value) => { interactions = value; },
     setDeploys: (value) => { deploys = value; }, servePublicSite: () => { served.push('greatstone-home'); },
-    serve: (name) => { served.push(name); }, restores, failing, staging, functions };
+    serve: (name) => { served.push(name); }, restores, failing, staging, functions, noindex };
 }
 
 function stagingCard(sha, changes = {}, cardSite = site) {
@@ -878,9 +881,37 @@ test('staging uploads the Next copy of main to the staging site with no card, an
   assert.equal(result.status, 0, result.stderr);
   assert.equal(await readFile(f.log, 'utf8'),
     `deploy --site 6689e558-855b-40b1-be45-c530531fed45 --message gsam-source:staging:${f.base} --prod --json\n`);
-  assert.match(await readFile(f.env.TOML_LOG, 'utf8'), /NEXT_CATALOGUE_API/);
-  assert.match(result.stdout, /Published draft-1: ___netlify-server-handler present \(2 functions\), \/ answered 200/);
+  const toml = await readFile(f.env.TOML_LOG, 'utf8');
+  assert.match(toml, /NEXT_CATALOGUE_API/);
+  // GRE-7227: the staging build is kept out of search engines.
+  assert.match(toml, /^  GSAM_SITE_NOINDEX = "1"$/m);
+  assert.match(toml, /\[\[headers\]\]\n  for = "\/\*"\n  \[headers\.values\]\n    X-Robots-Tag = "noindex, nofollow"/);
+  assert.match(result.stdout, /Published draft-1: ___netlify-server-handler present \(2 functions\), noindex \(X-Robots-Tag noindex, nofollow, robots\.txt Disallow: \/\), 7 pages and 4 APIs answered 200/);
   assert.deepEqual(f.restores, []);
+});
+
+// GRE-7227: staging carries drafts John has not approved, so a staging upload that search engines could index is put back.
+test('a staging upload without the noindex header or the Disallow robots.txt puts the earlier staging deploy back and fails', async (t) => {
+  const f = await fixture(t);
+  f.serve('gre3833-next-db-staging');
+  git(f.cwd, 'checkout', '-q', 'main');
+  f.noindex.tag = null;
+  f.noindex.robots = 'User-agent: *\nAllow: /\nDisallow: /admin\n';
+  const result = await f.run('staging', 'gre3833-next-db-staging');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /\/ sent X-Robots-Tag none, not noindex, nofollow, \/robots\.txt does not say Disallow: \/ after publishing draft-1 to gre3833-next-db-staging; restored live-before/);
+  assert.doesNotMatch(result.stdout, /Published/);
+  assert.deepEqual(f.restores, ['live-before']);
+});
+
+test('the public site upload is never built as noindex (GRE-7227)', async (t) => {
+  const f = await weeklyTrain(t);
+  f.env.TOML_LOG = join(f.cwd, 'bin', 'toml.txt');
+  const result = await f.run('prod', 'greatstone-home');
+  assert.equal(result.status, 0, result.stderr);
+  const toml = await readFile(f.env.TOML_LOG, 'utf8');
+  assert.match(toml, /NEXT_CATALOGUE_API/);
+  assert.doesNotMatch(toml, /GSAM_SITE_NOINDEX|X-Robots-Tag/);
 });
 
 // GRE-6350: on 26 Nov two staging uploads published without Next's server handler, every page 404, and still passed.
@@ -903,6 +934,20 @@ test('a staging upload whose home page does not answer 200 puts the earlier stag
   const result = await f.run('staging', 'gre3833-next-db-staging');
   assert.equal(result.status, 1);
   assert.match(result.stderr, /\/ answered 500 after publishing draft-1 to gre3833-next-db-staging; restored live-before/);
+  assert.deepEqual(f.restores, ['live-before']);
+});
+
+// GRE-7162: staging checks the same pages and APIs as the live promote, so a broken /shop or API fails here.
+test('a staging upload whose /shop or an API does not answer 200 puts the earlier staging deploy back and fails', async (t) => {
+  const f = await fixture(t);
+  f.serve('gre3833-next-db-staging');
+  git(f.cwd, 'checkout', '-q', 'main');
+  f.failing.add('/shop');
+  f.failing.add('/api/catalogue');
+  const result = await f.run('staging', 'gre3833-next-db-staging');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /\/shop answered 500, \/api\/catalogue answered 500 after publishing draft-1 to gre3833-next-db-staging; restored live-before/);
+  assert.doesNotMatch(result.stdout, /answered 200/);
   assert.deepEqual(f.restores, ['live-before']);
 });
 

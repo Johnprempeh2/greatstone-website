@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { FONT_BROWSER_CACHE, PUBLIC_CDN_CACHE, STATIC_BROWSER_CACHE, publicHeaders } from './public-headers.mjs';
+import { FONT_BROWSER_CACHE, PUBLIC_CDN_CACHE, STAGING_ROBOTS_TAG, STATIC_BROWSER_CACHE, publicHeaders } from './public-headers.mjs';
 
 const get = (pathname, search = '') => publicHeaders({ method: 'GET', pathname, search });
 
@@ -34,4 +34,15 @@ test('speed: fonts and pictures are kept by the browser, pages are not', () => {
   assert.doesNotMatch(STATIC_BROWSER_CACHE, /immutable/);
   // Release media sets its own immutable header in its route; signed-in and API paths stay untouched.
   for (const path of ['/media/' + 'a'.repeat(64) + '.png', '/api/x.png']) assert.equal(get(path)['Cache-Control'], undefined, path);
+});
+
+test('a staging build sends noindex on every public response; production sends none (GRE-7227)', () => {
+  assert.equal(STAGING_ROBOTS_TAG, 'noindex, nofollow');
+  for (const [method, path, search] of [['GET', '/', ''], ['GET', '/shop', '?q=pdf'], ['GET', '/api/catalogue', ''], ['POST', '/', ''], ['HEAD', '/robots.txt', '']]) {
+    assert.equal(publicHeaders({ method, pathname: path, search, noindex: true })['X-Robots-Tag'], STAGING_ROBOTS_TAG, path);
+    assert.equal(publicHeaders({ method, pathname: path, search })['X-Robots-Tag'], undefined, path);
+    assert.equal(publicHeaders({ method, pathname: path, search, noindex: false })['X-Robots-Tag'], undefined, path);
+  }
+  // Nothing else changes for production.
+  assert.deepEqual(Object.keys(get('/')).sort(), ['Netlify-CDN-Cache-Control', 'Permissions-Policy', 'Referrer-Policy', 'Strict-Transport-Security']);
 });

@@ -11,14 +11,18 @@ export const PUBLIC_CDN_CACHE = 'public, durable, s-maxage=300, stale-while-reva
 const staticFile = /\.(?:woff2?|png|jpe?g|webp|avif|gif|svg|ico|mp4|webm)$/i;
 export const STATIC_BROWSER_CACHE = 'public, max-age=604800, stale-while-revalidate=86400';
 export const FONT_BROWSER_CACHE = 'public, max-age=2592000, stale-while-revalidate=86400';
+// Staging carries drafts John has not approved, so a staging build (GSAM_SITE_NOINDEX, set only by
+// scripts/deploy-site.mjs for the staging site) keeps every page out of search engines (GRE-7227).
+export const STAGING_ROBOTS_TAG = 'noindex, nofollow';
 
-export function publicHeaders({ method, pathname, search }) {
+export function publicHeaders({ method, pathname, search, noindex = false }) {
   // The same security headers the Vite site sends from public/_headers, which Next does not apply.
   const headers = {
     'Referrer-Policy': 'strict-origin-when-cross-origin',
     'Permissions-Policy': 'camera=(), microphone=(self), geolocation=()',
     'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
   };
+  if (noindex) headers['X-Robots-Tag'] = STAGING_ROBOTS_TAG;
   if (['GET', 'HEAD'].includes(method) && !uncachedPath.test(pathname) && !search) {
     headers['Netlify-CDN-Cache-Control'] = PUBLIC_CDN_CACHE;
     if (staticFile.test(pathname)) headers['Cache-Control'] = /\.woff2?$/i.test(pathname) ? FONT_BROWSER_CACHE : STATIC_BROWSER_CACHE;

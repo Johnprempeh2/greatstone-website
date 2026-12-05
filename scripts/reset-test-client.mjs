@@ -1,7 +1,7 @@
 // GRE-2645: put Greatstone Test Client back into one known state, and touch nothing else.
 //
 //   TEST_CLIENT_SITE=gre3833-next-db-staging SITE_ID=<that site's id> TEST_CLIENT_DB_URL=<owner url> \
-//   TEST_CLIENT_PASSWORD=<16+ chars> node scripts/reset-test-client.mjs --confirm=greatstone-test-client
+//   TEST_CLIENT_PASSWORD=<16+ chars> TEST_CLIENT_STRIPE_KEY=<sk_test_ or rk_test_ key> node scripts/reset-test-client.mjs --confirm=greatstone-test-client
 //
 // Safeguards, all fail closed (tested in reset-test-client.test.mjs):
 //   1. the target must be an allowed site, named and id-matched; live is not allowed until John's go-live card
@@ -10,12 +10,14 @@
 //      test client alone, and every member of the test client must have a reserved .invalid address
 //   4. one transaction; a fingerprint of every other customer's rows is taken before and after, and any change
 //      rolls the whole reset back
+//   5. Stripe test keys only, checked before any write; Stripe objects are found again by metadata, never duplicated
 // Some client tables are append-only (published documents, approvals, activity), so the reset converges to the
 // known state instead of deleting them.
 import { randomUUID } from 'node:crypto';
 import pg from 'pg';
 import { hashPassword } from 'better-auth/crypto';
 import { fixture, assertTestClientContract } from './test-client-contract.mjs';
+import { assertStripeTestKey, ensureStripeTestBilling } from './test-client-stripe.mjs';
 
 export const ORG = '11111111-1111-4111-8111-111111111111';
 export const CONFIRM = '--confirm=greatstone-test-client';
@@ -38,7 +40,7 @@ export const TITLES = Object.freeze({
   published: 'Deep Dive summary (TEST DATA, published)',
 });
 const REFERENCES = { quote: 'Q-TEST-0001', order: 'GS-TEST-0001', invoice: 'INV-TEST-0001' };
-const STRIPE_TEST_INTENT = 'pi_test_greatstone_test_client';
+const TOTAL_MINOR = 120000;
 
 export function checkTarget(env, argv) {
   if (!argv.includes(CONFIRM)) throw new Error(`Refused: pass ${CONFIRM}`);
@@ -49,7 +51,8 @@ export function checkTarget(env, argv) {
   if (env.SITE_ID !== SITES[site]) throw new Error(`Refused: SITE_ID does not match ${site}`);
   if (!env.TEST_CLIENT_DB_URL) throw new Error('Refused: set TEST_CLIENT_DB_URL to the target database');
   if ((env.TEST_CLIENT_PASSWORD || '').length < 16) throw new Error('Refused: TEST_CLIENT_PASSWORD needs 16 or more characters');
-  return { site, url: env.TEST_CLIENT_DB_URL, password: env.TEST_CLIENT_PASSWORD };
+  assertStripeTestKey(env.TEST_CLIENT_STRIPE_KEY);
+  return { site, url: env.TEST_CLIENT_DB_URL, password: env.TEST_CLIENT_PASSWORD, stripeKey: env.TEST_CLIENT_STRIPE_KEY };
 }
 
 const contract = assertTestClientContract(fixture);
@@ -221,43 +224,52 @@ async function seedDeliverables(client) {
   if (added) await client.query('DELETE FROM portal_approvers WHERE auth_user_id = $1', [staff[0].id]);
 }
 
-// A won quote, and its confirmed order with an invoice number, paid in Stripe test mode (a test payment intent id).
-async function seedCommerce(client) {
+// A won quote, and its confirmed order with an invoice number, paid in Stripe test mode: the real test-mode
+// customer, invoice and payment intent ids (the invoice id is on the quote's metadata).
+async function seedCommerce(client, billing) {
+  await client.query('UPDATE customers SET stripe_customer_id = $2 WHERE id = $1', [customerId, billing.customer]);
   await client.query('DELETE FROM orders WHERE customer_id = $1', [customerId]);
   await client.query('DELETE FROM quotes WHERE customer_id = $1', [customerId]);
   const buyer = (await client.query('SELECT id FROM customer_users WHERE customer_id = $1 AND email = $2',
     [customerId, clients[0].email])).rows[0].id;
   const { rows: [quote] } = await client.query(`INSERT INTO quotes (org_id, reference, customer_id, customer_user_id,
       contact_email, status, source, currency, quoted_total_minor, metadata)
-    VALUES ($1, $2, $3, $4, $5, 'won', 'admin', 'GBP', 120000, '{"test_client": true}') RETURNING id`,
-  [ORG, REFERENCES.quote, customerId, buyer, clients[0].email]);
+    VALUES ($1, $2, $3, $4, $5, 'won', 'admin', 'GBP', $6, $7) RETURNING id`,
+  [ORG, REFERENCES.quote, customerId, buyer, clients[0].email, TOTAL_MINOR,
+    JSON.stringify({ test_client: true, stripe_invoice: billing.invoice })]);
   await client.query(`INSERT INTO quote_items (org_id, quote_id, offering_name, qty, captured_price_minor, currency)
-    VALUES ($1, $2, 'Deep Dive (TEST DATA)', 1, 120000, 'GBP')`, [ORG, quote.id]);
+    VALUES ($1, $2, 'Deep Dive (TEST DATA)', 1, $3, 'GBP')`, [ORG, quote.id, TOTAL_MINOR]);
   const { rows: [order] } = await client.query(`INSERT INTO orders (org_id, reference, quote_id, customer_id, customer_user_id,
       customer_email, status, currency, subtotal_minor, total_minor, invoice_number, stripe_payment_intent, placed_at)
-    VALUES ($1, $2, $3, $4, $5, $6, 'confirmed', 'GBP', 120000, 120000, $7, $8, now()) RETURNING id`,
-  [ORG, REFERENCES.order, quote.id, customerId, buyer, clients[0].email, REFERENCES.invoice, STRIPE_TEST_INTENT]);
+    VALUES ($1, $2, $3, $4, $5, $6, 'confirmed', 'GBP', $9, $9, $7, $8, now()) RETURNING id`,
+  [ORG, REFERENCES.order, quote.id, customerId, buyer, clients[0].email, REFERENCES.invoice, billing.paymentIntent, TOTAL_MINOR]);
   await client.query(`INSERT INTO order_items (org_id, order_id, offering_name, qty, unit_price_minor, line_total_minor, currency)
-    VALUES ($1, $2, 'Deep Dive (TEST DATA)', 1, 120000, 120000, 'GBP')`, [ORG, order.id]);
+    VALUES ($1, $2, 'Deep Dive (TEST DATA)', 1, $3, $3, 'GBP')`, [ORG, order.id, TOTAL_MINOR]);
 }
 
-export async function resetTestClient({ client, password }) {
+export async function resetTestClient({ client, password, stripe }) {
+  assertStripeTestKey(stripe?.key);
+  let billing;
   await client.query('BEGIN');
   try {
     await preflight(client);
     const before = await fingerprint(client);
+    // After the database checks pass, so a refused reset writes nothing to Stripe either.
+    billing = await ensureStripeTestBilling({ key: stripe.key, fetchImpl: stripe.fetchImpl, buyer: {
+      customerId, email: clients[0].email, name: contract.customer.name,
+    }, invoice: { reference: REFERENCES.invoice, amountMinor: TOTAL_MINOR, currency: 'gbp', description: 'Deep Dive (TEST DATA)' } });
     await seedPeople(client, password);
     await seedRound(client);
     await seedDeepDive(client);
     await seedDeliverables(client);
-    await seedCommerce(client);
+    await seedCommerce(client, billing);
     if (await fingerprint(client) !== before) throw new Error('Refused: the reset changed rows outside the test client');
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;
   }
-  return { customerId, staff: staff.length, clients: clients.length, round: IDS.round };
+  return { customerId, staff: staff.length, clients: clients.length, round: IDS.round, stripe: billing };
 }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
@@ -266,8 +278,9 @@ if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).
     const client = new pg.Client({ connectionString: target.url });
     await client.connect();
     try {
-      const out = await resetTestClient({ client, password: target.password });
-      process.stdout.write(`Reset ${out.customerId} on ${target.site}: ${out.staff} staff, ${out.clients} client users, open round ${out.round}\n`);
+      const out = await resetTestClient({ client, password: target.password, stripe: { key: target.stripeKey } });
+      process.stdout.write(`Reset ${out.customerId} on ${target.site}: ${out.staff} staff, ${out.clients} client users, open round ${out.round}; `
+        + `Stripe test ${out.stripe.customer}, ${out.stripe.invoice}, ${out.stripe.paymentIntent}\n`);
     } finally {
       await client.end();
     }

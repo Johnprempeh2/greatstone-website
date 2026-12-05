@@ -21,7 +21,8 @@ import VoiceGuide from './voice-guide/VoiceGuide.jsx';
 export const revalidate = 300;
 
 // The tab icon: public/favicon.svg existed but no page linked it, so browsers asked for /favicon.ico and got a 404.
-export const metadata = { icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }] } };
+// The title is a fallback only; every page names itself (app/page-titles.test.mjs).
+export const metadata = { title: 'Greatstone International', icons: { icon: [{ url: '/favicon.svg', type: 'image/svg+xml' }] } };
 
 export default async function RootLayout({ children }) {
   globalThis.DOMParser ??= new Window().DOMParser;
