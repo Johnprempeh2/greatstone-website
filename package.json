@@ -4,6 +4,9 @@
   "type": "module",
   "version": "0.1.0",
   "description": "Proof: the Greatstone front-end native in React, with Puck as the in-app visual editor and the bespoke three.js as a React component.",
+  "engines": {
+    "node": ">=22.12"
+  },
   "scripts": {
     "predev": "node scripts/gen-contract-file.mjs",
     "dev": "vite",
