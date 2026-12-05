@@ -2,7 +2,7 @@
 // styling; its words are his to change from GSAM's Website module (8 Nov, next-proof/landing-copy.mjs).
 // GRE-6331: its case-study section shows the release's verified case studies (from the Case Studies page) or,
 // until there are any, the marked placeholders.
-import { ProofBlocks } from './ProofBlocks.jsx';
+import { ProofBlocks } from './lazy-client.jsx';
 import { landingData } from '../next-proof/landing-copy.mjs';
 import { verifiedCaseStudies } from '../next-proof/case-studies.mjs';
 
