@@ -28,6 +28,11 @@ test('gravity hero and the step one note', async () => {
     assert.match(eco.DESCRIPTION, /inside a security ring/, 'screen readers hear the ring');
     assert.equal((html.match(/data-part="badge"/g) || []).length, 2, 'the shield on both stages');
     assert.ok(html.includes(eco.DESCRIPTION), 'the stage names the tools');
+    // John, 30 Nov: the eight pillars sit on the security ring, evenly spaced with the shield, named for screen readers
+    assert.deepEqual(eco.PILLARS.map((p) => p.name), ['People', 'Communication', 'Innovation', 'Data', 'Customer', 'Competition', 'Technology', 'Value']);
+    assert.equal((html.match(/class="dxe-pillar"/g) || []).length, 16, 'eight pillars on both stages');
+    eco.PILLARS.forEach((p, k) => { assert.ok(eco.DESCRIPTION.includes(p.name), `${p.name} in the description`); assert.ok(Math.abs(eco.pillarAngle(k) - ((k + 1) * 2 * Math.PI) / 9) < 1e-9); });
+    assert.equal((html.match(/dxe-float-/g) || []).length, 6, 'three pillars float on each stage');
     for (const tool of eco.TOOLS) assert.equal(html.split(`/assets/dx-hero/logos/${tool.file}`).length - 1, 2, `${tool.name} logo in both stages`);
     assert.ok(!/greatstone-logo|dxe-switch|dxe-compare|data-fx="lattice"/.test(html), 'no wordmark, Field option or preview switch');
     assert.equal((html.match(/assets\/dx-hero\/greatstone-stone\.webp/g) || []).length, 2, 'the cut-emerald stone mark');

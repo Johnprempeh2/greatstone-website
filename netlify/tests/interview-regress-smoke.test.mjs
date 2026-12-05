@@ -55,11 +55,15 @@ for (const mode of MODES) {
       assert.deepEqual([welcome.status, welcome.body.data.ok, welcome.body.data.redirect], [200, true, '#portal/interview']);
       const page = await portal(h, dan, 'interview-page');
       assert.equal(page.body.data.screen, 'welcome');
+      // GRE-2618: the hub home's card, the same in both modes (voice off keeps the same interview)
+      assert.deepEqual((await portal(h, dan, 'hub-card')).body.data, { state: 'start' });
+      assert.deepEqual((await portal(h, outsider, 'hub-card')).body.data, { state: null });
       assert.equal(page.body.data.voiceEnabled, mode.voice, 'interview-page offers voice only when voice is on');
 
       // no consent, no session
       assert.equal((await portal(h, dan, 'start', {})).body.data.redirect, '#portal/interview?consent=required');
       sessionId = await joinAndStart(h, dan, round); // the re-clicked link is a no-op; start consents and claims the seat
+      assert.deepEqual((await portal(h, dan, 'hub-card')).body.data, { state: 'resume' });
       assert.equal(db.sql(`SELECT status FROM interview.employee WHERE user_id = '${dan.id}'`), 'started');
       assert.equal(db.sql(`SELECT count(*) FROM interview.employee WHERE engagement_id = '${round.id}' AND status IN ('started','completed')`), '1');
     });
@@ -127,6 +131,7 @@ for (const mode of MODES) {
         'score', completion_score, 'state', taxonomy_state) FROM interview.session WHERE id = '${sessionId}'`));
       assert.equal(s.phase, 'sign_off');
       assert.equal(s.ended, true);
+      assert.deepEqual((await portal(h, dan, 'hub-card')).body.data, { state: 'done' });
       assert.equal(s.resumable, false);
       assert.equal(Number(s.score), 1);
       const slots = Object.values(s.state.slots).flatMap((p) => Object.values(p));

@@ -129,7 +129,7 @@ export function exportFooter(document) {
   const existing = footer.querySelector('.foot-cookie-settings');
   if (existing) existing.replaceWith(cookie);
   else {
-    let legal = footer.querySelector('nav.foot-legal');
+    let legal = footer.querySelector('nav.foot-legal, nav.gsf-legal');
     if (!legal) {
       legal = element(document, 'nav', { class: 'foot-legal', 'aria-label': 'Legal' });
       const notice = footer.querySelector('.legal');

@@ -13,6 +13,24 @@ import EditableText from './EditableText.jsx'; // inline-on-canvas edit while ed
 export function TimeCounter({ id, puck, kicker, headline, highlight, body, clockLabel, ctaLabel, ctaHref = '#book' }) {
   const ref = useReveal();
   const editing = puck && puck.isEditing;
+  return (
+    <section ref={ref} className="b-time">
+      <div className="wrap b-time-inner">
+        <EditableText editing={editing} id={id} field="kicker" value={kicker} as="span" className="kicker" singleLine placeholder="Kicker…" data-reveal />
+        <h1 className="b-time-head" data-reveal><EditableText editing={editing} id={id} field="headline" value={headline} as="span" singleLine placeholder="Headline…" /> {highlight ? <span className="accent">{highlight}</span> : null}</h1>
+        <EditableText editing={editing} id={id} field="body" value={body} as="p" className="lead b-time-body" placeholder="Lead…" data-reveal />
+
+        <TimeCostChip label={<EditableText editing={editing} id={id} field="clockLabel" value={clockLabel} as="span" className="b-tc-label" singleLine placeholder="Clock label…" />} />
+
+        {ctaLabel ? <a className="b-cta b-time-cta" {...resolveLink(ctaHref)} data-reveal>{ctaLabel}<Arrow /></a> : null}
+      </div>
+    </section>
+  );
+}
+
+// GRE-6737: the chip on its own, so the `time-cost` island can put it on an HTML page. A timer role, not a
+// live region: a screen reader should not read out the clock every second.
+export function TimeCostChip({ label, reveal = true }) {
   const clockRef = useRef(null);
   const lineRef = useRef(null);
   useEffect(() => {
@@ -43,24 +61,14 @@ export function TimeCounter({ id, puck, kicker, headline, highlight, body, clock
   }, []);
 
   return (
-    <section ref={ref} className="b-time">
-      <div className="wrap b-time-inner">
-        <EditableText editing={editing} id={id} field="kicker" value={kicker} as="span" className="kicker" singleLine placeholder="Kicker…" data-reveal />
-        <h1 className="b-time-head" data-reveal><EditableText editing={editing} id={id} field="headline" value={headline} as="span" singleLine placeholder="Headline…" /> {highlight ? <span className="accent">{highlight}</span> : null}</h1>
-        <EditableText editing={editing} id={id} field="body" value={body} as="p" className="lead b-time-body" placeholder="Lead…" data-reveal />
-
-        <div className="b-tc-chip" data-reveal role="status" aria-live="polite">
-          <div className="b-tc-top">
-            <span className="b-tc-dot" aria-hidden="true" />
-            <span className="b-tc-clock" ref={clockRef}>00:00</span>
-            <EditableText editing={editing} id={id} field="clockLabel" value={clockLabel} as="span" className="b-tc-label" singleLine placeholder="Clock label…" />
-          </div>
-          <p className="b-tc-line" ref={lineRef}>The clock’s already running. You won’t get this second back, now imagine a year of them.</p>
-        </div>
-
-        {ctaLabel ? <a className="b-cta b-time-cta" {...resolveLink(ctaHref)} data-reveal>{ctaLabel}<Arrow /></a> : null}
+    <div className="b-tc-chip" data-reveal={reveal || undefined} role="timer">
+      <div className="b-tc-top">
+        <span className="b-tc-dot" aria-hidden="true" />
+        <span className="b-tc-clock" ref={clockRef}>00:00</span>
+        {label}
       </div>
-    </section>
+      <p className="b-tc-line" ref={lineRef}>The clock’s already running. You won’t get this second back, now imagine a year of them.</p>
+    </div>
   );
 }
 

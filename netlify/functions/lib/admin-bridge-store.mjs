@@ -89,7 +89,7 @@ const PO_OF_ORDER_SQL = 'bridge_quote_has_po(x.quote_id)';
 const RESOURCES = {
   customers: {
     table: 'customers', time: 'created_at', updated: 'updated_at', customer: 'id', live: 'x.deleted_at IS NULL',
-    columns: ['id', 'slug', 'name', 'tier_id', 'domain', 'billing_currency', 'notes', 'created_at', 'updated_at', 'row_version'],
+    columns: ['id', 'slug', 'name', 'tier_id', 'domain', 'billing_currency', 'notes', 'created_at', 'updated_at', 'row_version', 'is_test_client'],
     extra: { users: `(SELECT COALESCE(jsonb_agg(jsonb_build_object('id',u.id,'email',u.email,'full_name',u.full_name,
       'phone',u.phone,'is_primary',u.is_primary,'role',u.role,'created_at',u.created_at) ORDER BY u.is_primary DESC, u.created_at, u.id),
       '[]'::jsonb) FROM customer_users u WHERE u.customer_id = x.id AND u.deleted_at IS NULL)` },
@@ -401,7 +401,9 @@ export async function bridgePayments(client, searchParams, stripeMode) {
   const known = new Set(['from', 'to', 'limit', 'cursor']);
   for (const name of searchParams.keys()) if (!known.has(name)) throw new BridgeRequestError('bad_request', `unknown parameter ${name}`);
   const opts = listOptions(new URLSearchParams([...searchParams].filter(([k]) => k === 'limit' || k === 'cursor')), { customerFilter: false });
-  const range = ['x.deleted_at IS NULL', 'x.paid_by_stripe'];
+  // GRE-2650: orders of the marked test client are not real business.
+  const range = ['x.deleted_at IS NULL', 'x.paid_by_stripe',
+    'NOT EXISTS (SELECT 1 FROM customers c WHERE c.id = x.customer_id AND c.is_test_client)'];
   const params = [];
   const p = (v) => { params.push(v); return `$${params.length}`; };
   for (const [name, op] of [['from', '>='], ['to', '<']]) {

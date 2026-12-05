@@ -9,7 +9,7 @@ const blockSourceLines = {
   Steps: 74, FeatureGrid: 54, Faq: 96, PillarCards: 89, MaturityModel: 78,
   Chapter: 80, Team: 82, LogoWall: 76, IntelBand: 86, MaturityMap: 189,
   Ladder: 60, MethodTieIn: 79, IndustryPicker: 211, BookDeepDive: 316,
-  AiBaselineSurvey: 321, AiCostCalculator: 224, MotionBand: 29,
+  AiBaselineSurvey: 321, AiCostCalculator: 242, MotionBand: 29,
 };
 
 export function allowedHostOrigins(value, development = false) {

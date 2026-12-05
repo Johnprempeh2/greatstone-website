@@ -102,6 +102,7 @@ const QUOTE = 'a5000000-0000-4000-8000-000000000001';
 const PAID = 'a6000000-0000-4000-8000-000000000001';
 const CUSTOMER = 'a7000000-0000-4000-8000-000000000001';
 const OTHER_CUSTOMER = 'a7000000-0000-4000-8000-000000000002';
+const TEST_CUSTOMER = '050a4d9d-ecb2-4e61-ad24-8b35cf8cbbc2';
 let db;
 let pool;
 let handler;
@@ -196,6 +197,32 @@ test('the payment report comes from the site database only: a boolean for Stripe
   assert.equal((await call(signed('/api/admin/v1/orders/a6000000-0000-4000-8000-000000000003'))).body.item.reference, null);
   assert.equal((await call(signed('/api/admin/v1/payments?from=yesterday'))).status, 400);
   assert.equal((await call(signed('/api/admin/v1/payments?customer=x'))).status, 400);
+});
+
+test('a marked test client order never enters payment rows, totals or refund totals', { skip }, async () => {
+  const order = 'a6000000-0000-4000-8000-000000000004';
+  const before = (await call(signed('/api/admin/v1/payments'))).body;
+  sql(`INSERT INTO customers (id, org_id, slug, name, is_test_client)
+      VALUES ('${TEST_CUSTOMER}', '${ORG}', 'fixture-test', 'Fixture Test', true);
+    INSERT INTO orders (id, org_id, reference, customer_id, status, total_minor, refunded_minor, stripe_payment_intent, currency)
+      VALUES ('${order}', '${ORG}', 'O-TEST', '${TEST_CUSTOMER}', 'confirmed', 9000, 200, 'pi_test', 'GBP');
+    INSERT INTO refund_requests (org_id, order_id, amount_minor, currency, reason, requested_by)
+      VALUES ('${ORG}', '${order}', 100, 'GBP', 'Fixture', 'system:fixture');`);
+  try {
+    const customers = await call(signed('/api/admin/v1/customers'));
+    assert.equal(customers.body.items.find((c) => c.id === TEST_CUSTOMER).is_test_client, true);
+    assert.equal(customers.body.items.find((c) => c.id === CUSTOMER).is_test_client, false);
+    const report = (await call(signed('/api/admin/v1/payments'))).body;
+    assert.deepEqual([report.totals, report.refundRequests, report.items.map((o) => o.id)],
+      [before.totals, before.refundRequests, before.items.map((o) => o.id)]);
+    assert.equal(report.items.some((o) => o.id === order), false);
+    const refusal = db.psql(`UPDATE customers SET is_test_client = false WHERE id = '${TEST_CUSTOMER}';`);
+    assert.notEqual(refusal.status, 0, 'reserved customer cannot lose its marker');
+    assert.match(refusal.stderr, /customers_reserved_test_client_marked/);
+  } finally {
+    sql(`DELETE FROM refund_requests WHERE order_id = '${order}'; DELETE FROM orders WHERE id = '${order}';
+      DELETE FROM customers WHERE id = '${TEST_CUSTOMER}';`);
+  }
 });
 
 test('billing lines list by customer, page, get, create, update, end and soft delete with audit', { skip }, async () => {

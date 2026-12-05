@@ -26,7 +26,7 @@
     "csvBenchmarkHeader": "Greatstone reference point (1-4)",
     "sentNote": "Thank you. We have a summary of your result and may reply once about it.",
     "failNote": "Your result is below. We could not pass it to our team just now; email {contact} if you want to talk it through.",
-    "ctaLabel": "Begin the Conversation",
+    "ctaLabel": "Begin Your Transformation",
     "ctaHref": "#enquire/a-free-executive-discovery",
     "_section": {
       "surface": "none",
@@ -39,9 +39,9 @@
   "aicostcalculator-1qfnya": {
     "id": "aicostcalculator-1qfnya",
     "anchorId": "ai-cost-calculator",
-    "kicker": "The money on the table",
-    "heading": "How much could AI save you?",
-    "intro": "Enter three numbers for your team. See what manual work costs you each year, and a rough share AI could give back. A minute’s work to know if it is worth a closer look.",
+    "kicker": "Your untapped business value",
+    "heading": "What is manual work costing you?",
+    "intro": "Move the three sliders for your team and see what manual work costs you each year. A minute’s work to know if it is worth a closer look.",
     "teamLabel": "People affected",
     "hoursLabel": "Hours lost per person, per week",
     "costLabel": "Average hourly cost",
@@ -62,17 +62,19 @@
     "submitLabel": "See the figure",
     "sentNote": "Thank you. We have a summary of your estimate and may reply once about it.",
     "failNote": "Your estimate is below. We could not pass it to our team just now; email {contact} if you want to talk it through.",
-    "csvFooter": "A guide, not a quote. The recovery rate is an assumption. A free Executive Discovery replaces these round numbers with your real ones.",
-    "ctaLabel": "Begin the Conversation",
+    "csvFooter": "A guide, not a quote. The recovery rate is an assumption. A complimentary Executive Discovery replaces these round numbers with your real ones.",
+    "ctaLabel": "Begin Your Transformation",
     "ctaHref": "#enquire/a-free-executive-discovery",
-    "footnote": "A guide, not a quote. The recovery rate is an assumption. A free Executive Discovery replaces these round numbers with your real ones and shows which work to start with.",
+    "footnote": "A guide, not a quote. A complimentary Executive Discovery replaces these round numbers with your real ones and shows which work to start with.",
     "_section": {
       "surface": "none",
       "accent": "default",
       "spaceTop": "default",
       "spaceBottom": "default"
     },
-    "_note": ""
+    "_note": "",
+    "requestLabel": "Request Your Personalised Opportunity Assessment",
+    "requestHref": "#ai-readiness"
   },
   "servicecatalog-ghxib": {
     "id": "servicecatalog-ghxib",
@@ -2319,24 +2321,24 @@
     "failedBody": "Please email us at",
     "subjectPrefix": "Enquiry",
     "anchorId": "enquiry",
-    "asideKicker": "What happens next",
-    "asideHeading": "A considered reply, not a sales sequence.",
-    "asideBody": "Every enquiry is read by the team. We reply with a view on whether we can genuinely help, and say so plainly when we cannot.",
+    "asideKicker": "Why a deep dive",
+    "asideHeading": "We don’t advise. We become your foundation.",
+    "asideBody": "A deep dive isn’t a sales call dressed up. It’s the first hour of the work: us assessing how you actually run, against the eight pillars of our method, so the time we hand back is real and measured.",
     "asidePoints": [
       {
         "icon": "check",
-        "title": "Read by the team",
-        "text": "Not routed into an automated nurture sequence."
+        "title": "Eight pillars, one honest score",
+        "text": "We assess your whole operation, not the symptom you walked in with."
       },
       {
         "icon": "clock",
-        "title": "A considered response",
-        "text": "We would rather reply well than reply instantly."
+        "title": "Hours quantified, not promised",
+        "text": "You leave knowing exactly where the time goes, and where it comes back."
       },
       {
         "icon": "scan",
-        "title": "No obligation",
-        "text": "A conversation is a conversation. Nothing follows it unless you want it to."
+        "title": "No stone unturned",
+        "text": "We look everywhere the hours hide, even the places you’ve stopped checking."
       }
     ],
     "interestLabel": "What are you interested in? (optional)",

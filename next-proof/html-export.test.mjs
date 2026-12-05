@@ -127,7 +127,8 @@ test('the shared chrome drops the footer links staged drafts add, and nothing el
   const chrome = { header: { html: '<nav><a href="/about">About</a></nav>', css: '' }, nav: { html: '', css: '' },
     footer: { html: '<nav class="foot-links"><a href="/about">About</a><a href="/support">Support</a></nav>', css: '.x{}' } };
   assert.deepEqual(withoutDraftLinks(chrome, [draft]).footer, { html: '<nav class="foot-links"><a href="/about">About</a></nav>', css: '.x{}' });
-  assert.throws(() => withoutDraftLinks({ ...chrome, footer: { html: '', css: '' } }, [draft]), /one footer link/);
+  assert.deepEqual(withoutDraftLinks({ ...chrome, footer: { html: '', css: '' } }, [draft]).footer, { html: '', css: '' });
+  assert.throws(() => withoutDraftLinks({ ...chrome, footer: { html: "<a href=\"/support\">Support</a>".repeat(2), css: "" } }, [draft]), /one footer link/);
   assert.throws(() => withoutDraftLinks({ ...chrome, header: { html: '<a href="/support">Help</a>', css: '' } }, [draft]), /outside the footer/);
 });
 

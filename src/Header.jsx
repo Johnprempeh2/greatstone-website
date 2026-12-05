@@ -287,7 +287,7 @@ export default function Header({ order, pages, navigation, current, query, onSea
         )}
         {/* the inline page-search input was redundant with the ⌘K command palette; removing it frees the
             row so the nav stays inline on desktop. ⌘K remains the search affordance. */}
-        <button className="gs-cmdbtn" onClick={onCommand} title="Command palette (⌘K)" aria-label="Search and commands">
+        <button className="gs-cmdbtn" onClick={onCommand} title="Command palette (⌘K)" aria-label="⌘K Search and commands">
           <Search /><kbd>⌘K</kbd>
         </button>
 
