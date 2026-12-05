@@ -3,8 +3,9 @@
 // to a11y-report/report.json. It only reports: it always exits 0, so it never fails a PR or a deploy. Making it
 // blocking on serious/critical is John's separate decision.
 //
-// It checks staging by default (A11Y_BASE overrides): the CI build carries the baked release with no catalogue,
-// so /shop, the product page and /consultancy only render with real content there.
+// In CI it checks the commit's own Next build (GRE-7329): the job builds with the sample catalogue fixture, starts it on
+// localhost and passes A11Y_LOCAL_BASE. Staging is the fallback only for a push to main whose build did not start;
+// a PR never falls back to staging, because staging shows main, not the PR. A11Y_BASE overrides both.
 import { mkdir, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 
@@ -15,6 +16,14 @@ export const PAGES = ['/', '/contact', '/shop', 'product', '/consultancy', '/dx-
 export const WIDTHS = [1440, 390];
 export const IMPACTS = ['critical', 'serious', 'moderate', 'minor'];
 const TAGS = ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'];
+
+// Where to scan: { base, source }, or base null when a PR's own build did not start.
+export function chooseBase(env = process.env) {
+  if (env.A11Y_BASE) return { base: env.A11Y_BASE, source: 'A11Y_BASE' };
+  if (env.A11Y_LOCAL_BASE) return { base: env.A11Y_LOCAL_BASE, source: 'this commit\'s build' };
+  if (env.GITHUB_EVENT_NAME === 'pull_request') return { base: null, source: 'the PR build did not start, so there is nothing of this PR to check' };
+  return { base: BASE, source: 'staging' };
+}
 
 // One row per page and width: the number of failing elements per impact level, plus the rule ids.
 export function summarise(results) {
@@ -54,12 +63,15 @@ async function run(base, outDir) {
       const context = await browser.newContext({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
       const page = await context.newPage();
       const product = await firstProduct(page, base).catch(() => null);
+      console.log(`${width} /shop first product: ${product || 'none'}`);
       for (const entry of PAGES) {
         const path = entry === 'product' ? product : entry;
         if (!path) { results.push({ path: '/product/(none on /shop)', width, error: 'no product link on /shop' }); continue; }
         try {
           const response = await page.goto(new URL(path, base).href, { waitUntil: 'networkidle', timeout: 45000 });
           if (!response || response.status() !== 200) throw new Error(`HTTP ${response?.status()}`);
+          const landed = new URL(page.url()).pathname;
+          console.log(`${width} ${path}: 200${landed !== path ? ` (after redirect to ${landed})` : ''}`);
           const { violations } = await new AxeBuilder({ page }).withTags(TAGS).analyze();
           results.push({ path, width, violations });
         } catch (error) {
@@ -80,9 +92,10 @@ async function run(base, outDir) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const base = process.env.A11Y_BASE || BASE;
+  const { base, source } = chooseBase();
+  console.log(`Base: ${base || 'none'} (${source})`);
   try {
-    console.log(await run(base, process.env.A11Y_OUT || 'a11y-report'));
+    if (base) console.log(await run(base, process.env.A11Y_OUT || 'a11y-report'));
   } catch (error) {
     console.log(`Accessibility check could not run: ${error.message}`);
   }
