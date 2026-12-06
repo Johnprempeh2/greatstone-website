@@ -67,20 +67,23 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
+          # The PC keeps npm's own cache between Deploys; saving and restoring it there only cost time.
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
       - name: Install
         run: npm ci --no-audit --no-fund
-      # 6 Dec (John): the Netlify tool took 28 s to install on every Deploy. It is kept between runs now.
-      - name: Get the Netlify tool
-        if: steps.ticket.outputs.action == 'deploy'
-        id: netlify-tool
+      # 6 Dec (John): the Netlify tool is installed once and kept. On the PC it stays in ~/netlify-cli between Deploys;
+      # on GitHub's machines it comes from the Actions cache.
+      - name: Get the Netlify tool (GitHub's machines)
+        if: steps.ticket.outputs.action == 'deploy' && runner.environment == 'github-hosted'
         uses: actions/cache@v4
         with:
           path: ~/netlify-cli
           key: netlify-cli-27.16.1-${{ runner.os }}-node22
-      - name: Install the Netlify tool
-        if: steps.ticket.outputs.action == 'deploy' && steps.netlify-tool.outputs.cache-hit != 'true'
-        run: npm install --prefix ~/netlify-cli --no-audit --no-fund netlify-cli@27.16.1
+      - name: Check the Netlify tool
+        if: steps.ticket.outputs.action == 'deploy'
+        run: |
+          "$HOME/netlify-cli/node_modules/.bin/netlify" --version 2>/dev/null | grep -q 'netlify-cli/27.16.1' ||
+            npm install --prefix ~/netlify-cli --no-audit --no-fund netlify-cli@27.16.1
       - name: Deploy to greatstoneint.com (checked live, put back on failure)
         if: steps.ticket.outputs.action == 'deploy'
         id: deploy
@@ -116,18 +119,20 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: '22'
-          cache: 'npm'
+          # The PC keeps npm's own cache between Deploys; saving and restoring it there only cost time.
+          cache: ${{ runner.environment == 'github-hosted' && 'npm' || '' }}
       - name: Install
         run: npm ci --no-audit --no-fund
-      - name: Get the Netlify tool
-        id: netlify-tool
+      - name: Get the Netlify tool (GitHub's machines)
+        if: runner.environment == 'github-hosted'
         uses: actions/cache@v4
         with:
           path: ~/netlify-cli
           key: netlify-cli-27.16.1-${{ runner.os }}-node22
-      - name: Install the Netlify tool
-        if: steps.netlify-tool.outputs.cache-hit != 'true'
-        run: npm install --prefix ~/netlify-cli --no-audit --no-fund netlify-cli@27.16.1
+      - name: Check the Netlify tool
+        run: |
+          "$HOME/netlify-cli/node_modules/.bin/netlify" --version 2>/dev/null | grep -q 'netlify-cli/27.16.1' ||
+            npm install --prefix ~/netlify-cli --no-audit --no-fund netlify-cli@27.16.1
       - name: Refresh the editor preview
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
