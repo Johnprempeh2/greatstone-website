@@ -107,6 +107,48 @@
 
 .gsam-film .gsam-section-head p{max-width:62ch}
 
+
+/* Hero: the virtual office */
+.gl-office{--app-bg:#151715;--app-card:#1c1f1c;--app-card2:#232723;--app-line:rgba(255,255,255,.08);--app-text:#f5f5f5;--app-muted:#b8bcb5;--app-faint:#80867f;--lime:#c8ff00;--teal:#4ecdc4;--purple:#b197fc;--amber:#ffc800;
+  border:1px solid var(--gs-border-soft);border-radius:24px;background:var(--app-bg);color:var(--app-text);padding:clamp(16px,2.4vw,32px);box-shadow:0 40px 90px -40px rgba(0,0,0,.85)}
+.gl-office-top{display:flex;justify-content:center}
+.gl-office-lead{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 10px;border-radius:16px;background:var(--app-card2);border:1px solid rgba(200,255,0,.45);box-shadow:0 0 0 5px rgba(200,255,0,.06)}
+.gl-office-lead b{display:block;font-size:1rem}
+.gl-office-lead small{display:block;font-size:.8rem;color:var(--app-faint)}
+.gl-office-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-top:16px}
+.gl-office-stats span{font-size:.82rem;color:var(--app-muted);padding:8px 12px;border-radius:999px;border:1px solid var(--app-line);background:var(--app-card)}
+.gl-office-stats b{color:var(--app-text);margin-right:4px}
+.gl-office-needs{border-color:rgba(200,255,0,.35)!important}
+.gl-office-needs b{color:var(--lime)!important}
+.gl-office-wire{height:22px;margin:0 auto;width:2px;background:linear-gradient(var(--lime),rgba(200,255,0,.15))}
+.gl-rooms{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.gl-room{border:1px solid var(--app-line);border-radius:18px;background:var(--app-card);padding:14px 16px;display:grid;gap:10px;transition:border-color .5s,box-shadow .5s,background-color .5s}
+.gl-room.is-active{border-color:rgba(200,255,0,.55);box-shadow:0 0 0 4px rgba(200,255,0,.07);background:var(--app-card2)}
+.gl-room-head{display:flex;align-items:center;gap:10px}
+.gl-room-head b{font-size:.95rem}
+.gl-room-team{display:flex;align-items:center;gap:6px}
+.gl-room-team span{width:26px;height:26px;border-radius:8px;display:grid;place-items:center;font-size:.58rem;font-weight:800;color:var(--app-muted);background:rgba(255,255,255,.06);border:1px solid var(--app-line)}
+.gl-room-team small{margin-left:4px;font-size:.76rem;color:var(--app-faint)}
+.gl-room-work{display:flex;align-items:center;gap:8px;font-size:.86rem;color:var(--app-text);animation:gl-in .5s var(--gs-ease,ease)}
+.gl-dot{width:8px;height:8px;border-radius:50%;background:var(--app-faint);flex:none}
+.gl-room.is-active .gl-dot{background:var(--lime);box-shadow:0 0 0 4px rgba(200,255,0,.18)}
+@keyframes gl-in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (min-width:640px){.gl-rooms{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (min-width:1000px){.gl-rooms{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:639px){.gl-room-team{display:none}.gl-office-stats span:nth-child(2){display:none}}
+
+/* Everything an organisation runs on */
+.gl-modules{margin-top:clamp(28px,4vw,48px);display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr))}
+.gl-module{border:1px solid var(--gs-border-soft);border-radius:18px;padding:18px 20px;background:var(--gs-card)}
+.gl-module h3{font-size:1rem!important;margin:0 0 6px!important;display:flex;align-items:center;gap:10px}
+.gl-module h3::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--gs-accent);flex:none}
+.gsam-page .gl-module p{margin:0;font-size:.92rem;line-height:1.55}
+.gl-modules-group{margin-top:clamp(24px,3vw,36px)}
+.gl-modules-group>h3{font-size:.8rem!important;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gs-text-faint);margin:0 0 4px!important}
+.gl-modules-group .gl-modules{margin-top:12px}
+.gsam-talk{display:grid;gap:clamp(24px,3vw,40px)}
+@media (prefers-reduced-motion:reduce){.gl-room,.gl-room-work{transition:none;animation:none}}
+
 @media (min-width:720px){
   .gl-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
 }

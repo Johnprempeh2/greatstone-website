@@ -174,7 +174,7 @@ export function MessagesScene() {
     <div className={show(step, 1) + ' gl-msg gl-msg--sm'}><div className="gl-txt"><b>Website</b> The new services page is drafted. Can I send it for approval?</div></div>
     <div className={show(step, 2) + ' gl-msg gl-msg--sm gl-msg--me'}><div className="gl-txt">Yes, and ask Growth to check the prices.</div></div>
     <div className={show(step, 3) + ' gl-msg gl-msg--sm'}><div className="gl-txt"><b>Growth</b> Prices checked. Two were out of date, now fixed.</div></div>
-    <div className={show(step, 4) + ' gl-tagline'}>One chat for the whole team</div>
+    <div className={show(step, 4) + ' gl-tagline'}>Website, Growth and you, in one thread</div>
   </div>;
 }
 
@@ -199,5 +199,53 @@ export function RecordScene() {
       <div className={show(step, 3)}><b className="gl-teal">3</b><small>Need you</small></div>
     </div>
     <div className={show(step, 4) + ' gl-bars'}>{bars.map((h, i) => <span key={i} style={{ '--h': h + '%', '--d': i * 70 + 'ms' }} />)}</div>
+  </div>;
+}
+
+/* Hero: the virtual office. Everest at the top, one room per department, each led by an executive agent with
+   specialists under it. Rooms take turns to light up with their latest piece of work. */
+const ROOMS = [
+  { id: 'ops', name: 'Operations', lead: 'OP', tone: 'teal', team: ['RP', 'FU'], work: ['Weekly report sent to the team', 'Two stuck tasks chased', 'Supplier follow-ups drafted'] },
+  { id: 'sales', name: 'Sales and clients', lead: 'SC', tone: 'lime', team: ['PL', 'QT'], work: ['Three renewal proposals drafted', 'Pipeline updated after calls', 'Quote ready for approval'] },
+  { id: 'mkt', name: 'Marketing and content', lead: 'MK', tone: 'purple', team: ['CW', 'IM'], work: ['LinkedIn post scheduled for 09:00', 'Case study first draft done', 'Campaign images made in Studio'] },
+  { id: 'web', name: 'Website and commerce', lead: 'WB', tone: 'amber', team: ['PG', 'CT'], work: ['Services page drafted for approval', 'Two prices out of date, fixed', 'New enquiry routed to Sales'] },
+  { id: 'intel', name: 'Research and intelligence', lead: 'RI', tone: 'teal', team: ['MB', 'CP'], work: ['Morning market briefing ready', 'Competitor launch summarised', 'Client news added to their file'] },
+  { id: 'fin', name: 'Finance and admin', lead: 'FA', tone: 'purple', team: ['IV', 'BK'], work: ['Four invoice reminders drafted', 'Agent spend within budget', 'Monthly figures pulled together'] },
+];
+
+export function OfficeMap() {
+  const ref = useRef(null);
+  const reduced = useReducedMotion();
+  const inView = useInView(ref);
+  const [tick, setTick] = useState(0);
+  useEffect(() => {
+    if (reduced || !inView) return undefined;
+    const id = setInterval(() => setTick((t) => t + 1), 1700);
+    return () => clearInterval(id);
+  }, [reduced, inView]);
+  const active = reduced ? -1 : tick % ROOMS.length;
+  const needs = 3 + (reduced ? 0 : (tick % 4 === 3 ? 1 : 0));
+  return <div ref={ref} className="gl-office" role="img" aria-label="Example of a virtual office in GS Agentic Manager: Everest, the lead agent, oversees six departments, each led by an executive agent with specialist agents, each showing its latest piece of work.">
+    <div className="gl-office-top" aria-hidden="true">
+      <div className="gl-office-lead"><span className="gl-av gl-av--lime">EV</span><span><b>Everest</b><small>Chief executive agent</small></span></div>
+    </div>
+    <div className="gl-office-wire" aria-hidden="true" />
+    <div className="gl-rooms" aria-hidden="true">
+      {ROOMS.map((r, i) => {
+        // How many times this room has had its turn: each turn moves it on to its next piece of work.
+        const turns = reduced || tick < i ? 0 : Math.floor((tick - i) / ROOMS.length) + 1;
+        const line = r.work[(turns + r.work.length - 1) % r.work.length];
+        return <div key={r.id} className={'gl-room' + (i === active ? ' is-active' : '')}>
+          <div className="gl-room-head"><span className={`gl-av gl-av--${r.tone}`}>{r.lead}</span><b>{r.name}</b></div>
+          <div className="gl-room-team">{r.team.map((t) => <span key={t}>{t}</span>)}<small>Executive and specialists</small></div>
+          <div className="gl-room-work" key={line}><span className="gl-dot" />{line}</div>
+        </div>;
+      })}
+    </div>
+    <div className="gl-office-stats" aria-hidden="true">
+      <span><b>18</b> agents working</span>
+      <span><b>41</b> tasks this week</span>
+      <span className="gl-office-needs"><b>{needs}</b> need you</span>
+    </div>
   </div>;
 }

@@ -143,6 +143,40 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--b
 .check{display:flex;align-items:center;gap:22px;font-size:30px;font-weight:600}
 .check i{width:46px;height:46px;border-radius:50%;background:var(--lime);color:#0e1611;display:grid;place-items:center;font-style:normal;font-weight:800;font-size:24px;flex:none}
 
+
+/* Scene: ecosystem story */
+#s-eco{justify-content:space-between;padding:0 90px 0 150px}
+#eco-cap{position:relative;width:700px;height:400px}
+.cap{position:absolute;left:0;top:50%;transform:translateY(-50%);font-weight:800;font-size:78px;line-height:1.05;letter-spacing:-.035em;opacity:0}
+.cap .l{color:var(--lime)}
+#eco{width:920px;height:920px;object-fit:contain;-webkit-mask-image:radial-gradient(closest-side,#000 82%,transparent);mask-image:radial-gradient(closest-side,#000 82%,transparent)}
+
+/* Scene: the virtual office */
+#office{width:1660px;display:flex;flex-direction:column;align-items:center}
+.olead{display:flex;align-items:center;gap:22px;padding:24px 34px;border-color:rgba(200,255,0,.5);box-shadow:0 0 0 6px rgba(200,255,0,.07)}
+.olead .n{font-size:34px;font-weight:800}.olead .r{font-size:21px;color:var(--muted)}
+.owire{width:3px;height:44px;background:linear-gradient(var(--lime),rgba(200,255,0,.15));transform-origin:top}
+#rooms{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;width:100%}
+.room{background:var(--card);border:1px solid var(--line2);border-radius:28px;padding:26px 30px;display:grid;gap:16px}
+.room.on{border-color:rgba(200,255,0,.6);box-shadow:0 0 0 6px rgba(200,255,0,.07);background:var(--card2)}
+.room .h{display:flex;align-items:center;gap:16px;font-size:28px;font-weight:800}
+.room .h .av{width:52px;height:52px;font-size:20px;border-radius:15px}
+.room .tm{display:flex;gap:8px;align-items:center;font-size:18px;color:var(--faint)}
+.room .tm i{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:800;color:var(--muted);background:rgba(255,255,255,.06);border:1px solid var(--line2)}
+.room .w{display:flex;align-items:center;gap:12px;font-size:22px}
+.room .w b{width:12px;height:12px;border-radius:50%;background:var(--faint);flex:none}
+.room.on .w b{background:var(--lime);box-shadow:0 0 0 5px rgba(200,255,0,.18)}
+.ostats{display:flex;gap:14px;margin-top:28px}
+.ostats span{font-size:22px;color:var(--muted);padding:12px 22px;border-radius:999px;border:1px solid var(--line2);background:var(--card)}
+.ostats b{color:var(--text);margin-right:6px}.ostats .need{border-color:rgba(200,255,0,.4)}.ostats .need b{color:var(--lime)}
+
+/* Scene: modules */
+#mods{width:1640px}
+#mods h3{font-size:64px;font-weight:800;letter-spacing:-.03em;margin:14px 0 40px}
+#tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
+.tile{background:var(--card);border:1px solid var(--line2);border-radius:22px;padding:24px 26px;font-size:25px;font-weight:700;display:flex;align-items:center;gap:14px}
+.tile:before{content:"";width:11px;height:11px;border-radius:50%;background:var(--lime);flex:none}
+
 /* End card */
 #end-logo{width:900px;display:block}
 #end .sub{margin-top:44px;font-size:44px;font-weight:700;letter-spacing:-.01em;text-align:center}
@@ -162,6 +196,37 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--b
   <div class="scene" id="s-intro"><div class="words" data-words="Introducing"></div></div>
   <div class="scene" id="s-name"><div class="words" data-words="GS |Agentic| Manager"></div></div>
 
+  <!-- Story: tools apart, pulled into one office, held by the pillars -->
+  <div class="scene" id="s-eco">
+    <div id="eco-cap">
+      <div class="cap" id="cap1"><span>Your tools</span> <span class="l">work alone.</span></div>
+      <div class="cap" id="cap2"><span>Bring them into</span> <span class="l">one office.</span></div>
+      <div class="cap" id="cap3"><span>Held together by</span> <span class="l">the Greatstone pillars.</span></div>
+    </div>
+    <video id="eco" src="ecosystem.webm" muted playsinline preload="auto"></video>
+  </div>
+
+  <div class="scene" id="s-tf"><div class="words" data-words="Now that is |the foundation|"></div></div>
+
+  <!-- The virtual office: Everest and six departments -->
+  <div class="scene" id="s-office">
+    <div id="office">
+      <div class="card olead"><div class="av" style="background:var(--lime)">EV</div><div><div class="n">Everest</div><div class="r">Chief executive agent</div></div></div>
+      <div class="owire"></div>
+      <div id="rooms"></div>
+      <div class="ostats"><span><b>18</b> agents working</span><span><b>41</b> tasks this week</span><span class="need"><b>3</b> need you</span></div>
+    </div>
+  </div>
+
+  <!-- Everything an organisation runs on -->
+  <div class="scene" id="s-mods">
+    <div id="mods">
+      <div class="kicker">One office, every system</div>
+      <h3>Everything an organisation runs on</h3>
+      <div id="tiles"></div>
+    </div>
+  </div>
+
   <div class="scene" id="s-t0"><div class="words" data-words="One agent team, run from |Messages|"></div></div>
 
   <!-- 3. Chat -->
@@ -177,27 +242,6 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--b
       <div class="row ag" id="c-typing"><div class="av" style="background:var(--lime)">EV</div><div class="bub dots"><i></i><i></i><i></i></div></div>
       <div class="row ag" id="c-ag"><div class="av" style="background:var(--lime)">EV</div><div><div class="who">Everest &middot; 09:51</div><div class="bub" id="c-ag-t">Done. All three are drafted and waiting for your sign-off.</div></div></div>
       <div class="file" id="c-file"><div class="ic"></div><div><b>Three renewal proposals</b><span>Drafts &middot; ready for your review</span></div></div>
-    </div>
-  </div>
-
-  <div class="scene" id="s-t1"><div class="words" data-words="Everest leads. |Executives report up.|"></div></div>
-
-  <!-- 4. Org: Everest, executives, specialists -->
-  <div class="scene" id="s-agents">
-    <div id="org">
-      <svg id="wires" width="1640" height="760" viewBox="0 0 1640 760" fill="none" stroke="rgba(200,255,0,.45)" stroke-width="3">
-        <path class="w" pathLength="1" d="M820 190 V250 H275 V300"/><path class="w" pathLength="1" d="M820 190 V300"/><path class="w" pathLength="1" d="M820 190 V250 H1365 V300"/>
-        <path class="w2" pathLength="1" d="M275 470 V560 H140 V600"/><path class="w2" pathLength="1" d="M275 470 V560 H410 V600"/>
-        <path class="w2" pathLength="1" d="M820 470 V560 H685 V600"/><path class="w2" pathLength="1" d="M820 470 V560 H955 V600"/>
-        <path class="w2" pathLength="1" d="M1365 470 V560 H1230 V600"/><path class="w2" pathLength="1" d="M1365 470 V560 H1500 V600"/>
-      </svg>
-      <div class="card node lead" style="left:570px;top:20px;width:500px"><div class="av" style="background:var(--lime)">EV</div><div><div class="n">Everest</div><div class="r">Lead agent &middot; talks to you</div></div></div>
-      <div class="card node ex" style="left:85px;top:300px"><div class="av" style="background:var(--teal)">OP</div><div><div class="n">Operations</div><div class="r">Executive</div></div></div>
-      <div class="card node ex" style="left:630px;top:300px"><div class="av" style="background:var(--purple)">GR</div><div><div class="n">Growth</div><div class="r">Executive</div></div></div>
-      <div class="card node ex" style="left:1175px;top:300px"><div class="av" style="background:var(--amber)">WB</div><div><div class="n">Website</div><div class="r">Executive</div></div></div>
-      <div class="chip" style="left:140px;top:600px">Reports</div><div class="chip" style="left:410px;top:600px">Follow-ups</div>
-      <div class="chip" style="left:685px;top:600px">Research</div><div class="chip" style="left:955px;top:600px">Content</div>
-      <div class="chip" style="left:1230px;top:600px">Pages</div><div class="chip" style="left:1500px;top:600px">Catalogue</div>
     </div>
   </div>
 
@@ -295,7 +339,7 @@ html,body{margin:0;width:1920px;height:1080px;overflow:hidden;background:var(--b
     </div>
   </div>
 
-  <div class="scene" id="s-t5"><div class="words" data-words="Say hello to your |digital office|"></div></div>
+  <div class="scene" id="s-t5"><div class="words" data-words="Say hello to your |virtual office|"></div></div>
 
   <!-- End card -->
   <div class="scene" id="end" style="flex-direction:column">
@@ -324,12 +368,25 @@ for (const el of $$('.words')) {
 
 // Scene timings (seconds).
 const S = {
-  stone: [0, 3.4], intro: [3.0, 5.4], name: [5.2, 8.4], t0: [8.2, 10.8], chat: [10.6, 18.8],
-  t1: [18.6, 21.4], agents: [21.2, 27.2], t2: [27.0, 29.6], decision: [29.4, 36.2],
-  t3: [36.0, 38.4], weekly: [38.2, 44.4], t4: [44.2, 46.8], editor: [46.6, 53.2],
-  t6: [53.0, 55.6], server: [55.4, 61.0], t5: [60.8, 63.6], end: [63.4, 69.0],
+  stone: [0, 3.4], intro: [3.0, 5.4], name: [5.2, 8.4], eco: [8.2, 17.6], tf: [17.4, 20.0],
+  office: [19.8, 27.0], mods: [26.8, 32.8], t0: [32.6, 35.2], chat: [35.0, 43.2],
+  t2: [43.0, 45.6], decision: [45.4, 52.2], t3: [52.0, 54.4], weekly: [54.2, 60.4],
+  t4: [60.2, 62.8], editor: [62.6, 69.2], t6: [69.0, 71.6], server: [71.4, 77.0],
+  t5: [76.8, 79.6], end: [79.4, 85.0],
 };
-const TOTAL = 69;
+const TOTAL = 85;
+
+const ROOMS = [
+  ['OP', 'Operations', 'var(--teal)', ['RP', 'FU'], ['Weekly report sent to the team', 'Two stuck tasks chased']],
+  ['SC', 'Sales and clients', 'var(--lime)', ['PL', 'QT'], ['Pipeline updated after calls', 'Three renewal proposals drafted']],
+  ['MK', 'Marketing and content', 'var(--purple)', ['CW', 'IM'], ['Case study first draft done', 'Post scheduled for 09:00']],
+  ['WB', 'Website and commerce', 'var(--amber)', ['PG', 'CT'], ['New enquiry routed to Sales', 'Services page drafted']],
+  ['RI', 'Research and intelligence', 'var(--teal)', ['MB', 'CP'], ['Competitor launch summarised', 'Morning briefing ready']],
+  ['FA', 'Finance and admin', 'var(--purple)', ['IV', 'BK'], ['Monthly figures pulled together', 'Invoice reminders drafted']],
+];
+$('#rooms').innerHTML = ROOMS.map(([a, n, c, tm]) => `<div class="room"><div class="h"><div class="av" style="background:${c}">${a}</div>${n}</div><div class="tm">${tm.map((x) => `<i>${x}</i>`).join('')}Executive and specialists</div><div class="w"><b></b><span></span></div></div>`).join('');
+const MODS = ['Desk and decisions', 'Projects and goals', 'Routines', 'Inbox and calendar', 'Clients and pipelines', 'Deliverables', 'Website and commerce', 'Intelligence', 'Company memory', 'GS Studio', 'Artifacts and builds', 'Scorecard', 'Budgets and audit', 'Connectors and skills', 'Conference room', 'On your phone'];
+$('#tiles').innerHTML = MODS.map((m) => `<div class="tile">${m}</div>`).join('');
 
 function sceneVis(el, t, [a, b], fade = .45) {
   const inn = eo(seg(t, a, a + fade)), out = 1 - eio(seg(t, b - fade, b));
@@ -364,7 +421,7 @@ window.render = function (t) {
     $('#glow').style.transform = `translateY(${(1 - p) * 300}px) scale(${.6 + .4 * p})`;
     $('#glow').style.opacity = .4 + .6 * p;
   }
-  for (const k of ['intro', 'name', 't0', 't1', 't2', 't3', 't4', 't5', 't6']) {
+  for (const k of ['intro', 'name', 'tf', 't0', 't2', 't3', 't4', 't5', 't6']) {
     const el = $('#s-' + k); const lt = sceneVis(el, t, S[k]); words(el.firstElementChild, lt);
   }
   // Chat
@@ -382,14 +439,45 @@ window.render = function (t) {
     $('#c-file').style.display = lt >= 5.9 ? 'flex' : 'none';
     rise($('#c-file'), eo(seg(lt, 5.9, 6.4)), 24);
   }
-  // Org
+  // Ecosystem story
+  let wait = null;
   {
-    const lt = sceneVis($('#s-agents'), t, S.agents);
-    const lead = $('#org .lead'); rise(lead, eo(seg(lt, .1, .7)), 50);
-    $$('#wires .w').forEach((w) => { w.style.strokeDashoffset = 1 - eio(seg(lt, .7, 1.6)); });
-    $$('#org .ex').forEach((c, i) => rise(c, eo(seg(lt, 1.3 + i * .15, 1.9 + i * .15)), 50));
-    $$('#wires .w2').forEach((w) => { w.style.strokeDashoffset = 1 - eio(seg(lt, 2.1, 3.0)); });
-    $$('#org .chip').forEach((c, i) => { const p = eo(seg(lt, 2.7 + i * .08, 3.3 + i * .08)); c.style.opacity = p; c.style.transform = `translate(-50%, ${(1 - p) * 30}px)`; });
+    const lt = sceneVis($('#s-eco'), t, S.eco);
+    const caps = [[0, 2.0], [2.0, 5.6], [5.6, 99]];
+    caps.forEach(([a, b], i) => {
+      const el = $('#cap' + (i + 1));
+      const p = Math.min(eo(seg(lt, a + .1, a + .7)), 1 - eo(seg(lt, b - .3, b)));
+      el.style.opacity = p; el.style.transform = `translateY(calc(-50% + ${(1 - p) * 30}px))`;
+      el.style.filter = p < .999 ? `blur(${(1 - p) * 10}px)` : 'none';
+    });
+    const v = $('#eco');
+    const vt = Math.min(clamp(lt - .3, 0, 99), v.duration ? v.duration - .05 : 7.4);
+    if (lt > -1 && lt < S.eco[1] - S.eco[0] + 1 && Math.abs(v.currentTime - vt) > .001) {
+      wait = new Promise((r) => { v.addEventListener('seeked', r, { once: true }); v.currentTime = vt; });
+    }
+  }
+  // Office
+  {
+    const lt = sceneVis($('#s-office'), t, S.office);
+    rise($('.olead'), eo(seg(lt, .1, .6)), 40);
+    $('.owire').style.transform = `scaleY(${eio(seg(lt, .5, .9))})`;
+    $$('#rooms .room').forEach((r, i) => {
+      rise(r, eo(seg(lt, .7 + i * .12, 1.3 + i * .12)), 40);
+      const on = lt > 1.9 + i * .65 && lt < 2.55 + i * .65;
+      r.classList.toggle('on', on);
+      r.querySelector('.w span').textContent = ROOMS[i][4][lt > 1.9 + i * .65 ? 1 : 0];
+    });
+    rise($('.ostats'), eo(seg(lt, 1.4, 2.0)), 20);
+  }
+  // Modules
+  {
+    const lt = sceneVis($('#s-mods'), t, S.mods);
+    rise($('#mods .kicker'), eo(seg(lt, .1, .5)), 20);
+    rise($('#mods h3'), eo(seg(lt, .2, .7)), 30);
+    $$('#tiles .tile').forEach((el, i) => {
+      const p = eo(seg(lt, .7 + i * .11, 1.2 + i * .11));
+      el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * 30}px) scale(${.94 + .06 * p})`;
+    });
   }
   // Server
   {
@@ -456,9 +544,10 @@ window.render = function (t) {
     rise($('#end .sub'), eo(seg(lt, .5, 1.3)), 30);
     rise($('#end .url'), eo(seg(lt, .8, 1.6)), 20);
   }
+  return wait;
 };
 window.TOTAL = TOTAL;
-window.ready = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {}))));
+window.ready = document.fonts.ready.then(() => Promise.all([...document.images].map((i) => i.decode().catch(() => {})))).then(() => new Promise((r) => { const v = $('#eco'); if (v.readyState >= 2) r(); else v.addEventListener('loadeddata', r, { once: true }); }));
 
 if (location.search.includes('play')) {
   const t0 = performance.now();

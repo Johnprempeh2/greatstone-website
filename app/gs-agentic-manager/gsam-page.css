@@ -55,3 +55,14 @@
 @media (min-width:1800px){
   .gsam-page p,.gsam-page li{font-size:1.0625rem}
 }
+
+/* Hero with the ecosystem animation (Dec 2026): copy left, the tools being pulled into one office right. */
+.gsam-hero--eco{align-items:center}
+.gsam-hero-text h1{margin-bottom:20px}
+.gsam-hero-eco{display:grid;justify-items:center;min-width:0}
+.gsam-hero-eco .dxe{justify-self:center;margin-right:0}
+.gsam-office-wrap{margin-top:clamp(24px,3vw,40px)}
+@media (min-width:960px){
+  .gsam-hero--eco{grid-template-columns:minmax(0,6fr) minmax(0,6fr)}
+  .gsam-hero-eco .dxe{justify-self:end;margin-right:-30px}
+}

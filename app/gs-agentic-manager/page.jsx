@@ -3,14 +3,15 @@ import { activeRelease } from '../release-source.js';
 import { pageMetadata } from '../page-metadata.mjs';
 import './gsam-page.css';
 import './gsam-live.css';
-import { HeroMessages, Film, InitiativeScene, TeamScene, DecisionScene, MessagesScene, MemoryScene, RecordScene } from './GsamLive.jsx';
+import { DxHeroIsland } from '../lazy-client.jsx';
+import { OfficeMap, HeroMessages, Film, InitiativeScene, TeamScene, DecisionScene, MessagesScene, MemoryScene, RecordScene } from './GsamLive.jsx';
 
 // GS Agentic Manager product page (10 Nov 2026), in code like AI Market Intelligence, so it can show real
 // screenshots of GSAM. Copy follows the GSAM draft page of the same name. The pictures are GSAM's own screens
 // with example data (its Storybook fixtures and the overnight shots), never a client's instance.
 const seo = {
   title: 'GS Agentic Manager · Greatstone International',
-  description: 'One AI agent team for the work that comes round every week: a lead agent and its executives, run from Messages, on your own server, with your people approving what matters.',
+  description: 'Your tools work alone. GS Agentic Manager brings them into one virtual office, held together by the Greatstone pillars, and puts a whole AI organisation to work on it, on your own server.',
 };
 
 export async function generateMetadata() {
@@ -100,17 +101,43 @@ const ENQUIRE = '/contact#enquire/gs-agentic-manager';
 
 // The film is rendered from tools/promo-video (see its README). /assets/* is cached as immutable, so a new cut
 // gets a new version in its file names.
-const FILM = '/assets/gsam/film/gsam-film-v1';
+const FILM = '/assets/gsam/film/gsam-film-v2';
 const FILM_SOURCES = [
   { src: `${FILM}-720.mp4`, type: 'video/mp4', media: '(max-width: 800px)' },
   { src: `${FILM}-1080.mp4`, type: 'video/mp4' },
 ];
 
+const MODULES = [
+  ['Run the work', [
+    ['Desk and decisions', 'Everything waiting for a person in one place. Approve, reject, reassign or give an instruction.'],
+    ['Projects, tasks and goals', 'Every piece of work has one owner, a full history and the goal it serves.'],
+    ['Routines and workflows', 'Work that repeats runs on a schedule, and longer jobs follow the same steps every time.'],
+    ['Inbox and calendar', 'Updates, mentions and meetings together, with what is due this week.'],
+  ]],
+  ['Clients and revenue', [
+    ['Clients and pipelines', 'Organisations, contacts and deals in pipelines you design, worked by the same agents.'],
+    ['Deliverables and cases', 'What you owe each client, and the case studies that come out of the work.'],
+    ['Website and commerce', 'Pages, products, prices, orders, quotes and enquiries. Agents draft, people approve.'],
+  ]],
+  ['Knowledge and creative', [
+    ['Intelligence', 'A daily briefing on your market, your competitors and the tools that matter.'],
+    ['Company memory', 'What the agents learn about your business is kept and used the next time.'],
+    ['GS Studio', 'Images and media made for a task or a client, and kept with the work.'],
+    ['Artifacts and builds', 'Documents, prototypes and builds the team produces, in one library.'],
+  ]],
+  ['Oversight', [
+    ['Scorecard and weekly report', 'Who finished what, what is stuck, and the week on one page.'],
+    ['Budgets and audit', 'Every agent has a monthly budget, and every action is logged.'],
+    ['Connectors and skills', 'Agents use the tools you connect, and skills such as your house style.'],
+    ['Conference room and phone', 'Talk to the whole company at once, and approve from your phone.'],
+  ]],
+];
+
 const CAPABILITIES = [
   { id: 'initiative', title: 'It takes initiative', text: 'Agents notice what is coming up, start on it and tell you what they have done.', Scene: InitiativeScene },
-  { id: 'team', title: 'A team with a lead', text: 'Everest leads. Executive agents run each area, specialists report up to them, and you hear from a few voices, not twenty.', Scene: TeamScene },
+  { id: 'team', title: 'A chain of command', text: 'Everest leads. Executive agents run each department and specialists report up to them, each with a role, a manager and a budget.', Scene: TeamScene },
   { id: 'decide', title: 'It stops where you decide', text: 'Spending, sending and publishing wait for a person. You approve in one tap and the work carries on.', Scene: DecisionScene },
-  { id: 'messages', title: 'Run it all from Messages', text: 'Ask questions, hand over work and approve in one chat. Agents bring in other agents when they need help.', Scene: MessagesScene },
+  { id: 'messages', title: 'Departments work together', text: 'Agents hand work across departments and bring in each other when they need help, and you see every step.', Scene: MessagesScene },
   { id: 'memory', title: 'It learns your business', text: 'Tell it once. Agents keep what they learn in company memory and use it the next time.', Scene: MemoryScene },
   { id: 'record', title: 'Every task on record', text: 'Each piece of work has one owner and a full history, and a weekly report shows what moved.', Scene: RecordScene },
 ];
@@ -127,34 +154,62 @@ export default async function GsAgenticManagerPage() {
   const { release } = await activeRelease();
   return <SiteFrame release={release}>
     <div className="gsam-page">
-      <section className="gsam-hero" aria-labelledby="gsam-title">
-        <div className="gsam-hero-copy">
-          <div>
-            <p className="gsam-kicker">GS Agentic Manager</p>
-            <h1 id="gsam-title">One AI agent team for the work that comes round every week</h1>
-          </div>
-          <div>
-          <p className="gsam-lead">Everest, your lead agent, runs a team of executive and specialist agents. They take the work on, report to you in Messages and stop for a person where you decide. All on your own server.</p>
+      <section className="gsam-hero gsam-hero--eco" aria-labelledby="gsam-title">
+        <div className="gsam-hero-text">
+          <p className="gsam-kicker">GS Agentic Manager</p>
+          <h1 id="gsam-title">Your tools work alone. Bring them into one office.</h1>
+          <p className="gsam-lead">Most teams run on a dozen AI assistants and business tools that never talk to each other, like a company where everyone works from home. GS Agentic Manager pulls them into one virtual office, held together by the eight Greatstone pillars, and puts a whole AI organisation to work in it.</p>
           <div className="gsam-actions">
             <a className="btn btn--primary" href={ENQUIRE}>Ask about GS Agentic Manager</a>
             <a className="btn btn--ghost" href="#film">Watch the film</a>
           </div>
-          </div>
         </div>
-        <HeroMessages />
+        <div className="gsam-hero-eco"><DxHeroIsland /></div>
+      </section>
+
+      <section className="gsam-band" aria-labelledby="gsam-office">
+        <div className="gsam-section-head">
+          <p className="gsam-kicker">The foundation</p>
+          <h2 id="gsam-office">On that foundation, a whole organisation</h2>
+          <p>An AI workforce organised like a company. Everest is the chief executive agent, executive agents run each department and specialists do the work. Your people direct it and approve what matters, and it all runs on your own server.</p>
+        </div>
+        <div className="gsam-office-wrap"><OfficeMap /></div>
+      </section>
+
+      <section className="gsam-band" aria-labelledby="gsam-runs">
+        <div className="gsam-section-head">
+          <p className="gsam-kicker">One office, every system</p>
+          <h2 id="gsam-runs">Everything an organisation runs on</h2>
+          <p>The agents do not sit on top of your tools. They work inside the same office as your clients, projects, website and numbers, so nothing has to be copied between systems.</p>
+        </div>
+        {MODULES.map(([group, items]) => <div key={group} className="gl-modules-group">
+          <h3>{group}</h3>
+          <div className="gl-modules">
+            {items.map(([t, d]) => <div key={t} className="gl-module"><h3>{t}</h3><p>{d}</p></div>)}
+          </div>
+        </div>)}
       </section>
 
       <section id="film" className="gsam-band gsam-film" aria-labelledby="gsam-film-title">
         <div className="gsam-section-head">
-          <h2 id="gsam-film-title">Work with agents like a team</h2>
-          <p>Everest and its executives work in Messages, like any colleague. Ask them questions, hand them work or bring them into a conversation. They take a job from start to finish and check in when your approval is needed.</p>
+          <h2 id="gsam-film-title">See the office at work</h2>
+          <p>A minute in the life of a virtual office: Everest and its executives take the work on, report back and stop for a person where you decide.</p>
         </div>
-        <Film poster={`${FILM}-poster.webp`} sources={FILM_SOURCES} title="GS Agentic Manager film: Everest messages a person, the agent team reports up, a decision is approved, the weekly report fills in, a website change is drafted, all on your own instance. Example data, no sound." />
+        <Film poster={`${FILM}-poster.webp`} sources={FILM_SOURCES} title="GS Agentic Manager film: the virtual office and its departments, the systems it runs on, Everest messaging a person, a decision approved, the weekly report, a website change drafted, all on your own instance. Example data, no sound." />
+      </section>
+
+      <section className="gsam-band gsam-talk" aria-labelledby="gsam-talk">
+        <div className="gsam-section-head">
+          <p className="gsam-kicker">Messages</p>
+          <h2 id="gsam-talk">Talk to it like a team</h2>
+          <p>Everest and the executives work in Messages, like any colleague. Ask them questions, hand them work or bring them into a conversation. The specialists report up through them, so you hear from a few voices, not twenty.</p>
+        </div>
+        <HeroMessages />
       </section>
 
       <section className="gsam-band" aria-labelledby="gsam-can">
         <div className="gsam-section-head">
-          <p className="gsam-kicker">What your agent team does</p>
+          <p className="gsam-kicker">How the team works</p>
           <h2 id="gsam-can">Everything you would want from a team</h2>
           <p>Give each agent its own job, and add another when the work grows. They work in parallel, hand work to each other and keep going around the clock.</p>
         </div>
