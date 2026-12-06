@@ -32,7 +32,7 @@ test('editor alias refuses a contract failure before starting Netlify', () => {
   const dir = mkdtempSync(join(tmpdir(), 'editor-guard-'));
   try {
     writeFileSync(join(dir, 'node'), '#!/bin/sh\nexit 17\n', { mode: 0o755 });
-    writeFileSync(join(dir, 'npx'), '#!/bin/sh\nprintf called > "$DEPLOY_LOG"\n', { mode: 0o755 });
+    writeFileSync(join(dir, 'netlify'), '#!/bin/sh\nprintf called > "$DEPLOY_LOG"\n', { mode: 0o755 });
     const result = spawnSync(process.execPath, [new URL('./deploy-editor-alias.mjs', import.meta.url).pathname, 'test-site'], {
       cwd: dir, encoding: 'utf8', env: { ...process.env, PATH: `${dir}:${process.env.PATH}`,
         NETLIFY_AUTH_TOKEN: 'test-token', DEPLOY_LOG: join(dir, 'deployed') } });

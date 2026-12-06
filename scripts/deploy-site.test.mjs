@@ -530,6 +530,32 @@ test('a failed editor alias step fails the train and names the step', async (t) 
   assert.doesNotMatch(await readFile(f.log, 'utf8'), /^alias /m);
 });
 
+// 6 Dec: the workflow rebuilds the editor alias in its own job, so a failed rebuild cannot fail a Deploy that worked.
+test('with EDITOR_ALIAS_JOB the public Deploy leaves the editor alias to its own job', async (t) => {
+  const f = await publicTrain(t);
+  f.env.EDITOR_ALIAS_JOB = '1';
+  const result = await f.run('prod', 'greatstone-home');
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /Editor alias step/);
+  assert.doesNotMatch(await readFile(f.log, 'utf8'), /branch:gsam-editor|^alias /m);
+});
+
+test('the editor job rebuilds only the alias, baking the release the public site serves', async (t) => {
+  const f = await publicTrain(t);
+  const { createHash } = await import('node:crypto');
+  const file = Buffer.from(JSON.stringify({ ...htmlSample, release: 7, collections: goodCatalogue }));
+  const current = { schema: 1, release: 7, key: 'releases/7.json', sha256: createHash('sha256').update(file).digest('hex'), switchedAt: '2026-12-06T17:00:00.000Z', fence: 4 };
+  await writeFile(join(f.cwd, 'bin', 'greatstone-home.json'), JSON.stringify({
+    current: Buffer.from(JSON.stringify(current)).toString('base64'), [current.key]: file.toString('base64') }));
+  const result = await f.run('editor', 'greatstone-home');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Editor alias bakes live's Content release 7/);
+  assert.equal(await readFile(f.log, 'utf8'),
+    'build --context branch:gsam-editor\nbuild site 3b1e97e6-e184-4251-badd-deed532be3ab\n' +
+    `alias 3b1e97e6-e184-4251-badd-deed532be3ab ${f.base}\n`);
+  assert.equal((await f.run('editor', 'gre3833-next-db-staging')).status, 1);
+});
+
 test('staging production and previews never touch the editor alias', async (t) => {
   const f = await fixture(t);
   git(f.cwd, 'checkout', '-q', 'main');

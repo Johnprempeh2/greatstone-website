@@ -35,9 +35,14 @@ concurrency:
 jobs:
   live:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    # 6 Dec (John): Deploys run on GSAM's PC (a runner for this repository only, labels self-hosted + gsam-pc), so they
+    # no longer wait behind GSAM's test runs for a GitHub machine. The repository variable DEPLOY_RUNNER holds the
+    # labels as JSON, e.g. ["self-hosted","gsam-pc"]; delete it to go back to GitHub's machines.
+    runs-on: ${{ fromJSON(vars.DEPLOY_RUNNER || '"ubuntu-latest"') }}
     environment: production
     timeout-minutes: 45
+    outputs:
+      sha: ${{ steps.deploy.outputs.sha }}
     env:
       GSAM_DEPLOY_TICKET: ${{ inputs.ticket }}
       GSAM_DEPLOY_PUBLIC_KEY: ${{ vars.GSAM_DEPLOY_PUBLIC_KEY }}
@@ -65,16 +70,67 @@ jobs:
           cache: 'npm'
       - name: Install
         run: npm ci --no-audit --no-fund
-      - name: Install the Netlify tool
+      # 6 Dec (John): the Netlify tool took 28 s to install on every Deploy. It is kept between runs now.
+      - name: Get the Netlify tool
         if: steps.ticket.outputs.action == 'deploy'
-        run: npm install -g netlify-cli@27.16.1
+        id: netlify-tool
+        uses: actions/cache@v4
+        with:
+          path: ~/netlify-cli
+          key: netlify-cli-27.16.1-${{ runner.os }}-node22
+      - name: Install the Netlify tool
+        if: steps.ticket.outputs.action == 'deploy' && steps.netlify-tool.outputs.cache-hit != 'true'
+        run: npm install --prefix ~/netlify-cli --no-audit --no-fund netlify-cli@27.16.1
       - name: Deploy to greatstoneint.com (checked live, put back on failure)
         if: steps.ticket.outputs.action == 'deploy'
+        id: deploy
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-        run: node scripts/deploy-site.mjs prod greatstone-home
+          EDITOR_ALIAS_JOB: '1'
+        run: |
+          export PATH="$HOME/netlify-cli/node_modules/.bin:$PATH"
+          node scripts/deploy-site.mjs prod greatstone-home
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       - name: Roll back greatstoneint.com
         if: steps.ticket.outputs.action == 'rollback'
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
         run: node scripts/deploy-site.mjs rollback greatstone-home
+
+  # The GSAM editor's copy of the site (gsam-editor alias), rebuilt after greatstoneint.com is live and checked. A
+  # separate job that may fail without failing the run: GSAM shows it as a warning (6 Dec: an out-of-memory editor
+  # check marked a Deploy that had worked as failed). It needs no ticket: it never touches the public site.
+  editor:
+    needs: live
+    if: needs.live.outputs.sha != ''
+    continue-on-error: true
+    runs-on: ${{ fromJSON(vars.DEPLOY_RUNNER || '"ubuntu-latest"') }}
+    environment: production
+    timeout-minutes: 20
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.live.outputs.sha }}
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Get the Netlify tool
+        id: netlify-tool
+        uses: actions/cache@v4
+        with:
+          path: ~/netlify-cli
+          key: netlify-cli-27.16.1-${{ runner.os }}-node22
+      - name: Install the Netlify tool
+        if: steps.netlify-tool.outputs.cache-hit != 'true'
+        run: npm install --prefix ~/netlify-cli --no-audit --no-fund netlify-cli@27.16.1
+      - name: Refresh the editor preview
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+        run: |
+          export PATH="$HOME/netlify-cli/node_modules/.bin:$PATH"
+          node scripts/deploy-site.mjs editor greatstone-home
