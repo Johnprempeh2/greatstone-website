@@ -25,16 +25,53 @@ function movement(value) {
   return compact({ rankDelta: number(value.rankDelta), scoreDelta: number(value.scoreDelta), isNew: value.isNew === true || null });
 }
 
+// The readiness checklist behind the AI assistant and tool scores: work output, integration, governance, deployment
+// choice and cost clarity, each 0, 10 or 20 (0 none, 1 partly, 2 fully met). Read from the verdict's closing
+// "20/20/20/10/20", or kept from an earlier snapshot.
+const CHECK_TAIL = /(\d{1,2})\/(\d{1,2})\/(\d{1,2})\/(\d{1,2})\/(\d{1,2})\.?\s*$/;
+export function readinessChecks(entry) {
+  if (Array.isArray(entry?.checks) && entry.checks.length === 5 && entry.checks.every((value) => [0, 1, 2].includes(value))) return entry.checks;
+  const match = typeof entry?.verdict === 'string' ? entry.verdict.match(CHECK_TAIL) : null;
+  if (!match) return null;
+  const values = match.slice(1).map(Number);
+  return values.every((value) => [0, 10, 20].includes(value)) ? values.map((value) => value / 10) : null;
+}
+
+// 6 Dec: a board entry's source must be about that entry. Cursor's checks were justified with a Grok Build pricing
+// page, so a source that names neither the entry, its maker nor its domain is not linked, and the entry's checks are
+// shown as under review instead of as fact. Independent benchmark and code hosts are fine for any entry.
+const NEUTRAL_SOURCES = /(^|\.)(artificialanalysis\.ai|github\.com|huggingface\.co)$/i;
+const ALIASES = { 'meta.com': ['fb.com', 'facebook.com', 'meta.ai'], 'x.ai': ['grok.com'], 'google.com': ['google', 'gemini'], 'kimi.com': ['moonshot'] };
+const tokens = (value) => String(value || '').toLowerCase().split(/[^a-z0-9]+/).filter((token) => token.length >= 4);
+export function sourceMatches(entry) {
+  if (entry?.review === true) return false;
+  if (!entry?.url) return true;
+  let parsed;
+  try { parsed = new URL(entry.url); } catch { return true; }
+  const host = parsed.hostname.toLowerCase();
+  const own = domain(entry.domain);
+  if (own && (host === own || host.endsWith(`.${own}`))) return true;
+  if (own && (ALIASES[own] || []).some((alias) => host.includes(alias))) return true;
+  const haystack = `${host}${parsed.pathname}`.toLowerCase();
+  const names = [...tokens(entry.name), ...tokens(entry.maker), ...tokens(own?.split('.')[0])];
+  if (names.some((token) => haystack.includes(token))) return true;
+  return NEUTRAL_SOURCES.test(host) && names.some((token) => haystack.includes(token));
+}
+
 function boardEntry(entry) {
   const name = text(entry?.name, 80);
   if (!name || !Number.isInteger(entry.rank)) return null;
   const specs = entry.specs && typeof entry.specs === 'object'
     ? compact(Object.fromEntries(SPECS.map((key) => [key, typeof entry.specs[key] === 'string' ? text(entry.specs[key], 20) : number(entry.specs[key])])))
     : {};
+  // 6 Dec (John: "not right"): the board verdicts are the analyst's scoring log ("100 held… 20/20/20/10/20"), not
+  // something a reader can use, so they no longer reach the site. Only the five readiness checks are taken from them,
+  // and a reader-facing `summary` passes through if GSAM writes one.
   return compact({
     rank: entry.rank, name, maker: text(entry.maker, 80), flagship: text(entry.flagship, 120), score: number(entry.score),
-    url: url(entry.url), domain: domain(entry.domain), verdict: text(entry.verdict), movement: movement(entry.movement),
-    specs: Object.keys(specs).length ? specs : null,
+    url: sourceMatches(entry) ? url(entry.url) : null, domain: domain(entry.domain), summary: text(entry.summary, 300),
+    movement: movement(entry.movement), checks: sourceMatches(entry) ? readinessChecks(entry) : null,
+    review: sourceMatches(entry) ? null : true, specs: Object.keys(specs).length ? specs : null,
   });
 }
 
@@ -78,14 +115,3 @@ export function publicIntelligence({ boards, briefing }) {
     movers: (sections.radar?.movers ?? []).map(mover).filter(Boolean).slice(0, 8),
   };
 }
-
-// 6 Dec: the AI assistant and tool boards are GSAM's business readiness checklist (multiples of 10), so equal scores
-// share a place, shown as "=1". The frontier models board keeps its own ranks.
-const RATED = new Set(['ai_systems', 'tools_agents']);
-// The place each entry shows: on the readiness boards an entry that ties the one above shares its place ("=1").
-export const places = (view) => view.entries.map((entry, index, all) => {
-  if (!RATED.has(view.board)) return String(entry.rank);
-  const first = all.findIndex((other) => other.score === entry.score);
-  const shared = all.filter((other) => other.score === entry.score).length > 1;
-  return `${shared ? '=' : ''}${all[first].rank}`;
-});

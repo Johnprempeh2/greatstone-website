@@ -15,11 +15,17 @@
      "score": 100,
      "url": "https://docs.mistral.ai/resources/release-notes",
      "domain": "mistral.ai",
-     "verdict": "6 Dec: 100 held. Release notes still newest 3 Dec (Vibe Slides, Workflows SDK v4); nothing on 4 to 6 Dec. Pro US$14.99, Team US$24.99 a user unchanged. 20/20/20/20/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
     },
     {
      "rank": 2,
@@ -28,11 +34,17 @@
      "score": 100,
      "url": "https://www.perplexity.ai/help-center/en/articles/10352986-enterprise-pricing-and-billing-frequently-asked-questions",
      "domain": "perplexity.ai",
-     "verdict": "6 Dec: 100 held. Changelog still newest 24 Nov; Enterprise Pro US$40 and Max US$325 a seat a month unchanged. 20/20/20/20/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
     },
     {
      "rank": 3,
@@ -41,11 +53,17 @@
      "score": 100,
      "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
      "domain": "kimi.com",
-     "verdict": "6 Dec: 100 held. Hugging Face API shows K3.1 Pro still public and ungated, last modified 25 Nov. K3.1 Pro API still US$2/US$10 per million tokens. 20/20/20/20/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
     },
     {
      "rank": 4,
@@ -54,11 +72,17 @@
      "score": 90,
      "url": "https://claude.com/changelog",
      "domain": "anthropic.com",
-     "verdict": "6 Dec: 90 held. Changelog newest still 4 Dec (Inference hooks file checks, G already 20); nothing on 5 or 6 Dec. Team US$20 yearly a seat unchanged. Hosted only, D 10. 20/20/20/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      2
+     ]
     },
     {
      "rank": 5,
@@ -67,11 +91,17 @@
      "score": 90,
      "url": "https://docs.cloud.google.com/gemini/enterprise/docs/release-notes",
      "domain": "google.com",
-     "verdict": "6 Dec: 90 held. Enterprise notes newest real entry still 4 Dec (third-party data stores GA); a 9 Dec entry is future-dated and not scored. D 10. 20/20/20/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      2
+     ]
     },
     {
      "rank": 6,
@@ -80,11 +110,17 @@
      "score": 90,
      "url": "https://openai.com/business/pricing/",
      "domain": "openai.com",
-     "verdict": "6 Dec: 90 held. Release notes have no 5 Dec entry; newest is Composer predictions GA (4 Dec), a consumer feature. Business US$20 yearly, US$25 monthly a seat. D 10. 20/20/20/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      2
+     ]
     },
     {
      "rank": 7,
@@ -93,11 +129,17 @@
      "score": 90,
      "url": "https://docs.grok.com/docs/models",
      "domain": "x.ai",
-     "verdict": "6 Dec: 90 held. Models page still lists Grok 4.7 at US$2/US$6 per million tokens, 500k context; release notes newest 19 Nov. Hosted only, D 10. 20/20/20/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      2
+     ]
     },
     {
      "rank": 8,
@@ -106,11 +148,17 @@
      "score": 90,
      "url": "https://www.microsoft.com/en-us/copilot/pricing/business",
      "domain": "microsoft.com",
-     "verdict": "6 Dec: 90 held. Release notes still newest 1 Dec. US$32.00 a user a month paid yearly unchanged; Copilot Business now shows US$18.00 first-year offer, no tier change. D 10. 20/20/20/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      2
+     ]
     },
     {
      "rank": 9,
@@ -119,11 +167,17 @@
      "score": 90,
      "url": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
      "domain": "qwen.ai",
-     "verdict": "6 Dec: 90 held. Model Studio newest still qwen4-35b-a3b (4 Dec); Hugging Face still has no Qwen4-Max weights, so the flagship stays closed and D stays 10. 20/20/20/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      2
+     ]
     },
     {
      "rank": 10,
@@ -132,11 +186,17 @@
      "score": 90,
      "url": "https://api-docs.deepseek.com/quick_start/pricing",
      "domain": "deepseek.com",
-     "verdict": "6 Dec: 90 held. Updates still newest 13 Nov; deepseek-flash US$0.30/US$1.20 at peak, half off-peak. Still no admin or audit docs, G 10. 20/20/10/20/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      1,
+      2,
+      2
+     ]
     },
     {
      "rank": 11,
@@ -145,11 +205,17 @@
      "score": 80,
      "url": "https://about.fb.com/news/2026/11/muse-now-available-in-the-uk-muse-does-the-work-you-stay-in-control/",
      "domain": "meta.com",
-     "verdict": "6 Dec: 80 held. Newest Muse item still Muse Charm (3 Dec). Meta Help Centre still lists Power plan US$20 a month with 500M tokens a week, P 20. No admin controls, G 10. 20/20/10/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      1,
+      1,
+      2
+     ]
     }
    ]
   },
@@ -166,7 +232,6 @@
      "score": 65,
      "url": "https://artificialanalysis.ai/models/claude-fable-5-2",
      "domain": "anthropic.com",
-     "verdict": "6 Dec: 65 held. AA Index v5.0.2 still 64.77 at max; AA changelog adds no Anthropic model on 4 to 6 Dec. Price 8/40 unchanged; speed 109 to 110, a rolling measurement.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -184,13 +249,12 @@
      "maker": "OpenAI",
      "flagship": "GPT-6.2 Astra (max)",
      "score": 62,
-     "url": "https://artificialanalysis.ai/models/gpt-6-2-astra",
      "domain": "openai.com",
-     "verdict": "6 Dec: 62 held. AA v5.0.2 still 62.19 at max; no new OpenAI model on AA's changelog. Price 8/40 unchanged; speed 37 to 38, a rolling measurement.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
      },
+     "review": true,
      "specs": {
       "speed": 38,
       "context": "1M",
@@ -206,7 +270,6 @@
      "score": 62,
      "url": "https://artificialanalysis.ai/models/gemini-4-neon",
      "domain": "google.com",
-     "verdict": "6 Dec: 62 held. AA v5.0.2 still 61.55 at xhigh; no new Google model on AA. Price 3/15 unchanged; speed 85 to 89, a rolling measurement.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -224,13 +287,12 @@
      "maker": "Meta",
      "flagship": "Muse Wonder Full (max)",
      "score": 50,
-     "url": "https://artificialanalysis.ai/models/muse-wonder-full",
      "domain": "meta.com",
-     "verdict": "6 Dec: 50 held. AA v5.0.2 still 49.93 at max; no newer Meta model on AA. AA still publishes no price or speed for Wonder Full, so both stay null.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
      },
+     "review": true,
      "specs": {
       "context": "1M"
      }
@@ -243,7 +305,6 @@
      "score": 47,
      "url": "https://artificialanalysis.ai/models/kimi-k3-1-pro",
      "domain": "kimi.com",
-     "verdict": "6 Dec: 47 held. AA v5.0.2 still 46.55; no newer Moonshot model on AA. MiniMax-M4 (46.70, 4 Dec) is another maker. Price 2/10 unchanged; speed 31, unchanged.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -263,7 +324,6 @@
      "score": 43,
      "url": "https://artificialanalysis.ai/models/qwen4-max",
      "domain": "qwen.ai",
-     "verdict": "6 Dec: 43 held. AA v5.0.2 still 42.79 at xhigh; Qwen4 35B A3B (24.71) stays far below Max. Price 1.5/4.5 unchanged; speed 92 to 93, a rolling measurement.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -283,7 +343,6 @@
      "score": 35,
      "url": "https://artificialanalysis.ai/models/grok-4-7",
      "domain": "x.ai",
-     "verdict": "6 Dec: 35 held. AA v5.0.2 still 35.37 at xhigh; AA now labels the maker SpaceXAI, but no newer model. Price 2/6 unchanged; speed 83, unchanged.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -303,7 +362,6 @@
      "score": 32,
      "url": "https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017",
      "domain": "deepseek.com",
-     "verdict": "6 Dec: 32 held. AA v5.0.2 still 32.40 at max; no new DeepSeek model on AA. Price 0.3/1.2 unchanged; speed 169 to 184, a rolling measurement.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -323,7 +381,6 @@
      "score": 26,
      "url": "https://artificialanalysis.ai/models/mistral-large-4",
      "domain": "mistral.ai",
-     "verdict": "6 Dec: 26 held. AA v5.0.2 still 26.12 at high; no new Mistral flagship on AA. Price 0.7/2.1 unchanged; speed 94 to 103, a rolling measurement.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -349,11 +406,17 @@
      "score": 100,
      "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.49.0",
      "domain": "openhands.dev",
-     "verdict": "6 Dec: 100 held. Stable still v1.49.0 (5 Dec); nothing newer. Teams US$500 a month with 10 users included unchanged. 20/20/20/20/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
     },
     {
      "rank": 2,
@@ -362,11 +425,17 @@
      "score": 100,
      "url": "https://kilo.ai/pricing",
      "domain": "kilo.ai",
-     "verdict": "6 Dec: 100 held. Stable still v7.8.40 (27 Nov); v7.8.43 (3 Dec) is a pre-release, not scored. Teams still US$15 a user a month. 20/20/20/20/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
     },
     {
      "rank": 3,
@@ -375,11 +444,17 @@
      "score": 100,
      "url": "https://docs.devin.ai/release-notes/overview",
      "domain": "devin.ai",
-     "verdict": "6 Dec: 100 held. Release notes newest still 4 Dec (workspace tab fix). Teams still US$80 a month for up to 100 members. 20/20/20/20/20.",
      "movement": {
       "rankDelta": 1,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
     },
     {
      "rank": 4,
@@ -388,11 +463,17 @@
      "score": 100,
      "url": "https://manus.im/team",
      "domain": "manus.im",
-     "verdict": "6 Dec: 100 held. Blog newest still 20 Nov. Team still from US$20 a seat a month with 4,000 credits a seat. 20/20/20/20/20.",
      "movement": {
       "rankDelta": 1,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
     },
     {
      "rank": 5,
@@ -401,11 +482,17 @@
      "score": 100,
      "url": "https://replit.com/blog",
      "domain": "replit.com",
-     "verdict": "6 Dec: 100 held. Blog newest is the 4 Dec CTO encryption note, not a product change. Core US$20 and Pro US$100 a month unchanged. 20/20/20/20/20.",
      "movement": {
       "rankDelta": 1,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
     },
     {
      "rank": 6,
@@ -414,24 +501,29 @@
      "score": 100,
      "url": "https://github.com/NousResearch/hermes-agent/releases",
      "domain": "nousresearch.com",
-     "verdict": "6 Dec: 100 held. Stable still v0.23.6 (2 Dec); the 4 Dec build is a canary, not scored. Plans US$0 to US$200 a month unchanged. 20/20/20/20/20.",
      "movement": {
       "rankDelta": 1,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
     },
     {
      "rank": 7,
      "name": "Cursor",
      "maker": "Anysphere",
      "score": 100,
-     "url": "https://docs.grok.com/build/agents-window/account/teams/pricing",
      "domain": "cursor.com",
-     "verdict": "6 Dec: 90 to 100, a baseline correction, not a new gain. Grok Build Teams page (last updated 24 Nov, missed before) lists US$30/US$100/US$200 seats, weekly pools and admin spend limits, so P 10 to 20. 20/20/20/20/20.",
      "movement": {
       "rankDelta": -4,
       "scoreDelta": 0
-     }
+     },
+     "review": true
     },
     {
      "rank": 8,
@@ -440,11 +532,17 @@
      "score": 90,
      "url": "https://cline.bot/cline-pass",
      "domain": "cline.bot",
-     "verdict": "6 Dec: 90 held. Stable still v4.1.28 (26 Nov). ClinePass US$9.99 a month still gives only 2 to 5x standard limits, no numeric quota, so P stays 10. 20/20/20/20/10.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      1
+     ]
     },
     {
      "rank": 9,
@@ -453,11 +551,17 @@
      "score": 90,
      "url": "https://docs.lovable.dev/changelog",
      "domain": "lovable.dev",
-     "verdict": "6 Dec: 90 held. Changelog newest still 4 Dec (per-user Looker access). Credits US$0.25 Pro, US$0.50 Business in docs. Hosted only, D 10. 20/20/20/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      2
+     ]
     },
     {
      "rank": 10,
@@ -466,11 +570,17 @@
      "score": 80,
      "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.3",
      "domain": "openclaw.ai",
-     "verdict": "6 Dec: 80 held. New v2026.10.35 extended-stable (6 Dec) brings security fixes to the October line; v2026.12.3 stays newest. No hosted route or price, D and P 10. 20/20/20/10/10.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      1
+     ]
     },
     {
      "rank": 11,
@@ -479,11 +589,17 @@
      "score": 70,
      "url": "https://github.com/sipyourdrink-ltd/bernstein/releases/tag/v4.0.4",
      "domain": "bernstein.run",
-     "verdict": "6 Dec: 70 held. New stable v4.0.4 (5 Dec) is a dependency and packaging update. Still no central admin, hosted route or price, so G, D and P stay 10. 20/20/10/10/10.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
-     }
+     },
+     "checks": [
+      2,
+      2,
+      1,
+      1,
+      1
+     ]
     }
    ]
   }
