@@ -148,5 +148,7 @@
 @media(max-width:760px){.td-story{margin-top:48px;padding:24px 20px}.td-story>div:nth-child(2){margin-top:12px}.td-range>div{padding:22px 20px}}
 @media(prefers-reduced-motion:reduce){.td-range>div,.td-arrow{transition:none}.td-range>div:hover,.td-range>div:focus-within{transform:none}}
 
-.td-hero-actions .td-pill-secondary{background:transparent;color:var(--gs-text);border:1px solid var(--gs-border)}
-.td-hero-actions .td-pill-secondary:hover{color:var(--td-lime);border-color:var(--td-lime)}
+/* The shared pill forces dark text for the lime primary action. Override it here, on a solid surface above the animated hero. */
+.td-hero-actions .td-pill-secondary{background:var(--td-palette-22);color:var(--td-text)!important;border:var(--td-size-1) solid var(--td-teal)}
+.td-hero-actions .td-pill-secondary:hover{border-color:var(--td-lime)}
+.td-hero-actions .td-pill-secondary:focus-visible{outline:2px solid var(--td-teal);outline-offset:3px}
