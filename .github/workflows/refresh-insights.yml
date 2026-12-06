@@ -17,6 +17,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write # to start CI on the pushed commit (GRE-7600)
 
 jobs:
   refresh:
@@ -60,6 +61,7 @@ jobs:
       - name: Check it
         run: node --test next-proof/intelligence-public.test.mjs next-proof/landing-insights.test.mjs
       - name: Commit to main if it changed
+        id: commit
         run: |
           set -euo pipefail
           git add next-proof/data/intelligence-snapshot.json public/assets/intel/news
@@ -68,3 +70,15 @@ jobs:
           git -c user.name='Greatstone Insights' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -q -m "Insights: GSAM's leaderboards and briefing of $day" -m "Automatic daily refresh (.github/workflows/refresh-insights.yml)."
           git push origin HEAD:main
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      # A push made with the built-in token starts no workflows, so CI would never check this commit. A dispatch made
+      # with it does, so start CI on main (now this commit) by hand (GRE-7600).
+      - name: Run CI on the new commit
+        if: steps.commit.outputs.sha != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
+            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/dispatches" -d '{"ref":"main"}'
+          echo "CI started on main for ${{ steps.commit.outputs.sha }}."
