@@ -1,12 +1,8 @@
 // GRE-7002: the payload for the owner importer's test-client-reset mode, for a site whose write role only a deploy
 // has (gre3833-next-db-staging). It does the Stripe test-mode half of the reset here (found again by metadata, so a
 // second run makes nothing new) and writes { passwordHash, billing } to a new file in run scratch, mode 0600.
-// Submit that one file for both the dry run and the apply, so their hashes match:
-//
-//   TEST_CLIENT_PASSWORD=<16+ chars> TEST_CLIENT_STRIPE_KEY=<sk_test_ or rk_test_ key> \
-//     node scripts/reset-test-client-payload.mjs --out "$GSAM_RUN_SCRATCH_DIR/test-client-reset.json"
-//   node scripts/owner-import-run.mjs submit --site gre3833-next-db-staging --mode test-client-reset \
-//     --action dry-run --input "$GSAM_RUN_SCRATCH_DIR/test-client-reset.json"   (then --action apply)
+// Step 1 of `npm run test-client:reset -- --target staging` (scripts/reset-test-client-run.mjs), which runs the
+// whole reset; run that, not this file by hand.
 //
 // Prints the Stripe object ids only; never the password, its hash or the key.
 import { realpathSync, writeFileSync } from 'node:fs';
