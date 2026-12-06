@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The daily Insights refresh pushes with the built-in token, which starts no push run, so it starts this one (GRE-7600).
+  workflow_dispatch: {}
 
 jobs:
   build-test:

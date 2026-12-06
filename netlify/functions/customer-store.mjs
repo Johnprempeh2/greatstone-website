@@ -7,7 +7,10 @@ const json = (body, status = 200) => new Response(JSON.stringify(body), { status
 const OPS = new Set(['ensure', 'profile', 'members', 'engagements', 'invite-requests', 'request-invite', 'order-keys', 'orders', 'org-orders', 'quotes', 'org-quotes', 'invoice', 'update-profile', 'update-company']);
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 // pg returns BIGINT as text; the existing store calculations expect safe JavaScript numbers.
-function moneyNumbers(value) {
+// pg returns timestamps as Date objects: pass them through untouched so JSON keeps the ISO string
+// (walking a Date's entries turned every placed_at and created_at into {}, GRE-7593).
+export function moneyNumbers(value) {
+  if (value instanceof Date) return value;
   if (Array.isArray(value)) return value.map(moneyNumbers);
   if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([key, item]) => {
     if (key.endsWith('_minor') && typeof item === 'string' && Number.isSafeInteger(Number(item))) return [key, Number(item)];

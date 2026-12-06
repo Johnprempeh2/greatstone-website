@@ -134,6 +134,8 @@ export const fmtMoney = (minor, currency) =>
     : new Intl.NumberFormat('en-GB', { style: 'currency', currency: currency || 'GBP' }).format(minor / 100);
 export const fmtFrom = (minor, currency) =>
   minor == null ? 'Price on application' : 'from ' + fmtMoney(minor, currency);
+// The invoice states the 20% rate only when VAT was charged; "VAT (20%) £0.00" is a false statement (GRE-7593).
+export const vatLabel = (vatMinor) => (vatMinor > 0 ? 'VAT (20%)' : 'VAT');
 
 /** schema.org Offer for a priced offering: the currency the shop shows (not the stored USD), and the from price
  * when there is one. A POA offering keeps currency and availability only. */

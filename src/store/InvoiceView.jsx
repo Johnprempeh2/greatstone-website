@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { BRAND_TAGLINE } from '../lib/brand.mjs';
 import { customerStore } from './customer-store-api.mjs';
-import { fmtMoney } from '../lib/pricing.mjs';
+import { fmtMoney, vatLabel } from '../lib/pricing.mjs';
 import './store.css';
 
 // Card orders store the raw Stripe session id (cs_test_/cs_live_…) as their reference; the email
@@ -77,7 +77,7 @@ export default function InvoiceView({ orderId }) {
           </tbody>
           <tfoot>
             <tr><th scope="row" colSpan="3">Subtotal (ex VAT)</th><td>{fmtMoney(order.subtotal_minor, cur)}</td></tr>
-            <tr><th scope="row" colSpan="3">VAT (20%)</th><td>{fmtMoney(vat, cur)}</td></tr>
+            <tr><th scope="row" colSpan="3">{vatLabel(vat)}</th><td>{fmtMoney(vat, cur)}</td></tr>
             <tr className="inv-total"><th scope="row" colSpan="3">Total</th><td>{fmtMoney(order.total_minor, cur)}</td></tr>
             {order.refunded_minor > 0 && <tr className="inv-refund"><th scope="row" colSpan="3">Refunded</th><td>−{fmtMoney(order.refunded_minor, cur)}</td></tr>}
           </tfoot>

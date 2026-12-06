@@ -10,6 +10,18 @@ export async function getSession() {
   return data?.session ? { ...data.session, user: data.user } : null;
 }
 
+// getSession() reads a failed check (429, 5xx) as signed out, and throws when the request fails. This keeps "could
+// not check" apart, as { session: null, error } (GRE-7592).
+export async function checkSession() {
+  try {
+    const { data, error } = await authClient.getSession();
+    if (error) return { session: null, error };
+    return { session: data?.session ? { ...data.session, user: data.user } : null, error: null };
+  } catch (error) {
+    return { session: null, error };
+  }
+}
+
 export function onAuth(callback) {
   if (typeof window === 'undefined') return { data: { subscription: { unsubscribe() {} } } };
   let active = true;
