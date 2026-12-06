@@ -599,12 +599,15 @@ async function prepareNext(tree, target) {
 // GSAM's editor overlays its draft on the release it is built with. That was the checked-in proof release (1),
 // so the alias showed old words under the draft (8 Nov). It now bakes staging's current content release in,
 // checked against its sha256, so the editor shows what staging serves. Media still come from greatstone-home's store.
-async function bakeStagingContent(target) {
-  const staged = await contentRelease(stagingSite);
-  if (!staged) { console.log('Editor alias: staging has no content release, keeping the checked-in proof release'); return; }
-  const file = await (await contentStore(stagingSite)).get(staged.key);
+// 6 Dec: staging now runs on GSAM's PC, so staging's Netlify store is no longer kept current. The editor job that
+// follows a Deploy (mode `editor`) bakes the content release the public site has just taken instead.
+async function bakeStagingContent(target, from = stagingSite) {
+  const who = from === stagingSite ? 'staging' : 'live';
+  const staged = await contentRelease(from);
+  if (!staged) { console.log(`Editor alias: ${who} has no content release, keeping the checked-in proof release`); return; }
+  const file = await (await contentStore(from)).get(staged.key);
   if (!file || createHash('sha256').update(file).digest('hex') !== staged.sha256)
-    throw new Error(`editor alias: staging's ${contentLine(staged)} is missing or does not match its sha256`);
+    throw new Error(`editor alias: ${who}'s ${contentLine(staged)} is missing or does not match its sha256`);
   // The engine bakes only schema 1 or a parsed snapshot: the raw schema 2 file failed the editor build
   // with "Invalid baked release: R2 Unsupported schema 2" (GRE-4720), so it is parsed as staging reads it.
   const published = JSON.parse(file.toString('utf8'));
@@ -613,10 +616,10 @@ async function bakeStagingContent(target) {
   if (parsed.refused) throw new Error(`editor alias: staging's ${contentLine(staged)} is refused: ${parsed.refused.message}`);
   await mkdir(join(target, 'next-proof/data'), { recursive: true });
   await writeFile(join(target, 'next-proof/data/release.json'), JSON.stringify(parsed.release));
-  console.log(`Editor alias bakes staging's ${contentLine(staged)}`);
+  console.log(`Editor alias bakes ${who}'s ${contentLine(staged)}`);
 }
 
-async function deployEditorAlias(sha) {
+async function deployEditorAlias(sha, bakeFrom = stagingSite) {
   const dir = await mkdtemp(join(tmpdir(), 'gsam-editor-'));
   const home = sites.get('greatstone-home');
   const env = { ...process.env, GSAM_ENGINE_COMMIT: sha, NETLIFY_SITE_ID: home };
@@ -629,7 +632,7 @@ async function deployEditorAlias(sha) {
   try {
     for (const [name, bin, args, cwd] of steps) {
       console.log(`Editor alias step "${name}" at ${sha}`);
-      if (name === 'install') await bakeStagingContent(join(dir, 'editor'));
+      if (name === 'install') await bakeStagingContent(join(dir, 'editor'), bakeFrom);
       const result = spawnSync(bin, args, { stdio: 'inherit', cwd, env });
       if (result.error || result.status !== 0)
         throw new Error(`${site} production is live; only the editor alias failed, at step "${name}" ` +
@@ -688,12 +691,18 @@ async function main() {
     await checkStagedRelease(await contentRelease(stagingSite));
     return;
   }
-  if (!['preview', 'prod', 'refresh', 'staging', 'rehearse'].includes(mode) || !sites.has(site)) throw new Error('usage: npm run deploy:preview|deploy:prod|deploy:staging|deploy:rehearse -- <allowed site> [PR number], or deploy-site.mjs content, or deploy-site.mjs check greatstone-home');
+  if (!['preview', 'prod', 'refresh', 'staging', 'rehearse', 'editor'].includes(mode) || !sites.has(site)) throw new Error('usage: npm run deploy:preview|deploy:prod|deploy:staging|deploy:rehearse -- <allowed site> [PR number], or deploy-site.mjs content, or deploy-site.mjs check greatstone-home');
   if ((mode === 'staging' || mode === 'rehearse') && site !== stagingSite) throw new Error(`${mode} deploys only ${stagingSite}`);
   command('node', ['contracts/check.mjs', '--site-speaks', String(SITE_CONTRACT)]);
   if (command('git', ['status', '--porcelain'])) throw new Error('deploy requires a clean checkout');
   const sha = command('git', ['rev-parse', 'HEAD']);
   if (mode === 'refresh') return refreshStaging(sha);
+  // The editor job of deploy-production.yml (6 Dec): runs after the live job, apart from it, so a failed editor
+  // rebuild is a warning on a Deploy that worked, not a failed Deploy. It changes only the gsam-editor alias.
+  if (mode === 'editor') {
+    if (site !== 'greatstone-home') throw new Error('editor builds only the greatstone-home editor alias');
+    return deployEditorAlias(sha, 'greatstone-home');
+  }
   // Staging takes main with no card; it never touches the public site or its database.
   if ((mode === 'staging' || mode === 'rehearse') && !onMain(sha)) throw new Error(`${mode} requires main (or a detached HEAD at origin main)`);
   // Content waiting: the staging watch's task names the release GSAM published (GSAM_CONTENT_RELEASE), and the
@@ -735,7 +744,8 @@ async function main() {
   // The alias keeps its own deploy history, so it ships even when the public upload was skipped.
   // Only the public deploy (the weekly train and John's Deploy) rebuilds it, baking staging's release then. It used to
   // follow every staging upload too: 112 rebuilds on 8 Nov, a full Next build each (John, 12 Nov: cut the waste).
-  if (mode === 'prod' && site === 'greatstone-home') await deployEditorAlias(sha);
+  // EDITOR_ALIAS_JOB=1: deploy-production.yml rebuilds the alias in its own job after this one.
+  if (mode === 'prod' && site === 'greatstone-home' && process.env.EDITOR_ALIAS_JOB !== '1') await deployEditorAlias(sha);
 }
 
 main().catch((error) => { console.error(error.message); process.exitCode = 1; });

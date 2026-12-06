@@ -65,7 +65,8 @@ async function main() {
     if (!process.env.NETLIFY_AUTH_TOKEN) throw new Error('NETLIFY_AUTH_TOKEN is required');
     const config = await readFile('netlify.toml', 'utf8');
     if (!config.includes(`GSAM_EDITOR_SITE_ID = "${EDITOR_SITE_ID}"`)) throw new Error('Editor build config has the wrong GSAM site ID');
-    const result = spawnSync('npx', ['--yes', 'netlify-cli', 'deploy', '--alias', 'gsam-editor', '--no-build', '--dir', '.netlify/static', '--site', site], { stdio: 'inherit' });
+    // The Netlify tool the workflow installed (and caches), not a fresh `npx netlify-cli` download each Deploy.
+    const result = spawnSync('netlify', ['deploy', '--alias', 'gsam-editor', '--no-build', '--dir', '.netlify/static', '--site', site], { stdio: 'inherit' });
     if (result.error) throw result.error;
     if (result.status !== 0) throw new Error(`Netlify alias deploy failed (${result.status})`);
   }
