@@ -4,7 +4,9 @@
 // only: the company comes from the account and the email from the token, never from this page.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { portalStore } from './portal-store-api.mjs';
-import { getCustomerProfile, isCustomer, signOut, getSession, onAuth } from '../store/customerAuth.mjs';
+import { isCustomer, signOut, checkSession, onAuth } from '../store/customerAuth.mjs';
+import { customerStore } from '../store/customer-store-api.mjs';
+import { loadPortalAccount, nextPortalAccount } from './portal-account.mjs';
 import { AuthGate } from '../store/AccountDashboard.jsx';
 import DocumentView, { PrivacyNote } from './DocumentView.jsx';
 import ActionPanel from './ActionPanel.jsx';
@@ -22,17 +24,23 @@ import '../store/store.css';
 import '../store/admin.css';
 import './portal.css';
 
-export default function Portal({ route }) {
-  const [session, setSession] = useState(undefined);
-  const [profile, setProfile] = useState(undefined);
-  useEffect(() => {
-    getSession().then((s) => setSession(s || null));
-    const { data } = onAuth((s) => setSession(s || null));
-    return () => data?.subscription?.unsubscribe?.();
-  }, []);
-  useEffect(() => { if (session) getCustomerProfile().then((p) => setProfile(p || null)); else setProfile(undefined); }, [session]);
+const accountDeps = { checkSession, loadProfile: () => customerStore('profile') };
 
-  if (session === undefined || (session && profile === undefined)) return <div className="ca-wrap pt-wrap"><div className="ca-center pt-hold">Checking…</div></div>;
+export default function Portal({ route }) {
+  // undefined while checking; then { session: null }, { session, profile } or { error } (GRE-7592)
+  const [account, setAccount] = useState(undefined);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    const load = () => loadPortalAccount(accountDeps).then((next) => { if (active) setAccount((prev) => nextPortalAccount(prev, next)); });
+    load();
+    const { data } = onAuth(load);
+    return () => { active = false; data?.subscription?.unsubscribe?.(); };
+  }, [attempt]);
+
+  if (account === undefined) return <div className="ca-wrap pt-wrap"><div className="ca-center pt-hold">Checking…</div></div>;
+  if (account.error) return <div className="ca-wrap pt-wrap"><LoadFailed onRetry={() => { setAccount(undefined); setAttempt((n) => n + 1); }} /></div>;
+  const { session, profile } = account;
   if (!session) return <AuthGate />;
   if (!isCustomer(profile)) return (
     <div className="ca-wrap pt-wrap"><div className="ca-center">
