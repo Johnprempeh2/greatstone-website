@@ -42,8 +42,8 @@ for (let i = 0; i < n; i++) {
   await page.screenshot({ path: join(frames, `f${String(i).padStart(5, '0')}.png`), type: 'png' });
   if (i % 150 === 0) console.log(`frame ${i}/${n}`);
 }
-// Poster: the tools pulled into one office (the film sits in the page hero, so the poster tells the story).
-await page.evaluate((t) => window.render(t), Number(args.poster || 13.4));
+// Poster: the tools in one office inside the full pillar ring (the film sits in the page hero, so the poster tells the story).
+await page.evaluate((t) => window.render(t), Number(args.poster || 16.5));
 await page.screenshot({ path: join(frames, 'poster.png'), type: 'png' });
 await browser.close();
 
