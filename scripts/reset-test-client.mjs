@@ -116,8 +116,7 @@ export async function preflight(client) {
   if (clashes.length) fail(`${clashes.map((c) => c.what).join(', ')} is outside the test client`);
 }
 
-async function seedPeople(client, password) {
-  const hash = await hashPassword(password);
+async function seedPeople(client, hash) {
   await client.query(`INSERT INTO customers (id, org_id, slug, name, domain, notes, metadata, is_test_client)
     VALUES ($1, $2, $3, $4, $5, 'TEST DATA: reset by scripts/reset-test-client.mjs (GRE-2645).', '{"test_client": true}', true)
     ON CONFLICT (id) DO UPDATE SET name = EXCLUDED.name, domain = EXCLUDED.domain, notes = EXCLUDED.notes,
@@ -247,29 +246,43 @@ async function seedCommerce(client, billing) {
     VALUES ($1, $2, 'Deep Dive (TEST DATA)', 1, $3, $3, 'GBP')`, [ORG, order.id, TOTAL_MINOR]);
 }
 
+// The database half of the reset, inside a transaction the caller opened. Stripe is the caller's: billing is the
+// { customer, invoice, paymentIntent } it found or made, and passwordHash is Better Auth's hashPassword output.
+// The staging owner-import function runs this as netlifydb_owner (test-client-reset mode, GRE-7002).
+export async function applyTestClientReset(client, { passwordHash, billing }) {
+  await preflight(client);
+  const before = await fingerprint(client);
+  await seedPeople(client, passwordHash);
+  await seedRound(client);
+  await seedDeepDive(client);
+  await seedDeliverables(client);
+  await seedCommerce(client, billing);
+  if (await fingerprint(client) !== before) throw new Error('Refused: the reset changed rows outside the test client');
+  return { customerId, staff: staff.length, clients: clients.length, round: IDS.round };
+}
+
 export async function resetTestClient({ client, password, stripe }) {
   assertStripeTestKey(stripe?.key);
   let billing;
+  let out;
   await client.query('BEGIN');
   try {
     await preflight(client);
-    const before = await fingerprint(client);
     // After the database checks pass, so a refused reset writes nothing to Stripe either.
-    billing = await ensureStripeTestBilling({ key: stripe.key, fetchImpl: stripe.fetchImpl, buyer: {
-      customerId, email: clients[0].email, name: contract.customer.name,
-    }, invoice: { reference: REFERENCES.invoice, amountMinor: TOTAL_MINOR, currency: 'gbp', description: 'Deep Dive (TEST DATA)' } });
-    await seedPeople(client, password);
-    await seedRound(client);
-    await seedDeepDive(client);
-    await seedDeliverables(client);
-    await seedCommerce(client, billing);
-    if (await fingerprint(client) !== before) throw new Error('Refused: the reset changed rows outside the test client');
+    billing = await ensureTestClientBilling(stripe);
+    out = await applyTestClientReset(client, { passwordHash: await hashPassword(password), billing });
     await client.query('COMMIT');
   } catch (error) {
     await client.query('ROLLBACK');
     throw error;
   }
-  return { customerId, staff: staff.length, clients: clients.length, round: IDS.round, stripe: billing };
+  return { ...out, stripe: billing };
+}
+
+export function ensureTestClientBilling(stripe) {
+  return ensureStripeTestBilling({ key: stripe.key, fetchImpl: stripe.fetchImpl, buyer: {
+    customerId, email: clients[0].email, name: contract.customer.name,
+  }, invoice: { reference: REFERENCES.invoice, amountMinor: TOTAL_MINOR, currency: 'gbp', description: 'Deep Dive (TEST DATA)' } });
 }
 
 if (process.argv[1] && import.meta.url === new URL(`file://${process.argv[1]}`).href) {
