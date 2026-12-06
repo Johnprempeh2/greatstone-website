@@ -136,7 +136,9 @@ export default function Header({ order, pages, navigation, current, query, onSea
   const q = (query || '').trim().toLowerCase();
   // nav is driven by the editable CMS navigation tree (state.navigation); public sees only published
   // pages, editors see everything, and a blank tree falls back to page order so the bar is never empty.
-  const navModel = buildNavModel(navigation, order, pages, canEdit, q, onShop ? { kind: 'shop', label: 'Products', onSelect: onShop } : null);
+  const [shortcut, setShortcut] = useState('');
+  useEffect(() => { setShortcut(/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl+K'); }, []);
+  const navModel = buildNavModel(navigation, order, pages, canEdit, q, onShop ? { kind: 'shop', label: 'Software catalogue', onSelect: onShop } : null);
   // the persistent CTA lands on the Contact / booking page (form + one-click Calendly) instead of
   // jumping straight to Calendly. Keep the GA4 value (book_deep_dive) stable so history doesn't fragment.
   const goBook = (where) => { track('cta_click', { cta: 'book_deep_dive', cta_location: where }); onNavigate(BOOK_PAGE); };
@@ -254,7 +256,7 @@ export default function Header({ order, pages, navigation, current, query, onSea
                   <div key={'g' + i} className="gs-navmenu-section" role="presentation">
                     <span className="gs-navmenu-grouplabel" aria-hidden="true">{it.label}</span>
                     {it.members.map((m) => m.kind === 'shop'
-                      ? <button key="shop" role="menuitem" className={'gs-navmenu-item is-sub' + (shopActive ? ' is-active' : '')} onClick={() => { m.onSelect(); setMenuOpen(false); }}>Products</button>
+                      ? <button key="shop" role="menuitem" className={'gs-navmenu-item is-sub' + (shopActive ? ' is-active' : '')} onClick={() => { m.onSelect(); setMenuOpen(false); }}>{m.label}</button>
                       : menuLeaf(m, true))}
                   </div>
                 ) : menuLeaf(it, false))}
@@ -287,8 +289,8 @@ export default function Header({ order, pages, navigation, current, query, onSea
         )}
         {/* the inline page-search input was redundant with the ⌘K command palette; removing it frees the
             row so the nav stays inline on desktop. ⌘K remains the search affordance. */}
-        <button className="gs-cmdbtn" onClick={onCommand} title="Command palette (⌘K)" aria-label="⌘K Search and commands">
-          <Search /><kbd>⌘K</kbd>
+        <button className="gs-cmdbtn" onClick={onCommand} title={shortcut ? 'Search (' + shortcut + ')' : 'Search'} aria-label="Search">
+          <Search />{shortcut && <kbd aria-hidden="true">{shortcut}</kbd>}
         </button>
 
         {user ? (

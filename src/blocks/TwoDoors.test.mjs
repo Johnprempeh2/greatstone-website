@@ -195,7 +195,7 @@ test('story: client logos are one row of dark tiles that flows without end (GRE-
     assert.equal(marquee.querySelectorAll('li').length, 0, 'no orphan list items (axe listitem)');
     assert.equal(marquee.querySelectorAll('[data-carousel-dot],[data-carousel-prev],[data-carousel-next]').length, 0, 'no stepping controls: the row flows');
     assert.equal(marquee.querySelector('[data-carousel-pause]').getAttribute('aria-pressed'), 'false');
-    assert.equal(marquee.querySelector('.td-clients-viewport').getAttribute('tabindex'), '0', 'focus holds the row for keyboard visitors');
+    assert.equal(marquee.querySelector('.td-clients-mask').getAttribute('tabindex'), '0', 'focus reaches the scroll container itself and pauses the row');
     assert.equal(dom.document.querySelector('.td-clients-slide'), null, 'the old slides are gone');
   } finally {
     await vite.close();

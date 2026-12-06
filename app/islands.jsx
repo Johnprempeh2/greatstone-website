@@ -2,6 +2,7 @@
 
 // GRE-3777: the browser islands of schema 2 (HTML) pages. Each one reuses the component the block site
 // already runs, configured only by the props next-proof/islands.mjs accepted from the page HTML.
+import { shopSearchAction } from '../src/lib/shop-search.mjs';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { usePathname, useRouter } from 'next/navigation';
@@ -115,20 +116,22 @@ export function SiteSearch({ links = [] }) {
   const router = useRouter();
   const pathname = usePathname() || '/';
   const [open, setOpen] = useState(false);
+  const [shortcut, setShortcut] = useState('');
   useEffect(() => {
+    setShortcut(/Mac|iPhone|iPad/.test(navigator.platform) ? '⌘K' : 'Ctrl+K');
     const onKey = (event) => { if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') { event.preventDefault(); setOpen((value) => !value); } };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
   }, []);
   const commands = useMemo(() => [
     ...links.map((link) => ({ id: `go-${link.href}`, group: 'Go to', label: link.label, hint: link.href === pathname ? 'current' : '', run: () => router.push(link.href) })),
-    { id: 'go-shop', group: 'Go to', label: 'Products', hint: 'storefront', run: () => router.push('/shop') },
+    { id: 'go-shop', group: 'Go to', label: 'Software catalogue', hint: 'products and licences', run: () => router.push('/shop') },
     { id: 'go-account', group: 'Go to', label: 'Your account', run: () => router.push('/account') },
     { id: 'go-org', group: 'Go to', label: 'Your organisation', run: () => router.push('/org') },
   ], [links, pathname, router]);
   return <>
-    <button type="button" className="gs-cmdbtn" onClick={() => setOpen(true)} title="Command palette (⌘K)" aria-label="⌘K Search and commands"><Search /><kbd>⌘K</kbd></button>
-    {open && createPortal(<CommandPalette open={open} onClose={() => setOpen(false)} commands={commands} placeholder="Search pages" label="Search the site" />, document.body)}
+    <button type="button" className="gs-cmdbtn" onClick={() => setOpen(true)} title={shortcut ? 'Search (' + shortcut + ')' : 'Search'} aria-label="Search"><Search />{shortcut && <kbd aria-hidden="true">{shortcut}</kbd>}</button>
+    {open && createPortal(<CommandPalette open={open} onClose={() => setOpen(false)} commands={commands} placeholder="Search pages or software" label="Search the site" queryAction={(query) => shopSearchAction(query, (href) => router.push(href))} />, document.body)}
   </>;
 }
 

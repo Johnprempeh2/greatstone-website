@@ -2,6 +2,7 @@
 // footer are HTML documents too) with one site stylesheet. Every document is sanitised here, at render
 // time, and becomes React elements; no HTML string reaches the browser unescaped.
 import { createElement } from 'react';
+import { BOOKING_URL } from '../src/lib/booking.js';
 import { sanitiseHtml } from '../next-proof/html-sanitiser.mjs';
 import { sanitiseCss } from '../next-proof/css-sanitiser.mjs';
 import { ISLANDS, islandPlaceholderCss } from '../next-proof/islands.mjs';
@@ -57,7 +58,22 @@ function toReact(nodes, context, path = 'n') {
         ? createElement('div', { key, 'data-gs-island': node.name, 'data-gs-island-label': island.label, style: { display: 'contents' } }, rendered)
         : rendered;
     }
-    return createElement(node.tag, { key, ...reactProps(node.attributes) }, node.children.length ? toReact(node.children, context, key) : undefined);
+    const attrs = node.attributes;
+    if (context.footerLinks && node.tag === 'a' && attrs.href === '/gs-agentic-manager') {
+      if (context.footerLinks.has(attrs.href)) return null;
+      context.footerLinks.add(attrs.href);
+    }
+    const oldShopLabel = context.inChrome && node.tag === 'a' && attrs.href === '/shop'
+      && node.children.length === 1 && node.children[0].type === 'text' && node.children[0].value.trim() === 'Products';
+    const children = oldShopLabel ? ['Software catalogue'] : node.children.length ? toReact(node.children, context, key) : [];
+    if (context.contactHero && node.attributes.class?.split(/\s+/).includes('b-hero-inner')) {
+      children.push(<nav className="gs-contact-shortcuts" aria-label="Contact options" key="contact-options">
+        <a className="b-cta" href={BOOKING_URL}>Book a conversation</a>
+        <a className="b-cta ghost" href="#enquiry">Send an enquiry</a>
+      </nav>);
+    }
+    const bookingLink = context.contactHero && node.tag === 'a' && attrs.href === '#book';
+    return createElement(node.tag, { key, ...reactProps(attrs), ...(bookingLink ? { href: BOOKING_URL } : {}) }, children.length ? children : undefined);
   });
 }
 
@@ -75,7 +91,7 @@ function islandElement(node, island, context, key) {
   const { blockId, ...props } = node.props;
   const frozen = blockId && Object.hasOwn(formBlocks, blockId) ? formBlocks[blockId] : {};
   return <IslandBlock key={key} type={island.block}
-    props={withReleaseServices(island.block, { ...frozen, ...props, id: `island-${key.replace(/\./g, '-')}` }, context.services)}
+    props={withReleaseServices(island.block, { ...frozen, ...props, ...(island.block === 'BookDeepDive' && context.pageSlug === 'contact' ? { bookingHref: BOOKING_URL } : {}), id: `island-${key.replace(/\./g, '-')}` }, context.services)}
     pageSlug={context.pageSlug} forms={context.forms} pagePaths={context.pagePaths} />;
 }
 
@@ -93,8 +109,9 @@ export default function HtmlPage({ page, release, placeholders = false, markIsla
     pagePaths: release.pages.map((item) => item.path), removed: [], release, placeholders, markIslands };
   const site = sanitiseCss(release.stylesheet, { media: release.media, fontFace: true });
   context.removed.push(...site.removed.map((item) => `stylesheet: ${item}`));
-  const chrome = Object.fromEntries(CHROME_KEYS.map((key) => [key, region(release.chrome?.[key], key, context)]));
-  const body = region(page, 'page', context);
+  const chrome = Object.fromEntries(CHROME_KEYS.map((key) => [key, region(release.chrome?.[key], key, { ...context, inChrome: !placeholders && !markIslands,
+    footerLinks: key === 'footer' && !placeholders && !markIslands ? new Set() : null })]));
+  const body = region(page, 'page', { ...context, contactHero: page.path === '/contact' && !placeholders && !markIslands });
   if (context.removed.length) console.warn(`[html-page] release ${release.release.number} ${page.path}: removed ${context.removed.join(', ')}`);
   const shared = linkedCss && !placeholders && !markIslands ? sharedReleaseCss(release) : null;
   const css = (shared ? [body.css] : [site.css, placeholders ? islandPlaceholderCss() : '', ...CHROME_KEYS.map((key) => chrome[key].css), body.css]).filter(Boolean).join('\n');
@@ -105,11 +122,12 @@ export default function HtmlPage({ page, release, placeholders = false, markIsla
     {shared?.css && <link rel="stylesheet" href={siteCssPath(shared.hash)} />}
     {css && <style dangerouslySetInnerHTML={{ __html: css }} />}
     {faq && <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: faq }} />}
+    {!placeholders && !markIslands && <a className="gs-skip" href="#gs-main">Skip to content</a>}
     <Region scope="header">{chrome.header.children}</Region>
     <Region scope="nav">{chrome.nav.children}</Region>
     {/* GSAM edits a page as <main id="gs-page">, so the page agent writes its CSS as `#gs-page …`. This wrapper
         makes those selectors match here too; without it every agent layout (a carousel row) fell back to stacking. */}
-    <Region scope="page" as="main" attributes={{ 'data-org-id': release.orgId, 'data-release': release.release.number }}><div id="gs-page" style={{ display: 'contents' }}>{body.children}</div></Region>
+    <Region scope="page" as="main" attributes={{ id: 'gs-main', tabIndex: -1, 'data-org-id': release.orgId, 'data-release': release.release.number }}><div id="gs-page" style={{ display: 'contents' }}>{body.children}</div></Region>
     <Region scope="footer">{chrome.footer.children}</Region>
     {!placeholders && <HtmlBehaviours path={page.path} title={page.title} />}
   </>;

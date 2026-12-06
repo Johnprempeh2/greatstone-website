@@ -1088,3 +1088,6 @@ button.gs-ov-tile:hover{border-color:var(--gs-border);background:rgba(255,255,25
 .gs-tour-skip:focus-visible,.gs-tour-card:focus-visible{outline:2px solid var(--gs-accent,#c8ff00);outline-offset:2px}
 .gs-tour-nav{display:inline-flex;gap:8px}
 @media(prefers-reduced-motion:reduce){.gs-tour-spot,.gs-tour-card{animation:none;transition:none}}
+
+.gs-contact-shortcuts{display:flex;flex-wrap:wrap;gap:12px;margin-top:20px}
+#gs-main :is(#book,#enquiry){scroll-margin-top:6rem}

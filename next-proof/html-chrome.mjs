@@ -50,7 +50,7 @@ export function exportHeader(document, site) {
   if (!source) return null;
   const header = source.cloneNode(true);
   const hrefFor = (slug) => site.paths[slug] || '/';
-  const navModel = buildNavModel(site.navigation, site.order, site.pages, false, '', { kind: 'shop', label: 'Products', href: '/shop' });
+  const navModel = buildNavModel(site.navigation, site.order, site.pages, false, '', { kind: 'shop', label: 'Software catalogue', href: '/shop' });
   const { leaves, pinnedMore } = headerLeaves(navModel);
   const bookLabel = header.querySelector('.gs-book')?.textContent || '';
 
