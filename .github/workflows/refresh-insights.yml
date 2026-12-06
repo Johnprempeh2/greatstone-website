@@ -1,0 +1,70 @@
+name: Refresh Insights
+# John, 6 Dec 2026: the Insights page (AI Market Intelligence) and the landing's Insights section must be accurate and
+# current. They read next-proof/data/intelligence-snapshot.json, which until now was only refreshed by hand (last on
+# 7 Nov), while GSAM's analyst writes new leaderboards and a briefing every morning at 06:00 London.
+# Each morning this runs on GSAM's PC (the gsam-pc runner, which can reach live GSAM on localhost), saves GSAM's
+# boards and briefing, rebuilds the public snapshot with its news pictures (next-proof/scripts/intelligence-snapshot.mjs
+# keeps only public fields) and commits it to main when it changed. Staging on the PC follows main, so it shows the
+# new snapshot within a minute; greatstoneint.com gets it with the next Deploy.
+on:
+  schedule:
+    - cron: '45 7 * * *' # 07:45 UTC, after the 06:00 London routine has normally finished
+  workflow_dispatch: {}
+
+concurrency:
+  group: refresh-insights
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  refresh:
+    if: github.ref == 'refs/heads/main'
+    # The labels as JSON in the repository variable INSIGHTS_RUNNER, else GSAM's PC. Only the PC can reach live GSAM.
+    runs-on: ${{ fromJSON(vars.INSIGHTS_RUNNER || '["self-hosted","gsam-pc"]') }}
+    timeout-minutes: 20
+    env:
+      GSAM_URL: ${{ vars.GSAM_INTEL_URL || 'http://127.0.0.1:3100' }}
+      GSAM_COMPANY: ${{ vars.GSAM_COMPANY_ID || '34dad57e-b5ad-4a72-9400-9eba645c99f6' }}
+      # A file on the PC that holds a GSAM key able to read Intelligence. It never leaves the PC.
+      GSAM_KEY_FILE: ${{ vars.GSAM_INTEL_KEY_FILE || '~/GSAM/website-staging/gsam-key' }}
+    steps:
+      - name: Get the code
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - name: Install
+        run: npm ci --no-audit --no-fund
+      - name: Read today's leaderboards and briefing from GSAM
+        run: |
+          set -euo pipefail
+          key_file="${GSAM_KEY_FILE/#\~/$HOME}"
+          auth=()
+          if [ -s "$key_file" ]; then auth=(-H "Authorization: Bearer $(tr -d '[:space:]' < "$key_file")"); fi
+          dir="$RUNNER_TEMP/insights"; mkdir -p "$dir"
+          base="$GSAM_URL/api/companies/$GSAM_COMPANY/intelligence"
+          curl -fsS --max-time 60 "${auth[@]}" "$base/boards" -o "$dir/boards.json"
+          curl -fsS --max-time 60 "${auth[@]}" "$base/reports/latest?kind=ai_briefing" -o "$dir/briefing.json"
+          node -e '
+            const b = require(process.argv[1]); const r = require(process.argv[2]);
+            const dates = (b.boards || []).map((v) => v.board + " " + v.snapshotDate);
+            console.log("Boards:", dates.join(", ") || "none"); console.log("Briefing:", r.reportDate, r.status);
+            if (!dates.length || r.status !== "published") { console.error("GSAM has no published briefing or boards; nothing to refresh."); process.exit(1); }
+          ' "$dir/boards.json" "$dir/briefing.json"
+      - name: Build the public snapshot
+        run: node next-proof/scripts/intelligence-snapshot.mjs "$RUNNER_TEMP/insights/boards.json" "$RUNNER_TEMP/insights/briefing.json"
+      - name: Check it
+        run: node --test next-proof/intelligence-public.test.mjs next-proof/landing-insights.test.mjs
+      - name: Commit to main if it changed
+        run: |
+          set -euo pipefail
+          git add next-proof/data/intelligence-snapshot.json public/assets/intel/news
+          if git diff --cached --quiet; then echo "Snapshot unchanged."; exit 0; fi
+          day=$(node -p 'require("./next-proof/data/intelligence-snapshot.json").date')
+          git -c user.name='Greatstone Insights' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
+            commit -q -m "Insights: GSAM's leaderboards and briefing of $day" -m "Automatic daily refresh (.github/workflows/refresh-insights.yml)."
+          git push origin HEAD:main

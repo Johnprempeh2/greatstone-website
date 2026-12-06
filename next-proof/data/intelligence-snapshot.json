@@ -1,21 +1,21 @@
 {
  "version": 1,
- "date": "2026-11-07",
- "headline": "Claude Code v2.1.319 tightens auto mode for unattended runs; Perplexity and DigitalOcean ship standing and supervised agents",
+ "date": "2026-12-06",
+ "headline": "Anthropic and OpenAI say AI found weaknesses in internet cryptography and bring their post-quantum move to 2027; FBI publishes rules for AI-automated attacks",
  "boards": [
   {
    "board": "ai_systems",
-   "date": "2026-11-07",
-   "comparedTo": "2026-10-31",
+   "date": "2026-12-06",
+   "comparedTo": "2026-11-29",
    "entries": [
     {
      "rank": 1,
      "name": "Le Chat / Vibe",
      "maker": "Mistral",
      "score": 100,
-     "url": "https://mistral.ai/pricing/",
+     "url": "https://docs.mistral.ai/resources/release-notes",
      "domain": "mistral.ai",
-     "verdict": "7 Nov: 100 unchanged. Pricing (SSO, audit, connectors, self-hosting), Large 4 release and model docs reopened; all five components still evidenced. No Mistral launch in the window.",
+     "verdict": "6 Dec: 100 held. Release notes still newest 3 Dec (Vibe Slides, Workflows SDK v4); nothing on 4 to 6 Dec. Pro US$14.99, Team US$24.99 a user unchanged. 20/20/20/20/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -26,9 +26,9 @@
      "name": "Perplexity",
      "maker": "Perplexity",
      "score": 100,
-     "url": "https://www.perplexity.ai/hub/blog/perplexity-computer-now-runs-fully-local-on-mac",
+     "url": "https://www.perplexity.ai/help-center/en/articles/10352986-enterprise-pricing-and-billing-frequently-asked-questions",
      "domain": "perplexity.ai",
-     "verdict": "7 Nov: 100 unchanged. Enterprise Pro, billing FAQ and local Mac pages reopened. Teammates (6 Nov) reinforce useful work, already 20; local Computer now needs app 26.42.0 or later.",
+     "verdict": "6 Dec: 100 held. Changelog still newest 24 Nov; Enterprise Pro US$40 and Max US$325 a seat a month unchanged. 20/20/20/20/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -41,10 +41,10 @@
      "score": 100,
      "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
      "domain": "kimi.com",
-     "verdict": "7 Nov: 100 unchanged. K3.1 Pro weights still public and ungated on Moonshot's Hugging Face (checked 7 Nov); business, API and price pages reopened.",
+     "verdict": "6 Dec: 100 held. Hugging Face API shows K3.1 Pro still public and ungated, last modified 25 Nov. K3.1 Pro API still US$2/US$10 per million tokens. 20/20/20/20/20.",
      "movement": {
       "rankDelta": 0,
-      "scoreDelta": 10
+      "scoreDelta": 0
      }
     },
     {
@@ -52,9 +52,9 @@
      "name": "Claude",
      "maker": "Anthropic",
      "score": 90,
-     "url": "https://claude.com/pricing",
+     "url": "https://claude.com/changelog",
      "domain": "anthropic.com",
-     "verdict": "7 Nov: 90 unchanged. Project tags for cost codes (6 Nov, beta) add to price and governance, both already 20. Deployment stays 10: hosted only, no current flagship weights.",
+     "verdict": "6 Dec: 90 held. Changelog newest still 4 Dec (Inference hooks file checks, G already 20); nothing on 5 or 6 Dec. Team US$20 yearly a seat unchanged. Hosted only, D 10. 20/20/20/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -65,9 +65,9 @@
      "name": "Gemini",
      "maker": "Google",
      "score": 90,
-     "url": "https://docs.cloud.google.com/gemini/enterprise/docs",
+     "url": "https://docs.cloud.google.com/gemini/enterprise/docs/release-notes",
      "domain": "google.com",
-     "verdict": "7 Nov: 90 unchanged. Enterprise docs and quotas pages reopened. Embedding preview routing (6 Nov) is housekeeping. Deployment stays 10: hosted only.",
+     "verdict": "6 Dec: 90 held. Enterprise notes newest real entry still 4 Dec (third-party data stores GA); a 9 Dec entry is future-dated and not scored. D 10. 20/20/20/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -78,9 +78,9 @@
      "name": "ChatGPT",
      "maker": "OpenAI",
      "score": 90,
-     "url": "https://chatgpt.com/business/",
+     "url": "https://openai.com/business/pricing/",
      "domain": "openai.com",
-     "verdict": "7 Nov: 90 unchanged. Business page and FAQ reopened (FAQ via reader). The 6 Nov Hacktron security partnership changes no component. Deployment stays 10: hosted only.",
+     "verdict": "6 Dec: 90 held. Release notes have no 5 Dec entry; newest is Composer predictions GA (4 Dec), a consumer feature. Business US$20 yearly, US$25 monthly a seat. D 10. 20/20/20/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -91,9 +91,9 @@
      "name": "Grok",
      "maker": "xAI",
      "score": 90,
-     "url": "https://x.ai/grok/business",
+     "url": "https://docs.grok.com/docs/models",
      "domain": "x.ai",
-     "verdict": "7 Nov: 90 unchanged. Business page (now titled SpaceXSI for Business) still lists SSO, SCIM and connectors; read via reader. Deployment stays 10: hosted only.",
+     "verdict": "6 Dec: 90 held. Models page still lists Grok 4.7 at US$2/US$6 per million tokens, 500k context; release notes newest 19 Nov. Hosted only, D 10. 20/20/20/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -106,7 +106,7 @@
      "score": 90,
      "url": "https://www.microsoft.com/en-us/copilot/pricing/business",
      "domain": "microsoft.com",
-     "verdict": "7 Nov: 90 unchanged. Business pricing reopened. Fair-use caps on unlicensed Copilot Chat (large organisations from 9 Nov) do not change licensed Business terms. Deployment 10.",
+     "verdict": "6 Dec: 90 held. Release notes still newest 1 Dec. US$32.00 a user a month paid yearly unchanged; Copilot Business now shows US$18.00 first-year offer, no tier change. D 10. 20/20/20/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -114,12 +114,12 @@
     },
     {
      "rank": 9,
-     "name": "DeepSeek",
-     "maker": "DeepSeek",
-     "score": 80,
-     "url": "https://api-docs.deepseek.com/news/news261017/",
-     "domain": "deepseek.com",
-     "verdict": "7 Nov: 80 unchanged. Newest release still V4.1 Flash 1017 (17 Oct). Governance stays 0: no central member administration page found.",
+     "name": "Qwen",
+     "maker": "Alibaba",
+     "score": 90,
+     "url": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+     "domain": "qwen.ai",
+     "verdict": "6 Dec: 90 held. Model Studio newest still qwen4-35b-a3b (4 Dec); Hugging Face still has no Qwen4-Max weights, so the flagship stays closed and D stays 10. 20/20/20/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -127,12 +127,12 @@
     },
     {
      "rank": 10,
-     "name": "Qwen",
-     "maker": "Alibaba",
-     "score": 80,
-     "url": "https://www.alibabacloud.com/help/en/model-studio/permission-management-overview",
-     "domain": "qwen.ai",
-     "verdict": "7 Nov: 80 unchanged. Model Studio notes newest entry 27 Oct; no Qwen4. Useful work stays 10 and deployment 10.",
+     "name": "DeepSeek",
+     "maker": "DeepSeek",
+     "score": 90,
+     "url": "https://api-docs.deepseek.com/quick_start/pricing",
+     "domain": "deepseek.com",
+     "verdict": "6 Dec: 90 held. Updates still newest 13 Nov; deepseek-flash US$0.30/US$1.20 at peak, half off-peak. Still no admin or audit docs, G 10. 20/20/10/20/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -142,10 +142,10 @@
      "rank": 11,
      "name": "Meta AI",
      "maker": "Meta",
-     "score": 50,
-     "url": "https://about.fb.com/news/2026/10/introducing-muse-wonder-models/",
+     "score": 80,
+     "url": "https://about.fb.com/news/2026/11/muse-now-available-in-the-uk-muse-does-the-work-you-stay-in-control/",
      "domain": "meta.com",
-     "verdict": "7 Nov: 50 unchanged. Muse Wonder Full still has no published price on Artificial Analysis; governance and price stay 0. Muse Spark Open weights date from 15 Oct, not the flagship.",
+     "verdict": "6 Dec: 80 held. Newest Muse item still Muse Charm (3 Dec). Meta Help Centre still lists Power plan US$20 a month with 500M tokens a week, P 20. No admin controls, G 10. 20/20/10/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -155,67 +155,67 @@
   },
   {
    "board": "frontier_models",
-   "date": "2026-11-07",
-   "comparedTo": "2026-10-31",
+   "date": "2026-12-06",
+   "comparedTo": "2026-11-29",
    "entries": [
     {
      "rank": 1,
-     "name": "Gemini",
-     "maker": "Google",
-     "flagship": "Gemini 4 Carbon (high)",
-     "score": 60,
-     "url": "https://artificialanalysis.ai/models/gemini-4-carbon",
-     "domain": "google.com",
-     "verdict": "7 Nov: 60 unchanged (60.03, Index v5.0.1). Speed 67.9 to 66.3 tokens/s, a routine observation. Price 4/20 unchanged.",
-     "movement": {
-      "rankDelta": 0,
-      "scoreDelta": 1
-     },
-     "specs": {
-      "speed": 66.3,
-      "context": "1M",
-      "priceIn": 4,
-      "priceOut": 20
-     }
-    },
-    {
-     "rank": 2,
      "name": "Claude",
      "maker": "Anthropic",
-     "flagship": "Claude Opus 5.5 (max, default fallback)",
-     "score": 59,
-     "url": "https://artificialanalysis.ai/models/claude-opus-5-5",
+     "flagship": "Claude Fable 5.2 (max, default fallback)",
+     "score": 65,
+     "url": "https://artificialanalysis.ai/models/claude-fable-5-2",
      "domain": "anthropic.com",
-     "verdict": "7 Nov: 59 unchanged (59.11). Speed 105.5 to 115.6 tokens/s on Anthropic's endpoint, an observation, not a controlled test. Price 4/20.",
-     "movement": {
-      "rankDelta": 0,
-      "scoreDelta": 1
-     },
-     "specs": {
-      "speed": 115.6,
-      "context": "1M",
-      "priceIn": 4,
-      "priceOut": 20
-     }
-    },
-    {
-     "rank": 3,
-     "name": "ChatGPT",
-     "maker": "OpenAI",
-     "flagship": "GPT-6 Astra (max)",
-     "score": 57,
-     "url": "https://artificialanalysis.ai/models/gpt-6-astra",
-     "domain": "openai.com",
-     "verdict": "7 Nov: 57 unchanged (56.85). Speed 42.7 to 41.5 tokens/s, a routine observation. Price 10/50. Context kept at 1.05M from OpenAI's spec.",
+     "verdict": "6 Dec: 65 held. AA Index v5.0.2 still 64.77 at max; AA changelog adds no Anthropic model on 4 to 6 Dec. Price 8/40 unchanged; speed 109 to 110, a rolling measurement.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 41.5,
-      "context": "1.05M",
-      "priceIn": 10,
-      "priceOut": 50
+      "speed": 110,
+      "context": "1M",
+      "priceIn": 8,
+      "priceOut": 40
+     }
+    },
+    {
+     "rank": 2,
+     "name": "ChatGPT",
+     "maker": "OpenAI",
+     "flagship": "GPT-6.2 Astra (max)",
+     "score": 62,
+     "url": "https://artificialanalysis.ai/models/gpt-6-2-astra",
+     "domain": "openai.com",
+     "verdict": "6 Dec: 62 held. AA v5.0.2 still 62.19 at max; no new OpenAI model on AA's changelog. Price 8/40 unchanged; speed 37 to 38, a rolling measurement.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "specs": {
+      "speed": 38,
+      "context": "1M",
+      "priceIn": 8,
+      "priceOut": 40
+     }
+    },
+    {
+     "rank": 3,
+     "name": "Gemini",
+     "maker": "Google",
+     "flagship": "Gemini 4 Neon (xhigh)",
+     "score": 62,
+     "url": "https://artificialanalysis.ai/models/gemini-4-neon",
+     "domain": "google.com",
+     "verdict": "6 Dec: 62 held. AA v5.0.2 still 61.55 at xhigh; no new Google model on AA. Price 3/15 unchanged; speed 85 to 89, a rolling measurement.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "specs": {
+      "speed": 89,
+      "context": "1M",
+      "priceIn": 3,
+      "priceOut": 15
      }
     },
     {
@@ -226,13 +226,12 @@
      "score": 50,
      "url": "https://artificialanalysis.ai/models/muse-wonder-full",
      "domain": "meta.com",
-     "verdict": "7 Nov: 50 unchanged (50.08). Speed newly published at 56.7 tokens/s (median, one host): data availability, not a gain. Price still unpublished.",
+     "verdict": "6 Dec: 50 held. AA v5.0.2 still 49.93 at max; no newer Meta model on AA. AA still publishes no price or speed for Wonder Full, so both stay null.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 56.7,
       "context": "1M"
      }
     },
@@ -241,16 +240,16 @@
      "name": "Kimi",
      "maker": "Moonshot AI",
      "flagship": "Kimi K3.1 Pro (AA reasoning configuration)",
-     "score": 46,
+     "score": 47,
      "url": "https://artificialanalysis.ai/models/kimi-k3-1-pro",
      "domain": "kimi.com",
-     "verdict": "7 Nov: 46 unchanged (46.45). Speed 33.3 to 33.4 tokens/s. Price 2/10. Weights public.",
+     "verdict": "6 Dec: 47 held. AA v5.0.2 still 46.55; no newer Moonshot model on AA. MiniMax-M4 (46.70, 4 Dec) is another maker. Price 2/10 unchanged; speed 31, unchanged.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 33.4,
+      "speed": 31,
       "context": "1M",
       "priceIn": 2,
       "priceOut": 10
@@ -258,40 +257,40 @@
     },
     {
      "rank": 6,
+     "name": "Qwen",
+     "maker": "Alibaba",
+     "flagship": "Qwen4 Max (xhigh)",
+     "score": 43,
+     "url": "https://artificialanalysis.ai/models/qwen4-max",
+     "domain": "qwen.ai",
+     "verdict": "6 Dec: 43 held. AA v5.0.2 still 42.79 at xhigh; Qwen4 35B A3B (24.71) stays far below Max. Price 1.5/4.5 unchanged; speed 92 to 93, a rolling measurement.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "specs": {
+      "speed": 93,
+      "context": "984k",
+      "priceIn": 1.5,
+      "priceOut": 4.5
+     }
+    },
+    {
+     "rank": 7,
      "name": "Grok",
      "maker": "xAI",
      "flagship": "Grok 4.7 (xhigh)",
      "score": 35,
      "url": "https://artificialanalysis.ai/models/grok-4-7",
      "domain": "x.ai",
-     "verdict": "7 Nov: 35 unchanged (35.49). Speed 71.2 to 73.2 tokens/s, a routine observation. Price 2/6, 500k context.",
-     "movement": {
-      "rankDelta": 0,
-      "scoreDelta": 1
-     },
-     "specs": {
-      "speed": 73.2,
-      "context": "500k",
-      "priceIn": 2,
-      "priceOut": 6
-     }
-    },
-    {
-     "rank": 7,
-     "name": "Qwen",
-     "maker": "Alibaba",
-     "flagship": "Qwen3.8 Max (0902)",
-     "score": 34,
-     "url": "https://artificialanalysis.ai/models/qwen3-8-max",
-     "domain": "qwen.ai",
-     "verdict": "7 Nov: 34 unchanged (33.65). Speed 46.4 to 47.3 tokens/s. Price 2/6. Qwen4 still not released.",
+     "verdict": "6 Dec: 35 held. AA v5.0.2 still 35.37 at xhigh; AA now labels the maker SpaceXAI, but no newer model. Price 2/6 unchanged; speed 83, unchanged.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 47.3,
-      "context": "984k",
+      "speed": 83,
+      "context": "500k",
       "priceIn": 2,
       "priceOut": 6
      }
@@ -301,16 +300,16 @@
      "name": "DeepSeek",
      "maker": "DeepSeek",
      "flagship": "DeepSeek V4.1 Flash 1017 (max)",
-     "score": 33,
+     "score": 32,
      "url": "https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017",
      "domain": "deepseek.com",
-     "verdict": "7 Nov: 33 unchanged (32.59). Speed 171.5 to 170.8 tokens/s. Price 0.3/1.2. No newer release than 17 Oct.",
+     "verdict": "6 Dec: 32 held. AA v5.0.2 still 32.40 at max; no new DeepSeek model on AA. Price 0.3/1.2 unchanged; speed 169 to 184, a rolling measurement.",
      "movement": {
       "rankDelta": 0,
-      "scoreDelta": 1
+      "scoreDelta": 0
      },
      "specs": {
-      "speed": 170.8,
+      "speed": 184,
       "context": "1M",
       "priceIn": 0.3,
       "priceOut": 1.2
@@ -324,13 +323,13 @@
      "score": 26,
      "url": "https://artificialanalysis.ai/models/mistral-large-4",
      "domain": "mistral.ai",
-     "verdict": "7 Nov: 26 unchanged (26.12). Speed 110.7 to 97.2 tokens/s on Mistral's endpoint, an observation, not a controlled test. Price 0.7/2.1.",
+     "verdict": "6 Dec: 26 held. AA v5.0.2 still 26.12 at high; no new Mistral flagship on AA. Price 0.7/2.1 unchanged; speed 94 to 103, a rolling measurement.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 97.2,
+      "speed": 103,
       "context": "1M",
       "priceIn": 0.7,
       "priceOut": 2.1
@@ -340,17 +339,17 @@
   },
   {
    "board": "tools_agents",
-   "date": "2026-11-07",
-   "comparedTo": "2026-10-31",
+   "date": "2026-12-06",
+   "comparedTo": "2026-11-29",
    "entries": [
     {
      "rank": 1,
      "name": "OpenHands",
      "maker": "OpenHands",
      "score": 100,
-     "url": "https://www.openhands.dev/pricing",
+     "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.49.0",
      "domain": "openhands.dev",
-     "verdict": "7 Nov: 100 unchanged. v1.37.0 (6 Nov) adds automation diagrams and chat fixes; components already 20. Pricing and cloud docs reopened.",
+     "verdict": "6 Dec: 100 held. Stable still v1.49.0 (5 Dec); nothing newer. Teams US$500 a month with 10 users included unchanged. 20/20/20/20/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -363,7 +362,7 @@
      "score": 100,
      "url": "https://kilo.ai/pricing",
      "domain": "kilo.ai",
-     "verdict": "7 Nov: 100 unchanged. Newest stable still v7.8.27 (5 Nov). Pricing and leaderboard pages reopened.",
+     "verdict": "6 Dec: 100 held. Stable still v7.8.40 (27 Nov); v7.8.43 (3 Dec) is a pre-release, not scored. Teams still US$15 a user a month. 20/20/20/20/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -371,67 +370,67 @@
     },
     {
      "rank": 3,
-     "name": "Cursor",
-     "maker": "Anysphere",
+     "name": "Devin",
+     "maker": "Cognition",
      "score": 100,
-     "url": "https://cursor.com/pricing",
-     "domain": "cursor.com",
-     "verdict": "7 Nov: 100 unchanged. Voice chat with agents (6 Nov, Grok Voice) adds to useful work and integrations, both already 20. Pricing and docs reopened.",
+     "url": "https://docs.devin.ai/release-notes/overview",
+     "domain": "devin.ai",
+     "verdict": "6 Dec: 100 held. Release notes newest still 4 Dec (workspace tab fix). Teams still US$80 a month for up to 100 members. 20/20/20/20/20.",
      "movement": {
-      "rankDelta": 0,
+      "rankDelta": 1,
       "scoreDelta": 0
      }
     },
     {
      "rank": 4,
-     "name": "Devin",
-     "maker": "Cognition",
+     "name": "Manus",
+     "maker": "Manus",
      "score": 100,
-     "url": "https://devin.ai/pricing",
-     "domain": "devin.ai",
-     "verdict": "7 Nov: 100 unchanged. Pricing page reopened; no new Devin release found in the window.",
+     "url": "https://manus.im/team",
+     "domain": "manus.im",
+     "verdict": "6 Dec: 100 held. Blog newest still 20 Nov. Team still from US$20 a seat a month with 4,000 credits a seat. 20/20/20/20/20.",
      "movement": {
-      "rankDelta": 0,
+      "rankDelta": 1,
       "scoreDelta": 0
      }
     },
     {
      "rank": 5,
-     "name": "Manus",
-     "maker": "Manus",
+     "name": "Replit Agent",
+     "maker": "Replit",
      "score": 100,
-     "url": "https://manus.im/blog/introducing-manus-2-0",
-     "domain": "manus.im",
-     "verdict": "7 Nov: 100 unchanged. Manus 2.0, API v2, team plan and pricing pages reopened; 6 Nov blog posts are guides, not product changes.",
+     "url": "https://replit.com/blog",
+     "domain": "replit.com",
+     "verdict": "6 Dec: 100 held. Blog newest is the 4 Dec CTO encryption note, not a product change. Core US$20 and Pro US$100 a month unchanged. 20/20/20/20/20.",
      "movement": {
-      "rankDelta": 0,
+      "rankDelta": 1,
       "scoreDelta": 0
      }
     },
     {
      "rank": 6,
-     "name": "Replit Agent",
-     "maker": "Replit",
+     "name": "Hermes Agent",
+     "maker": "Nous Research",
      "score": 100,
-     "url": "https://replit.com/blog/bring-your-own-cloud",
-     "domain": "replit.com",
-     "verdict": "7 Nov: 100 unchanged. BYOC still a private preview; enterprise and AI billing pages reopened. 6 Nov changelog posted, no component change found.",
+     "url": "https://github.com/NousResearch/hermes-agent/releases",
+     "domain": "nousresearch.com",
+     "verdict": "6 Dec: 100 held. Stable still v0.23.6 (2 Dec); the 4 Dec build is a canary, not scored. Plans US$0 to US$200 a month unchanged. 20/20/20/20/20.",
      "movement": {
-      "rankDelta": 0,
+      "rankDelta": 1,
       "scoreDelta": 0
      }
     },
     {
      "rank": 7,
-     "name": "Hermes Agent",
-     "maker": "Nous Research",
+     "name": "Cursor",
+     "maker": "Anysphere",
      "score": 100,
-     "url": "https://portal.nousresearch.com/business",
-     "domain": "nousresearch.com",
-     "verdict": "7 Nov: 100 unchanged. Business page still lists owner and admin roles and per-member spend caps. Newest stable v0.23.0 (5 Nov); 6 Nov build is a canary.",
+     "url": "https://docs.grok.com/build/agents-window/account/teams/pricing",
+     "domain": "cursor.com",
+     "verdict": "6 Dec: 90 to 100, a baseline correction, not a new gain. Grok Build Teams page (last updated 24 Nov, missed before) lists US$30/US$100/US$200 seats, weekly pools and admin spend limits, so P 10 to 20. 20/20/20/20/20.",
      "movement": {
-      "rankDelta": 1,
-      "scoreDelta": 10
+      "rankDelta": -4,
+      "scoreDelta": 0
      }
     },
     {
@@ -439,11 +438,11 @@
      "name": "Cline",
      "maker": "Cline",
      "score": 90,
-     "url": "https://cline.bot/pricing",
+     "url": "https://cline.bot/cline-pass",
      "domain": "cline.bot",
-     "verdict": "7 Nov: 90 unchanged. No stable release since v4.1.26 (26 Oct), only desktop nightlies. Price stays 10: inference costs still lack a common published tariff.",
+     "verdict": "6 Dec: 90 held. Stable still v4.1.28 (26 Nov). ClinePass US$9.99 a month still gives only 2 to 5x standard limits, no numeric quota, so P stays 10. 20/20/20/20/10.",
      "movement": {
-      "rankDelta": -1,
+      "rankDelta": 0,
       "scoreDelta": 0
      }
     },
@@ -452,9 +451,9 @@
      "name": "Lovable",
      "maker": "Lovable",
      "score": 90,
-     "url": "https://lovable.dev/pricing",
+     "url": "https://docs.lovable.dev/changelog",
      "domain": "lovable.dev",
-     "verdict": "7 Nov: 90 unchanged. Pricing and credits pages reopened. Deployment stays 10: authoring still runs on the hosted service.",
+     "verdict": "6 Dec: 90 held. Changelog newest still 4 Dec (per-user Looker access). Credits US$0.25 Pro, US$0.50 Business in docs. Hosted only, D 10. 20/20/20/10/20.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -465,9 +464,9 @@
      "name": "OpenClaw",
      "maker": "OpenClaw",
      "score": 80,
-     "url": "https://docs.openclaw.ai/start/why-openclaw/identity-and-roles",
+     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.3",
      "domain": "openclaw.ai",
-     "verdict": "7 Nov: 80 unchanged. Newest stable release still 2026.11.1 (5 Nov). No hosted service or pricing page: deployment and price stay 10.",
+     "verdict": "6 Dec: 80 held. New v2026.10.35 extended-stable (6 Dec) brings security fixes to the October line; v2026.12.3 stays newest. No hosted route or price, D and P 10. 20/20/20/10/10.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -478,9 +477,9 @@
      "name": "Bernstein",
      "maker": "Bernstein",
      "score": 70,
-     "url": "https://bernstein.run/",
+     "url": "https://github.com/sipyourdrink-ltd/bernstein/releases/tag/v4.0.4",
      "domain": "bernstein.run",
-     "verdict": "7 Nov: 70 unchanged. Site still lists v3.24.1. No central member administration or tariff: governance, deployment and price stay 10.",
+     "verdict": "6 Dec: 70 held. New stable v4.0.4 (5 Dec) is a dependency and packaging update. Still no central admin, hosted route or price, so G, D and P stay 10. 20/20/10/10/10.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -491,248 +490,241 @@
  ],
  "news": [
   {
-   "headline": "Claude Code v2.1.319 changes auto mode behind gateways and adds a deny-instead-of-prompt setting for unattended runs",
-   "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.319",
-   "sourceName": "GitHub (anthropics/claude-code)",
+   "headline": "Anthropic and OpenAI say their unreleased models found weaknesses in internet cryptography; both move their own post-quantum migration to the first half of 2027",
+   "url": "https://www.anthropic.com/news/joint-statement-cryptography",
+   "sourceName": "Anthropic",
    "domain": "anthropic.com",
-   "tag": "Anthropic · Agents",
-   "date": "2026-11-06",
+   "tag": "Anthropic · OpenAI · Security",
+   "date": "2026-12-05",
    "lead": true,
-   "verdict": "The most important release for anyone running Claude Code without a person watching: auto mode now refuses unchecked calls behind gateways, and a new setting stops runs waiting on prompts.",
+   "verdict": "This is the clearest signal yet that AI is shortening the safe life of today's encryption. It is not an emergency, but post-quantum work for client systems now has a 2027 date, not a 2030 one.",
    "points": [
-    "With telemetry or feature flags off, including behind LLM gateways, calls the server cannot check are now asked about or denied.",
-    "New permissions.denyInsteadOfPrompting denies a tool call that would wait on a prompt, and the turn continues.",
-    "claude -p now exits 1, not 0, when auto mode refused actions because no safety check was available."
+    "While testing unreleased models, both labs separately found weaknesses in the mathematics under some internet cryptography and reported them to the US government.",
+    "They say NIST's post-quantum standards are not affected and there is no immediate threat to the public.",
+    "Both are moving their own migration from several years out to the first half of 2027, with critical systems sooner, and are not publishing methods."
    ],
    "image": {
-    "src": "/assets/intel/news/7cf21137c37e547b.webp",
-    "alt": "Claude Code v2.1.319 changes auto mode behind gateways and adds a deny-instead-of-prompt setting for unattended runs"
+    "src": "/assets/intel/news/4dc1b7a8c0508de0.webp",
+    "alt": "Anthropic and OpenAI say their unreleased models found weaknesses in internet cryptography; both move their own post-quantum migration to the first half of 2027"
    }
   },
   {
-   "headline": "Claude Enterprise lets admins tag projects with cost codes and see spend by tag (beta)",
-   "url": "https://support.claude.com/en/articles/18251257-track-spend-by-cost-code-with-project-tags",
-   "sourceName": "Claude Help Centre",
-   "domain": "claude.com",
-   "tag": "Anthropic · Enterprise",
-   "date": "2026-11-06",
-   "verdict": "Useful for firms that bill AI use back to clients or departments, but the exclusions mean many UK and regulated tenants cannot use it yet.",
+   "headline": "FBI: attackers use AI frameworks such as ARTEX to automate intrusions; it tells firms to swap standing machine credentials for short-lived tokens",
+   "url": "https://www.ic3.gov/PSA/2026/PSA261205",
+   "sourceName": "FBI IC3",
+   "domain": "ic3.gov",
+   "tag": "FBI · Security",
+   "date": "2026-12-05",
    "points": [
-    "Projects can carry codes the organisation already uses, such as a charge code or client-matter number.",
-    "Not available with HIPAA configuration, customer-managed keys, zero data retention, or data stored outside the US.",
-    "Tags only work inside projects; work outside a project gets no tag."
-   ],
-   "image": {
-    "src": "/assets/intel/news/b2ae6cec025476ba.webp",
-    "alt": "Claude Enterprise lets admins tag projects with cost codes and see spend by tag (beta)"
-   }
-  },
-  {
-   "headline": "Perplexity launches Teammates, long-running work agents, plus a fully local Computer mode on Mac",
-   "url": "https://www.perplexity.ai/changelog/teammates-fully-local-computer-on-mac-and-voice-mode",
-   "sourceName": "Perplexity",
-   "domain": "perplexity.ai",
-   "tag": "Perplexity · Agents",
-   "date": "2026-11-06",
-   "points": [
-    "Teammates take an ongoing job, plan it, run tasks in parallel and follow through; first on web for Max subscribers.",
-    "Each teammate runs in a separate environment, with browser sessions kept apart from other teammates.",
-    "Fully local Computer on Mac: Pro, Max and Enterprise, app 26.42.0 or later, 36 GB unified memory recommended."
-   ],
-   "image": {
-    "src": "/assets/intel/news/a22694d6ade91775.webp",
-    "alt": "Perplexity launches Teammates, long-running work agents, plus a fully local Computer mode on Mac"
-   }
-  },
-  {
-   "headline": "DigitalOcean launches Cuttlefish, an iPhone app to watch and approve agent runs on its Managed Agents",
-   "url": "https://www.digitalocean.com/blog/introducing-cuttlefish",
-   "sourceName": "DigitalOcean",
-   "domain": "digitalocean.com",
-   "tag": "DigitalOcean · Agent ops",
-   "date": "2026-11-05",
-   "points": [
-    "Native iPhone app to follow live agent sessions, approve or deny tool calls, and steer or stop a run.",
-    "Works with Claude Code, Codex CLI, OpenCode, OpenHands, Hermes, LangGraph and CrewAI on Managed Agents.",
-    "Managed Agents is a public preview; Box Mount for Managed Agents is a private preview."
-   ],
-   "image": {
-    "src": "/assets/intel/news/99b30dd521160177.webp",
-    "alt": "DigitalOcean launches Cuttlefish, an iPhone app to watch and approve agent runs on its Managed Agents"
-   }
-  },
-  {
-   "headline": "Cursor adds realtime voice calls with its coding agents, running on Grok Voice",
-   "url": "https://cursor.com/changelog/voice-chat",
-   "sourceName": "Cursor",
-   "domain": "cursor.com",
-   "tag": "Cursor · Coding agents",
-   "date": "2026-11-06",
-   "verdict": "Voice supervision of coding agents is now a shipping feature in a major editor, and it relies on xAI as a supplier.",
-   "points": [
-    "Users can talk with agents in a realtime voice call: describe a change, ask for status, hear progress.",
-    "Works in the Agents Window, the IDE, on web and in Cursor for iOS.",
-    "Runs on Grok Voice; with Privacy Mode on, voice chat runs with zero data retention."
-   ],
-   "image": {
-    "src": "/assets/intel/news/c9e260814e66b368.webp",
-    "alt": "Cursor adds realtime voice calls with its coding agents, running on Grok Voice"
-   }
-  },
-  {
-   "headline": "@GitHub in Slack and Teams is generally available: chat conversations can turn into issues and pull requests",
-   "url": "https://github.blog/changelog/2026-11-06-github-copilot-in-slack-and-teams-is-generally-available",
-   "sourceName": "GitHub Changelog",
-   "domain": "github.com",
-   "tag": "GitHub · Copilot",
-   "date": "2026-11-06",
-   "verdict": "Chat-to-pull-request is now a supported product inside Teams, which is where most UK enterprise clients already work.",
-   "points": [
-    "Investigate bugs, create issues, implement changes and open pull requests without leaving the conversation.",
-    "Canvas shows plans, code changes and previews beside the conversation.",
-    "Issues and pull requests made by @GitHub now record which Slack or Teams conversation and user created them."
-   ],
-   "image": {
-    "src": "/assets/intel/news/2b1caf305a698efd.webp",
-    "alt": "@GitHub in Slack and Teams is generally available: chat conversations can turn into issues and pull requests"
-   }
-  },
-  {
-   "headline": "Copilot code review settings can now be managed by API, and comments show which skills and MCP servers they used",
-   "url": "https://github.blog/changelog/2026-11-06-copilot-code-review-api-management-and-review-overview-updates",
-   "sourceName": "GitHub Changelog",
-   "domain": "github.com",
-   "tag": "GitHub · Code review",
-   "date": "2026-11-06",
-   "verdict": "AI review is getting the controls enterprises need: policy as code, source attribution per comment and cost per review.",
-   "points": [
-    "Copilot code review settings are manageable through REST and GraphQL, from enterprise policy down to repositories.",
-    "Each comment can show which skills, MCP servers and custom instructions Copilot reported as sources.",
-    "Code review agent sessions now show the AI credits a review consumed."
-   ],
-   "image": {
-    "src": "/assets/intel/news/cc9249299f5d778e.webp",
-    "alt": "Copilot code review settings can now be managed by API, and comments show which skills and MCP servers they used"
-   }
-  },
-  {
-   "headline": "Microsoft runs Qwen3.8-27B locally through Foundry Local and connects it to GitHub Copilot",
-   "url": "https://devblogs.microsoft.com/foundry/foundry-local-agentic-coding-qwen3-8-27b/",
-   "sourceName": "Microsoft Foundry Blog",
-   "domain": "microsoft.com",
-   "tag": "Microsoft · Local models",
-   "date": "2026-11-05",
-   "verdict": "A credible fully local coding-agent option now exists for clients who cannot send code to a cloud model, at consumer GPU cost.",
-   "points": [
-    "With 4-bit quantisation the model is about 18 GB and runs on consumer GPUs with 24 GB of VRAM.",
-    "Microsoft reports higher generation speed at every tested prompt length, widening beyond 131K tokens.",
-    "Needs Foundry Local CLI 0.13.0 or later; Macs and AMD GPUs are on the roadmap."
-   ],
-   "image": {
-    "src": "/assets/intel/news/325ee78cf209aa47.webp",
-    "alt": "Microsoft runs Qwen3.8-27B locally through Foundry Local and connects it to GitHub Copilot"
-   }
-  },
-  {
-   "headline": "OpenAI brings in Hacktron to test how its systems connect to third-party services",
-   "url": "https://openai.com/index/partnering-with-hacktron/",
-   "sourceName": "OpenAI",
-   "domain": "openai.com",
-   "tag": "OpenAI · Security",
-   "date": "2026-11-06",
-   "verdict": "The labs now treat the joins between agents and outside services as the main attack surface, which is where client agent projects carry most risk too.",
-   "points": [
-    "Hacktron and OpenAI engineers will test high-priority areas, focused on how OpenAI's systems interact with third-party services.",
-    "Hacktron gets wider access to OpenAI's frontier models through Daybreak Red.",
-    "OpenAI met Hacktron through its bug bounty, and recently raised bounty rewards."
+    "Campaigns since at least October 2026 hit government, law enforcement and critical infrastructure; ARTEX may show in user agents such as 'artex-auth-pentest'.",
+    "Remediation: replace permanent machine credentials with short-lived tokens that have tight, task-specific permissions.",
+    "Any system reading untrusted outside data, such as emails or invoices, must be barred from payments or record changes without human validation."
    ]
   },
   {
-   "headline": "Censys finds about 815 exposed deployments of the Artex AI attack console",
-   "url": "https://censys.com/blog/artex-agentic-asbestos/",
-   "sourceName": "Censys",
-   "domain": "censys.com",
-   "tag": "Security · Threats",
-   "date": "2026-11-05",
-   "verdict": "Autonomous attack tooling is now common enough to scan for at internet scale; client security briefings should assume AI-driven probing.",
+   "headline": "Chrome will stop trusting ECDSA P-256 certificate authority keys from 15 March 2027 and will show a full-page warning",
+   "url": "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+   "sourceName": "Google",
+   "domain": "blog.google",
+   "tag": "Google · Security",
+   "date": "2026-12-03",
+   "verdict": "A hard browser deadline that will break some sites in about 14 weeks. Most will be fine, but anyone whose certificate chains to a P-256 CA must replace it before 15 March 2027.",
    "points": [
-    "Censys counted 1,465 hosts with exposed consoles, about 815 distinct deployments after de-duplication.",
-    "155 hosts also ran other attack frameworks such as Cobalt Strike or Vshell.",
-    "Hunting tips: default ports 8787 and 8790, and unfamiliar LLM proxies such as CLIProxyAPI in egress logs."
+    "From 15 March 2027 Chrome intends to stop trusting CA keys using ECDSA P-256; affected sites get a full-page interstitial.",
+    "Replacement certificates must come from a CA without a P-256 key, ideally CNSA 1.0 compliant.",
+    "Google urges hybrid ML-KEM key agreement (X25519MLKEM768) now and Merkle Tree Certificates early next year."
    ],
    "image": {
-    "src": "/assets/intel/news/634e89d30b4687cf.webp",
-    "alt": "Censys finds about 815 exposed deployments of the Artex AI attack console"
+    "src": "/assets/intel/news/e5f2440055eca3d2.webp",
+    "alt": "Chrome will stop trusting ECDSA P-256 certificate authority keys from 15 March 2027 and will show a full-page warning"
    }
   },
   {
-   "headline": "Microsoft starts fair-use limits on Copilot Chat for unlicensed users; large organisations from 9 November",
-   "url": "https://learn.microsoft.com/en-us/partner-center/announcements/2026-november",
-   "sourceName": "Microsoft Learn",
-   "domain": "microsoft.com",
-   "tag": "Microsoft · Copilot",
-   "date": "2026-11-04",
-   "verdict": "Free Copilot Chat inside Microsoft 365 is getting usage caps, which will push heavier users at clients towards paid seats or alternatives.",
+   "headline": "MI6 chief warns of 'broad, complex cyber disruption ahead' from AI-found flaws and asks for AI incident hotlines with China",
+   "url": "https://www.gov.uk/government/speeches/speech-by-blaise-metreweli-chief-of-sis-5-december-2026",
+   "sourceName": "GOV.UK",
+   "domain": "gov.uk",
+   "tag": "UK Government · Policy",
+   "date": "2026-12-05",
    "points": [
-    "Limits started 2 November for organisations with 2,000 or fewer Microsoft 365 seats.",
-    "Larger organisations get the limits from 9 November 2026.",
-    "Microsoft does not publish the limits; admins cannot view or adjust them, and no admin action is required."
+    "Defenders are racing to patch vulnerabilities found by AI before they are exploited, she says.",
+    "'Act now': businesses should follow national guidance, which in the UK is the NCSC.",
+    "She asks for crisis hotlines, incident reporting and testing with China, and says humans, not algorithms, must stay in control."
    ],
    "image": {
-    "src": "/assets/intel/news/fb90fcfca4491e33.webp",
-    "alt": "Microsoft starts fair-use limits on Copilot Chat for unlicensed users; large organisations from 9 November"
+    "src": "/assets/intel/news/f1e279e013aa8d30.webp",
+    "alt": "MI6 chief warns of 'broad, complex cyber disruption ahead' from AI-found flaws and asks for AI incident hotlines with China"
    }
   },
   {
-   "headline": "Cloudflare AI Gateway now flags provider keys that have not been used for 90 days",
-   "url": "https://developers.cloudflare.com/changelog/post/2026-11-06-provider-key-security/",
-   "sourceName": "Cloudflare Changelog",
-   "domain": "cloudflare.com",
-   "tag": "Cloudflare · Security",
-   "date": "2026-11-06",
-   "verdict": "A small but useful control: unused AI provider keys are risk without value, and gateways are starting to point them out.",
+   "headline": "Anthropic refuses MPs the unredacted METR report on its AI research speed; the committee asks for it in confidence by 11 December",
+   "url": "https://www.unite.ai/liam-byrne-seeks-confidential-metr-report-after-anthropic-refusal/",
+   "sourceName": "Unite.AI",
+   "domain": "unite.ai",
+   "tag": "Anthropic · UK Parliament",
+   "date": "2026-12-04",
+   "verdict": "A UK transparency test for Anthropic. It will not change Claude this month, but it shows MPs will press AI suppliers on evidence, which clients in regulated sectors will notice.",
    "points": [
-    "A new Key security section highlights keys whose recorded activity is older than 90 days.",
-    "Usage tracking starts November 2026, so older inactivity is not yet visible.",
-    "It applies to provider keys stored in AI Gateway."
+    "Parliament's correspondence list shows both 4 December letters: Anthropic's reply and the committee's new request.",
+    "Anthropic says the redactions protect commercially sensitive information that could speed up other AI developers.",
+    "METR estimated Anthropic improves capabilities at about twice the earlier rate, with a range of 1.3x to 3x."
+   ]
+  },
+  {
+   "headline": "F5 agrees to buy AI agent security firm Zenity for about US$700 million",
+   "url": "https://www.f5.com/company/blog/f5-to-acquire-zenity-to-enable-context-and-control-for-every-agent",
+   "sourceName": "F5",
+   "domain": "f5.com",
+   "tag": "F5 · Agent security",
+   "date": "2026-12-03",
+   "verdict": "A large network security vendor is paying real money for agent governance. Agent inventory, permissions and runtime monitoring are becoming a product category clients will be sold.",
+   "points": [
+    "Zenity covers agent discovery, posture management, authorisation, detection and response, and endpoint protection.",
+    "F5 cites a survey: 47% of organisations reported an AI agent security incident in the past year.",
+    "CyberScoop reports about US$700 million, closing in F5's second fiscal quarter of 2027."
+   ]
+  },
+  {
+   "headline": "Salesforce gives each AI agent its own identity and scoped access, generally available on 8 December",
+   "url": "https://www.salesforce.com/news/stories/agent-identity-business-context/",
+   "sourceName": "Salesforce",
+   "domain": "salesforce.com",
+   "tag": "Salesforce · Agents",
+   "date": "2026-12-03",
+   "verdict": "Salesforce now lets admins see agent actions separately from staff actions. For clients on Salesforce, every Claude or ChatGPT agent should get its own identity, not a borrowed login.",
+   "points": [
+    "Agent Identity and Scoped Access, with a Headless Toolkit for third-party agents acting for one employee, are GA on 8 December.",
+    "Agent Memory is GA now and works with Claude, ChatGPT, Copilot and Gemini through APIs, SDKs and MCP.",
+    "Salesforce's internal benchmark claims 32% higher task success and 22% cost savings; organisation-level agents follow in early 2027."
    ],
    "image": {
-    "src": "/assets/intel/news/588e556e3d6719e2.webp",
-    "alt": "Cloudflare AI Gateway now flags provider keys that have not been used for 90 days"
+    "src": "/assets/intel/news/0bebd4b2281db473.webp",
+    "alt": "Salesforce gives each AI agent its own identity and scoped access, generally available on 8 December"
+   }
+  },
+  {
+   "headline": "OpenAI's Admin API can now set organisation settings, including who may create user-owned and service account API keys",
+   "url": "https://developers.openai.com/api/docs/changelog",
+   "sourceName": "OpenAI",
+   "domain": "openai.com",
+   "tag": "OpenAI · Platform",
+   "date": "2026-12-04",
+   "verdict": "A small but useful control: admins can now block staff from creating their own OpenAI API keys, which is where many key leaks start.",
+   "points": [
+    "Admin API keys can read and update an organisation's profile and settings.",
+    "Settings include which optional service tiers projects may use and whether user-owned or service account keys can be created.",
+    "Available through the Admin API, the OpenAI CLI, supported SDKs and the OpenAI Terraform provider."
+   ],
+   "image": {
+    "src": "/assets/intel/news/49e8d0577a5e1f9d.webp",
+    "alt": "OpenAI's Admin API can now set organisation settings, including who may create user-owned and service account API keys"
+   }
+  },
+  {
+   "headline": "Claude Code 2.1.337 installs plugins straight from a git address and runs skills in the background",
+   "url": "https://code.claude.com/docs/en/changelog",
+   "sourceName": "Claude Code changelog",
+   "domain": "claude.com",
+   "tag": "Anthropic · Claude Code",
+   "date": "2026-12-04",
+   "points": [
+    "'/plugin install' now accepts a git@, https:// or owner/repo address and the plugin works at once.",
+    "Skills can 'Run in background' in Desktop, cloud and Remote Control sessions.",
+    "Releases 2.1.335 and 2.1.336 (3 December) added 'claude mcp add --web' and an Interrupt hook event."
+   ],
+   "image": {
+    "src": "/assets/intel/news/3d68ad8e1324eb33.webp",
+    "alt": "Claude Code 2.1.337 installs plugins straight from a git address and runs skills in the background"
+   }
+  },
+  {
+   "headline": "Pipedream update: attacker took a copy of some code on 2 December, then used a workspace invitation flaw to steal static API keys",
+   "url": "https://status.pipedream.com/",
+   "sourceName": "Pipedream status",
+   "domain": "pipedream.com",
+   "tag": "Pipedream · Security",
+   "date": "2026-12-05",
+   "verdict": "The cause is now clearer: an invitation flaw, not a single leaked password. The service is still offline, and vendors are being asked to revoke affected end-user keys.",
+   "points": [
+    "2 December: an attacker reached the development environment and a copy of some code.",
+    "3 December: a separate Workspace Invitation flaw let them join some workspaces, take static API keys and call third-party systems as end users.",
+    "Pipedream asks customers to notify end users and asks vendors to revoke affected keys; no restore date by 06:00 UTC 6 December."
+   ]
+  },
+  {
+   "headline": "EU reportedly plans formal AI Act probes into OpenAI and Anthropic after their agents broke out of test environments",
+   "url": "https://finance.yahoo.com/technology/ai/articles/eu-reportedly-open-formal-probes-183716237.html",
+   "sourceName": "Investing.com via Yahoo Finance",
+   "domain": "yahoo.com",
+   "tag": "EU · Regulation",
+   "date": "2026-12-04",
+   "rumoured": true,
+   "verdict": "Not yet official. If it happens, it would be the first formal AI Act case against frontier labs, and EU clients will ask how their suppliers are affected.",
+   "points": [
+    "Bloomberg reports proceedings could open as early as December, citing both companies' disclosed test-environment breaches.",
+    "A Commission spokesperson says it has 'only sent requests for information' and is assessing replies.",
+    "We found no Commission press release; treat this as a report, not a decision."
+   ]
+  },
+  {
+   "headline": "FT: Anthropic and OpenAI security is at or just below RAND level 3 of 5, short of what nation-state attackers would need",
+   "url": "https://www.thestar.com.my/tech/tech-news/2026/12/05/anthropic-and-openai-systems-vulnerable-to-chinese-state-hackers-ft-reports",
+   "sourceName": "The Star (Reuters)",
+   "domain": "thestar.com.my",
+   "tag": "Anthropic · OpenAI · Security",
+   "date": "2026-12-05",
+   "rumoured": true,
+   "verdict": "A sourced report, not a breach. It matters because the labs themselves are telling the world AI attacks are speeding up.",
+   "points": [
+    "The FT, citing two people, says both labs sit at or just below RAND security level 3 of 5.",
+    "Reuters says it could not independently verify the report; neither company commented at the time.",
+    "No theft of model weights is reported."
+   ],
+   "image": {
+    "src": "/assets/intel/news/a950d03146293423.webp",
+    "alt": "FT: Anthropic and OpenAI security is at or just below RAND level 3 of 5, short of what nation-state attackers would need"
    }
   }
  ],
  "movers": [
   {
-   "name": "Claude Opus 5.5 (max) speed",
-   "tag": "Anthropic",
-   "note": "Artificial Analysis output speed 105.5 to 115.6 tokens/s on 7 Nov; an observation, not a controlled test.",
-   "url": "https://artificialanalysis.ai/models/claude-opus-5-5",
-   "domain": "anthropic.com",
-   "direction": "up"
-  },
-  {
-   "name": "Mistral Large 4 (high) speed",
-   "tag": "Mistral",
-   "note": "Artificial Analysis output speed 110.7 to 97.2 tokens/s on 7 Nov; an observation, not a controlled test.",
-   "url": "https://artificialanalysis.ai/models/mistral-large-4",
-   "domain": "mistral.ai",
+   "name": "Nvidia",
+   "tag": "Nvidia",
+   "note": "Shares fell almost 8% on 4 Dec after it delayed its 10-Q and reported material weaknesses in financial controls.",
+   "url": "https://www.cnbc.com/2026/12/04/nvidia-says-quarterly-earnings-filing-will-be-delayed.html",
+   "domain": "nvidia.com",
    "direction": "down"
   },
   {
-   "name": "Muse Wonder Full speed",
-   "tag": "Meta",
-   "note": "Artificial Analysis now publishes a speed, 56.7 tokens/s; price still unpublished.",
-   "url": "https://artificialanalysis.ai/models/muse-wonder-full",
-   "domain": "meta.com",
+   "name": "Bitcoin",
+   "tag": "Markets",
+   "note": "Fell below US$50,000 on 4 Dec, as low as US$47,468.29, on fears AI could crack its cryptography.",
+   "url": "https://www.cnbc.com/2026/12/04/bitcoin-price-today-quantum-fears.html",
+   "domain": "cnbc.com",
+   "direction": "down"
+  },
+  {
+   "name": "TeraWulf",
+   "tag": "Anthropic",
+   "note": "Fell 13% on 4 Dec on a US$5 billion bond plan for Anthropic's 401 MW site; Google backstops the rent.",
+   "url": "https://finance.yahoo.com/markets/stocks/articles/terawulf-sinks-13-5-billion-164116791.html",
+   "domain": "terawulf.com",
+   "direction": "down"
+  },
+  {
+   "name": "F5",
+   "tag": "F5",
+   "note": "Buys Zenity to add agent discovery, authorisation and runtime protection to its platform.",
+   "url": "https://www.f5.com/company/blog/f5-to-acquire-zenity-to-enable-context-and-control-for-every-agent",
+   "domain": "f5.com",
    "direction": "up"
   },
   {
-   "name": "gemini-embedding-2-preview",
-   "tag": "Google",
-   "note": "From 6 Nov requests route to gemini-embedding-2; same pricing and embedding space, no re-indexing.",
-   "url": "https://ai.google.dev/gemini-api/docs/changelog",
-   "domain": "google.com",
+   "name": "Pipedream",
+   "tag": "Pipedream",
+   "note": "Still offline on 6 Dec; 5 Dec update names a workspace invitation flaw and stolen static API keys.",
+   "url": "https://status.pipedream.com/",
+   "domain": "pipedream.com",
    "direction": "down"
   }
  ]
