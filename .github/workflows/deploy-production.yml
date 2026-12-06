@@ -35,7 +35,10 @@ concurrency:
 jobs:
   live:
     if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
+    # 6 Dec (John): Deploys run on GSAM's PC (a runner for this repository only, labels self-hosted + gsam-pc), so they
+    # no longer wait behind GSAM's test runs for a GitHub machine. The repository variable DEPLOY_RUNNER holds the
+    # labels as JSON, e.g. ["self-hosted","gsam-pc"]; delete it to go back to GitHub's machines.
+    runs-on: ${{ fromJSON(vars.DEPLOY_RUNNER || '"ubuntu-latest"') }}
     environment: production
     timeout-minutes: 45
     outputs:
@@ -101,7 +104,7 @@ jobs:
     needs: live
     if: needs.live.outputs.sha != ''
     continue-on-error: true
-    runs-on: ubuntu-latest
+    runs-on: ${{ fromJSON(vars.DEPLOY_RUNNER || '"ubuntu-latest"') }}
     environment: production
     timeout-minutes: 20
     steps:
