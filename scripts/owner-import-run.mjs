@@ -5,7 +5,7 @@
 //                                          snapshot the database, set OWNER_IMPORT_SITE and OWNER_IMPORT_UNTIL
 //                                          (at most 60 minutes). Netlify bakes env values into a deploy, so deploy
 //                                          and publish the site next.
-//   submit --site <name> --mode identities|tables|proof|mcp-token|mcp-token-revoke|approver|staging-approver|verify-test-account|staging-test-approver|staging-test-approver-off|identity-snapshot --action dry-run|apply --input <file.json>
+//   submit --site <name> --mode identities|tables|proof|mcp-token|mcp-token-revoke|approver|staging-approver|verify-test-account|staging-test-approver|staging-test-approver-off|identity-snapshot|test-client-reset --action dry-run|apply --input <file.json>
 //          [--out <path in GSAM_RUN_SCRATCH_DIR>]
 //                                          write the payload, then wait for the scheduled tick's result (every
 //                                          five minutes; Netlify picks the minute) until the window ends. If no tick
@@ -21,6 +21,8 @@
 // staging-test-approver takes that email and a label (GRE-2621). All three run on gre3833 only.
 // identity-snapshot takes { "ticket": "GRE-<n>" } with --action dry-run and --out (GRE-7124, gre3833 only): the
 // function's rows are written to --out (mode 0600, never overwritten) and their blob is deleted at once.
+// test-client-reset takes the file scripts/reset-test-client-payload.mjs writes into run scratch (GRE-7002, gre3833
+// only): submit the same file for the dry run and the apply.
 //
 // Order: prepare, deploy, submit dry-run, submit apply, clear. A window that ends unused leaves the function inert;
 // run clear, then prepare and deploy again.
@@ -35,7 +37,8 @@ import { claimProofHash, clearProofRecords } from './owner-proof-state.mjs';
 import {
   SITES, STORE, MAX_WINDOW_MS, TABLES, buildTablesData, payloadHash, recountTables, targetColumns, validateProof,
   validateMcpToken, validateMcpTokenRevoke, validateApprover, validateStagingApprover,
-  validateTestAccount, validateTestApprover, validateTestApproverOff, validateIdentitySnapshot, SNAPSHOT_KEY,
+  validateTestAccount, validateTestApprover, validateTestApproverOff, validateIdentitySnapshot, validateTestClientReset,
+  SNAPSHOT_KEY,
 } from '../netlify/functions/lib/owner-import.mjs';
 
 const API = 'https://api.netlify.com/api/v1';
@@ -45,7 +48,7 @@ const VALIDATORS = Object.freeze({
   'mcp-token': validateMcpToken, 'mcp-token-revoke': validateMcpTokenRevoke, approver: validateApprover,
   'staging-approver': validateStagingApprover, 'verify-test-account': validateTestAccount,
   'staging-test-approver': validateTestApprover, 'staging-test-approver-off': validateTestApproverOff,
-  'identity-snapshot': validateIdentitySnapshot,
+  'identity-snapshot': validateIdentitySnapshot, 'test-client-reset': validateTestClientReset,
 });
 
 // The snapshot file goes only into run scratch, so GSAM removes it with the run if nothing else does.

@@ -1,6 +1,7 @@
-import { readFileSync } from 'node:fs';
+// A JSON import, not a file read, so the owner-import function's bundle carries the fixture (GRE-7002).
+import data from './greatstone-test-client.json' with { type: 'json' };
 
-export const fixture = JSON.parse(readFileSync(new URL('./greatstone-test-client.json', import.meta.url), 'utf8'));
+export const fixture = data;
 
 export function assertTestClientContract(value) {
   if (value?.version !== 1 || value.customer?.slug !== 'greatstone-test-client' ||

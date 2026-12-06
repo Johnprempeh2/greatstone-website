@@ -18,6 +18,9 @@
 //   identity-snapshot  staging only: one read-only copy of Better Auth user identity fields and live Greatstone client
 //                     memberships for the GRE-2624 dry run (GRE-7124). Its rows go to one private blob the runner moves
 //                     into run scratch and deletes; the result and the log still carry counts only
+//   test-client-reset  staging only: puts the labelled Greatstone Test Client back to its seed with
+//                     scripts/reset-test-client.mjs's own checks (GRE-7002). The payload carries a password hash and the
+//                     Stripe test-mode ids the runner found or made; never a password or a key
 //
 // Guards, in order. Until the first three pass it reads nothing and writes nothing:
 //   1. OWNER_IMPORT_UNTIL is set, in the future and at most 60 minutes away
@@ -30,6 +33,7 @@
 // and the log carry counts, status and a hash prefix only, never row values.
 import { createHash, randomUUID } from 'node:crypto';
 import { importUsers, validateImport } from '../../database/migrations/052_better_auth/import-users.mjs';
+import { applyTestClientReset } from '../../../scripts/reset-test-client.mjs';
 
 export const STORE = 'owner-import';
 export const MAX_WINDOW_MS = 60 * 60 * 1000;
@@ -47,7 +51,7 @@ export const SITES = Object.freeze({
   // identity-snapshot is the read-only copy for the GRE-2624 dry run (GRE-7124).
   'gre3833-next-db-staging': { id: '6689e558-855b-40b1-be45-c530531fed45', context: 'production',
     modes: ['tables', 'staging-approver', 'verify-test-account', 'staging-test-approver', 'staging-test-approver-off',
-      'identity-snapshot'], identityCount: 0 },
+      'identity-snapshot', 'test-client-reset'], identityCount: 0 },
 });
 
 // The Supabase tables with rows (cut-over plan, section 1), parents before children. The order is checked against the
@@ -655,6 +659,49 @@ export async function snapshotIdentities(pool, data, apply) {
   }
 }
 
+// --- the staging test client reset (GRE-7002, for GRE-2651) ---
+// Netlify gives the write role only to a deploy, so the reset's database half (scripts/reset-test-client.mjs) runs
+// here, in one owner transaction, with every check that script makes: the reserved ids and .invalid addresses must
+// belong to the test client alone, and a fingerprint of every other customer's rows must not change. The runner does
+// the Stripe test-mode half first (scripts/reset-test-client-payload.mjs) and sends only its object ids and a Better
+// Auth password hash. Allowed on gre3833 only; live is closed until John's go-live card (GRE-2637).
+const STRIPE_ID = { customer: /^cus_[A-Za-z0-9]{1,64}$/, invoice: /^in_[A-Za-z0-9]{1,64}$/, paymentIntent: /^pi_[A-Za-z0-9]{1,64}$/ };
+const PASSWORD_HASH = /^[0-9a-f]{32}:[0-9a-f]{128}$/; // better-auth/crypto hashPassword: salt:scrypt key, hex
+
+export function validateTestClientReset(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) refuse('test-client-reset-shape');
+  if (Object.keys(data).sort().join(',') !== 'billing,passwordHash') refuse('test-client-reset-fields');
+  if (typeof data.passwordHash !== 'string' || !PASSWORD_HASH.test(data.passwordHash)) refuse('test-client-reset-password-hash');
+  const { billing } = data;
+  if (!billing || typeof billing !== 'object' || Array.isArray(billing)
+    || Object.keys(billing).sort().join(',') !== 'customer,invoice,paymentIntent') refuse('test-client-reset-billing');
+  for (const [key, pattern] of Object.entries(STRIPE_ID))
+    if (typeof billing[key] !== 'string' || !pattern.test(billing[key])) refuse('test-client-reset-billing');
+  return data;
+}
+
+// The script's refusals name ids; the result carries a fixed reason instead.
+const RESET_REFUSALS = [
+  [/site tenant is missing/, 'test-client-no-org'],
+  [/migration 082/, 'test-client-no-marker'],
+  [/changed rows outside the test client/, 'test-client-reached-outside'],
+  [/^Refused:/, 'test-client-clash'],
+];
+
+export async function resetTestClientMode(pool, data, apply) {
+  const { passwordHash, billing } = validateTestClientReset(data);
+  return ownerTransaction(pool, apply, async (client) => {
+    try {
+      const out = await applyTestClientReset(client, { passwordHash, billing });
+      return { testClientReset: { staff: out.staff, clients: out.clients } };
+    } catch (error) {
+      if (error instanceof Refusal || typeof error?.code === 'string') throw error;
+      const match = RESET_REFUSALS.find(([pattern]) => pattern.test(error?.message || ''));
+      throw match ? new Refusal(match[1]) : error;
+    }
+  });
+}
+
 // Counts and fixed reasons only: a pg error's message and detail can carry row values.
 function safeError(error) {
   if (error instanceof Refusal) return { reason: error.message };
@@ -704,7 +751,8 @@ export async function runOwnerImport({ env, context, store, openPool, log = cons
                       : mode === 'staging-test-approver' ? await registerTestApprover(pool, data, action === 'apply')
                         : mode === 'staging-test-approver-off' ? await removeTestApprover(pool, data, action === 'apply')
                           : mode === 'identity-snapshot' ? await snapshotIdentities(pool, data, action === 'apply')
-                            : await moveTables(pool, data, action === 'apply');
+                            : mode === 'test-client-reset' ? await resetTestClientMode(pool, data, action === 'apply')
+                              : await moveTables(pool, data, action === 'apply');
       } finally { await pool.end(); }
       // the snapshot's rows go only to their own private blob, written before the result the runner waits for
       if (mode === 'identity-snapshot') {
