@@ -1,7 +1,7 @@
 // Unit tests for the pricing engine. Run: node --test src/lib/pricing.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { effectivePrice, offeringFromPrice, ruleApplies, fmtMoney, fmtFrom, usdToGbpMinor, shopCurrencyOf, toShopMinor } from './pricing.mjs';
+import { effectivePrice, offeringFromPrice, ruleApplies, fmtMoney, fmtFrom, usdToGbpMinor, shopCurrencyOf, toShopMinor, vatLabel } from './pricing.mjs';
 import { priceCard, decorateOffering } from '../data/catalog.mjs';
 
 test('usdToGbpMinor: whole-pound rounding matches the spec example', () => {
@@ -177,4 +177,10 @@ test('productOffer follows the shop currency, not the stored USD', async () => {
   const poa = { from_price_currency: null, from: null, pricing: { poa: true, final: null, currency: 'GBP' } };
   assert.equal(productOffer(poa).priceCurrency, 'GBP');
   assert.equal('price' in productOffer(poa), false);
+});
+
+test('vatLabel: states the 20% rate only when VAT was charged (GRE-7593)', () => {
+  assert.equal(vatLabel(20000), 'VAT (20%)');
+  assert.equal(vatLabel(0), 'VAT');
+  assert.equal(vatLabel(undefined), 'VAT');
 });

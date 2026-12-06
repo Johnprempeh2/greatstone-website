@@ -47,6 +47,20 @@ test('transaction sets verified claims locally and rolls back on a failed query'
   assert.deepEqual(commands.slice(-2).map(([sql]) => sql), ['ROLLBACK', 'release']);
 });
 
+test('dates from pg reach the account and invoice pages as ISO strings, not {} (GRE-7593)', async () => {
+  const placed = new Date('2026-12-05T10:30:00Z');
+  const client = { query: async () => ({ rows: [] }), release: () => {} };
+  const handler = makeCustomerStoreHandler({
+    pool: () => ({ connect: async () => client }), verify: async () => WHO,
+    query: async () => [{ id: ORDER_A, total_minor: '120000', placed_at: placed, created_at: placed, quote: { valid_until: placed } }],
+  });
+  const { data } = await (await handler(request('orders'))).json();
+  assert.equal(data[0].placed_at, placed.toISOString());
+  assert.equal(data[0].created_at, placed.toISOString());
+  assert.equal(data[0].quote.valid_until, placed.toISOString());
+  assert.equal(data[0].total_minor, 120000);
+});
+
 test('customer flows use migrated RLS for own company, orders, quotes and invoice', { skip }, async () => {
   const db = startPostgres('customer-store');
   let pool;
