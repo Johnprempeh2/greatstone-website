@@ -124,7 +124,7 @@ function Board({ view, limit }) {
             <span className="gi-bar" aria-hidden="true"><span style={{ width: `${Math.max(2, ((entry.score ?? 0) / max) * 100)}%` }} /></span>
             <span className="gi-score">{entry.score ?? 'n/a'}</span>
             <Movement movement={entry.movement} />
-            {!limit && specLine(entry.specs) ? <p className="gi-row-note">{specLine(entry.specs)}</p> : null}
+            {!limit && (entry.summary || specLine(entry.specs)) ? <p className="gi-row-note">{[entry.summary, specLine(entry.specs) && `${specLine(entry.specs)}.`].filter(Boolean).join(' ')}</p> : null}
           </li>
         ))}
       </ol>

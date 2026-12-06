@@ -37,6 +37,16 @@ export function readinessChecks(entry) {
   return values.every((value) => [0, 10, 20].includes(value)) ? values.map((value) => value / 10) : null;
 }
 
+// The reader line for a board entry. From 7 Dec GSAM's analyst writes each verdict for the public as one sentence
+// and, on readiness boards, ends it with "Checks: 20/20/20/10/20." (gsam-intelligence skill). Only a verdict with that
+// marker is trusted as reader text; an older verdict is a scoring log and is never shown.
+export function readerSummary(entry) {
+  if (typeof entry?.summary === 'string') return text(entry.summary, 300);
+  const verdict = typeof entry?.verdict === 'string' ? entry.verdict : '';
+  const at = verdict.search(/\bChecks:\s*\d/);
+  return at > 0 ? text(verdict.slice(0, at), 300) : null;
+}
+
 // 6 Dec: a board entry's source must be about that entry. Cursor's checks were justified with a Grok Build pricing
 // page, so a source that names neither the entry, its maker nor its domain is not linked, and the entry's checks are
 // shown as under review instead of as fact. Independent benchmark and code hosts are fine for any entry.
@@ -69,7 +79,7 @@ function boardEntry(entry) {
   // and a reader-facing `summary` passes through if GSAM writes one.
   return compact({
     rank: entry.rank, name, maker: text(entry.maker, 80), flagship: text(entry.flagship, 120), score: number(entry.score),
-    url: sourceMatches(entry) ? url(entry.url) : null, domain: domain(entry.domain), summary: text(entry.summary, 300),
+    url: sourceMatches(entry) ? url(entry.url) : null, domain: domain(entry.domain), summary: readerSummary(entry),
     movement: movement(entry.movement), checks: sourceMatches(entry) ? readinessChecks(entry) : null,
     review: sourceMatches(entry) ? null : true, specs: Object.keys(specs).length ? specs : null,
   });

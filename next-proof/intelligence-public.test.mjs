@@ -111,3 +111,12 @@ test('an entry whose source is about something else is not linked and its checks
   assert.equal(cursor.review, true);
   for (const view of snapshot.boards) for (const row of view.entries) assert.equal(sourceMatches(row), row.review !== true, row.name);
 });
+
+test('a verdict written for readers ("… Checks: 20/20/20/10/20.") becomes the summary; a scoring log does not', async () => {
+  const { readerSummary, readinessChecks } = await import('./intelligence-public.mjs');
+  const verdict = 'Strong all-rounder for teams already on Google Workspace. Checks: 20/20/20/10/20.';
+  assert.equal(readerSummary({ verdict }), 'Strong all-rounder for teams already on Google Workspace.');
+  assert.deepEqual(readinessChecks({ verdict }), [2, 2, 2, 1, 2]);
+  assert.equal(readerSummary({ verdict: '6 Dec: 90 held. Hosted only, D 10. 20/20/20/10/20.' }), null);
+  assert.equal(readerSummary({ verdict: '6 Dec: 65 held. AA Index v5.0.2 still 64.77 at max.' }), null);
+});
