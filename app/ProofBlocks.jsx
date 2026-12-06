@@ -9,6 +9,7 @@ import * as TwoDoorsProof from '../src/blocks/TwoDoorsProof.jsx';
 import * as TwoDoorsTools from '../src/blocks/TwoDoorsTools.jsx';
 import * as TwoDoorsClose from '../src/blocks/TwoDoorsClose.jsx';
 import * as TwoDoorsBottom from '../src/blocks/TwoDoorsBottom.jsx';
+import * as TwoDoorsInsights from '../src/blocks/TwoDoorsInsights.jsx';
 import * as DevTools from '../src/blocks/DevTools.jsx';
 import * as Hero from '../src/blocks/Hero.jsx';
 import * as Prose from '../src/blocks/Prose.jsx';
@@ -44,7 +45,7 @@ import { motionField, MOTION_BY_BLOCK, resolveMotion, resolveMotionFields } from
 import { createMotionCoordinator } from '../next-proof/motion-runtime.mjs';
 import { pageSceneBackground } from '../next-proof/page-scene.mjs';
 
-const modules = { TwoDoors, TwoDoorsStory, TwoDoorsProof, TwoDoorsTools, TwoDoorsClose, TwoDoorsBottom, DevTools, Hero, MotionBand, Prose, Panels, ServiceCatalog, TransformationServices, DxConsultancyMethod, Invite, Steps, FeatureGrid, Faq, PillarCards, MaturityModel, Chapter, Team, LogoWall, IntelBand, MaturityMap, Ladder, MethodTieIn, IndustryPicker, BookDeepDive, AiBaselineSurvey, AiCostCalculator };
+const modules = { TwoDoors, TwoDoorsStory, TwoDoorsProof, TwoDoorsTools, TwoDoorsInsights, TwoDoorsClose, TwoDoorsBottom, DevTools, Hero, MotionBand, Prose, Panels, ServiceCatalog, TransformationServices, DxConsultancyMethod, Invite, Steps, FeatureGrid, Faq, PillarCards, MaturityModel, Chapter, Team, LogoWall, IntelBand, MaturityMap, Ladder, MethodTieIn, IndustryPicker, BookDeepDive, AiBaselineSurvey, AiCostCalculator };
 export const proofBlockCss = Object.values(modules).map((module) => module.css || '').join('\n') + containedMotionCss;
 const InsertAfter = lazy(() => import('./editor/InsertAfter.jsx'));
 // Editor only: the 3D background field reads Puck's state, so a static import put the whole editor in every public page.
