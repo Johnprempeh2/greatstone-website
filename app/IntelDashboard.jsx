@@ -4,11 +4,14 @@
 // Overview (lead story, what is trending, the numbers, the podium, the movers), the three leaderboards,
 // a two-model compare and the news. It reads only the public snapshot (next-proof/intelligence-public.mjs).
 import { useId, useRef, useState } from 'react';
-import { vendorLogo } from '../next-proof/intelligence-public.mjs';
+import { places, vendorLogo } from '../next-proof/intelligence-public.mjs';
 
 const TABS = [['overview', 'Overview'], ['leaderboards', 'Leaderboards'], ['compare', 'Compare'], ['news', 'News']];
 const BOARD_LABEL = { ai_systems: 'AI assistants', frontier_models: 'Frontier models', tools_agents: 'Tools and agents' };
-const SCORE_LABEL = { ai_systems: 'Score out of 100', frontier_models: 'Intelligence Index', tools_agents: 'Score out of 100' };
+// 6 Dec (John: "not accurate"): AI assistants and tools are scored on GSAM's business readiness checklist (five
+// checks of 0, 10 or 20), so many share a score. They are labelled as such and equal scores share a place; the
+// podium is the frontier models, whose Intelligence Index is a measured benchmark that separates them.
+const SCORE_LABEL = { ai_systems: 'Business readiness, out of 100. Equal scores share a place', frontier_models: 'Intelligence Index, from independent benchmarks', tools_agents: 'Business readiness, out of 100. Equal scores share a place' };
 const SPEC_LABEL = { speed: 'Speed (tokens a second)', context: 'Context window', priceIn: 'Input, $ per million tokens', priceOut: 'Output, $ per million tokens' };
 
 const day = (value, year = false) => {
@@ -94,8 +97,8 @@ function Podium({ view }) {
     <li className={`gi-step gi-step-${place}`} key={entry.name}>
       <Mark name={entry.maker || entry.name} domain={entry.domain} />
       <span className="gi-step-name">{entry.name}</span>
-      <span className="gi-step-maker">{entry.maker}</span>
       <span className="gi-step-score">{entry.score ?? 'n/a'}</span>
+      {entry.flagship ? <span className="gi-step-maker">{entry.flagship}</span> : null}
       <span className="gi-step-place" aria-label={`Place ${entry.rank}`}>#{entry.rank}</span>
     </li>
   ) : null;
@@ -105,6 +108,7 @@ function Podium({ view }) {
 function Board({ view, limit }) {
   const max = Math.max(1, ...view.entries.map((entry) => entry.score ?? 0));
   const rows = limit ? view.entries.slice(0, limit) : view.entries;
+  const place = places(view);
   return (
     <section className="gi-card gi-board" aria-label={BOARD_LABEL[view.board]}>
       <div className="gi-board-head">
@@ -112,9 +116,9 @@ function Board({ view, limit }) {
         <p>{SCORE_LABEL[view.board]}{view.comparedTo ? `. Movement since ${day(view.comparedTo)}` : ''}</p>
       </div>
       <ol className="gi-rows">
-        {rows.map((entry) => (
+        {rows.map((entry, index) => (
           <li key={entry.name} className="gi-row">
-            <span className="gi-rank">{entry.rank}</span>
+            <span className="gi-rank">{place[index]}</span>
             <Mark name={entry.maker || entry.name} domain={entry.domain} />
             <span className="gi-row-name">
               <Out href={entry.url}>{entry.name}</Out>
@@ -181,8 +185,8 @@ function Overview({ data, open }) {
   const lead = data.news.find((item) => item.lead) ?? data.news[0];
   const trending = data.news.filter((item) => item !== lead).slice(0, 5);
   const stats = [
-    systems && { label: 'Top AI assistant', value: systems.entries[0].score ?? 'n/a', sub: systems.entries[0].name },
     models && { label: 'Top model, Index', value: models.entries[0].score ?? 'n/a', sub: models.entries[0].flagship || models.entries[0].name },
+    systems && { label: 'AI assistants tracked', value: systems.entries.length, sub: 'Scored for business use' },
     tools && { label: 'Tools tracked', value: tools.entries.length, sub: 'Agents and builders' },
     { label: 'Updates today', value: data.news.length, sub: 'In the briefing' },
   ].filter(Boolean);
@@ -211,14 +215,14 @@ function Overview({ data, open }) {
         </section>
       ) : null}
       <div className="gi-stats">{stats.map((stat) => <Stat key={stat.label} {...stat} />)}</div>
-      {systems ? (
+      {models && models.entries.length >= 3 ? (
         <section aria-label="The podium">
-          <SectionHead title={`Podium, ${BOARD_LABEL.ai_systems}`} action="Full leaderboards" onAction={() => open('leaderboards')} />
-          <Podium view={systems} />
+          <SectionHead title={`Podium, ${BOARD_LABEL.frontier_models}`} action="Full leaderboards" onAction={() => open('leaderboards')} />
+          <Podium view={models} />
         </section>
       ) : null}
       <div className="gi-two">
-        {models ? <Board view={models} limit={5} /> : null}
+        {systems ? <Board view={systems} limit={5} /> : null}
         {data.movers.length ? (
           <section className="gi-card gi-movers" aria-label="Movers">
             <div className="gi-board-head"><h3>Movers</h3><p>What changed on the benchmarks</p></div>
@@ -334,7 +338,7 @@ const css = `
 .gi-board-head h3{margin:0;font-size:20px;font-weight:800}
 .gi-board-head p{margin:4px 0 16px;color:var(--gi-mute);font-size:13px}
 .gi-rows{list-style:none;margin:0;padding:0}
-.gi-row{display:grid;grid-template-columns:24px 32px minmax(0,1.3fr) minmax(60px,1fr) 40px 52px;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--gi-line)}
+.gi-row{display:grid;grid-template-columns:30px 32px minmax(0,1.3fr) minmax(60px,1fr) 40px 52px;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--gi-line)}
 .gi-rank{color:var(--gi-mute);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
 .gi-row-name{display:grid;min-width:0;font-weight:700}
 .gi-row-name small{color:var(--gi-mute);font-weight:500;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -377,7 +381,7 @@ const css = `
   .gi-bar-top{margin-bottom:20px}.gi-tabs{display:grid;grid-template-columns:repeat(4,auto);width:100%}.gi .gi-tab{padding:0 6px;font-size:13px}.gi-lead-body{padding:20px 22px 24px}.gi-lead-img{aspect-ratio:16/9}.gi-trend{grid-template-columns:60px minmax(0,1fr)}.gi-trend-img{width:60px;height:60px}.gi-stat{padding:16px}.gi-stat-value{font-size:28px}
   .gi-podium{gap:8px}.gi-step{padding:18px 8px}.gi-step-name{font-size:15px}.gi-step-score{font-size:28px}
   .gi-step-1{min-height:210px}.gi-step-2{min-height:180px}.gi-step-3{min-height:160px}
-  .gi-row{grid-template-columns:20px 28px minmax(0,1fr) 36px 40px;gap:8px}.gi-row .gi-bar{display:none}.gi-row .gi-mark{width:28px;height:28px}
+  .gi-row{grid-template-columns:26px 28px minmax(0,1fr) 36px 40px;gap:8px}.gi-row .gi-bar{display:none}.gi-row .gi-mark{width:28px;height:28px}
   .gi-row-note{grid-column:1/-1}
   .gi-pickers{grid-template-columns:1fr 1fr}.gi-table th,.gi-table td{padding:12px}
   .gi-news{grid-template-columns:1fr}

@@ -78,3 +78,11 @@ test('GRE-1861: vendor logos are only the self-hosted marks; anything else falls
   const domains = [...snapshot.boards.flatMap((view) => view.entries), ...snapshot.news, ...snapshot.movers].map((item) => item.domain);
   for (const logo of domains.map(vendorLogo).filter(Boolean)) assert.ok(existsSync(new URL(`../public${logo}`, import.meta.url)), logo);
 });
+
+test('readiness boards share a place between equal scores; frontier models keep their ranks', async () => {
+  const { places } = await import('./intelligence-public.mjs');
+  const entries = [{ rank: 1, score: 100 }, { rank: 2, score: 100 }, { rank: 3, score: 90 }, { rank: 4, score: 80 }];
+  assert.deepEqual(places({ board: 'ai_systems', entries }), ['=1', '=1', '3', '4']);
+  assert.deepEqual(places({ board: 'tools_agents', entries }), ['=1', '=1', '3', '4']);
+  assert.deepEqual(places({ board: 'frontier_models', entries }), ['1', '2', '3', '4']);
+});

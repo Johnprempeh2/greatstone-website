@@ -78,3 +78,14 @@ export function publicIntelligence({ boards, briefing }) {
     movers: (sections.radar?.movers ?? []).map(mover).filter(Boolean).slice(0, 8),
   };
 }
+
+// 6 Dec: the AI assistant and tool boards are GSAM's business readiness checklist (multiples of 10), so equal scores
+// share a place, shown as "=1". The frontier models board keeps its own ranks.
+const RATED = new Set(['ai_systems', 'tools_agents']);
+// The place each entry shows: on the readiness boards an entry that ties the one above shares its place ("=1").
+export const places = (view) => view.entries.map((entry, index, all) => {
+  if (!RATED.has(view.board)) return String(entry.rank);
+  const first = all.findIndex((other) => other.score === entry.score);
+  const shared = all.filter((other) => other.score === entry.score).length > 1;
+  return `${shared ? '=' : ''}${all[first].rank}`;
+});

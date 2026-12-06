@@ -10,6 +10,7 @@ const blockSourceLines = {
   Chapter: 80, Team: 82, LogoWall: 76, IntelBand: 86, MaturityMap: 189,
   Ladder: 60, MethodTieIn: 79, IndustryPicker: 211, BookDeepDive: 316,
   AiBaselineSurvey: 321, AiCostCalculator: 242, MotionBand: 29,
+  TwoDoorsInsights: 108,
 };
 
 export function allowedHostOrigins(value, development = false) {
