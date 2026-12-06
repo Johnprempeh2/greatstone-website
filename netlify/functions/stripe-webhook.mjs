@@ -2,6 +2,7 @@ import { createHmac, timingSafeEqual } from 'node:crypto';
 import { getPool } from './lib/db.mjs';
 import { buildOrderConfirmationEmail } from '../../src/lib/order-confirmation-email.mjs';
 import { orderFollowUp } from './lib/order-follow-up.mjs';
+import { isTestRecipient } from './lib/shared/test-recipients.mjs';
 
 const HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: HEADERS });
@@ -122,7 +123,7 @@ async function recordRefund(pool, charge) {
 }
 
 async function sendOrderEmail(order, env, fetchImpl) {
-  if (!order?.email || !env.RESEND_API_KEY) return;
+  if (!order?.email || !env.RESEND_API_KEY || isTestRecipient(order.email)) return;
   const message = buildOrderConfirmationEmail({ reference: order.reference, customerName: order.name, items: order.items,
     subtotalMinor: order.subtotal, totalMinor: order.total, currency: order.currency, siteOrigin: env.APP_SITE_ORIGIN });
   const response = await fetchImpl('https://api.resend.com/emails', {

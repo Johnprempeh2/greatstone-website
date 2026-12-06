@@ -8,13 +8,13 @@ const request = () => new Request('https://staging.example.test/api/notify-licen
   method: 'POST', headers: { authorization: 'Bearer valid', 'content-type': 'application/json' }, body: JSON.stringify({ order_id: orderId }),
 });
 
-function fixture(isStaff = true) {
+function fixture(isStaff = true, customerEmail = 'buyer@example.test') {
   const calls = [];
   const client = {
     query: async (sql, params) => {
       calls.push([sql, params]);
       if (sql.includes('FROM users')) return { rows: isStaff ? [{ id: userId }] : [] };
-      if (sql.includes('FROM orders')) return { rows: [{ id: orderId, reference: 'test-order', customer_email: 'buyer@example.test' }] };
+      if (sql.includes('FROM orders')) return { rows: [{ id: orderId, reference: 'test-order', customer_email: customerEmail }] };
       if (sql.includes('FROM licence_keys')) return { rows: [{ offering_name: 'Example app', variant_name: 'Team', licence_key: 'NEVER_EMAIL_THIS' }] };
       if (sql.includes('FROM vendors')) return { rows: [] };
       return { rows: [] };
@@ -47,4 +47,14 @@ test('non-staff caller cannot read the order or send mail', async () => {
     fetchImpl: () => { throw new Error('Email reached'); } });
   assert.equal((await handler(request())).status, 403);
   assert.equal(calls.some(([sql]) => sql.includes('FROM orders')), false);
+});
+
+test('a .invalid test client order is skipped with no Resend call (GRE-7589)', async () => {
+  const { pool } = fixture(true, 'client-alpha-one@greatstone-test.invalid');
+  const handler = makeNotifyLicenceIssuedHandler({ env: { RESEND_API_KEY: 'test', RESEND_FROM: 'sender@example.test' }, pool,
+    verify: async () => ({ id: userId, email: 'staff@example.test', email_confirmed_at: '2026-01-01' }),
+    fetchImpl: () => { throw new Error('Email reached'); } });
+  const response = await handler(request());
+  assert.equal(response.status, 200);
+  assert.deepEqual(await response.json(), { sent: false, skipped: 'skipped_test_recipient' });
 });

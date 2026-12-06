@@ -675,7 +675,8 @@ const LICENCE_PEOPLE = ['licenceKey', 'downloadUrl'];
 const ENQUIRY_ID = /^(si|fd)-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
 const optionalVersion = (body) => (body.expectedRowVersion === undefined ? null : expectedRowVersion(body));
 
-/** Sends the licence-issued email (no key in it, src/lib/licence-email.mjs). Resolves to sent, not_sent or not_configured. */
+/** Sends the licence-issued email (no key in it, src/lib/licence-email.mjs). Resolves to sent, not_sent, not_configured
+ * or skipped_test_recipient. */
 export function licenceMailer(env = process.env, send = sendEmail) {
   return async ({ to, reference, items, vendors }) => {
     if (!env.RESEND_API_KEY || !env.RESEND_FROM) return 'not_configured';
@@ -683,7 +684,7 @@ export function licenceMailer(env = process.env, send = sendEmail) {
       items: items.map((item) => ({ ...item, activation: activationInstructionsFor(item.offering_name, vendors) })),
       accountUrl: String(env.APP_SITE_ORIGIN || 'https://greatstoneint.com').replace(/\/+$/, '') + '/#account' });
     const result = await send({ apiKey: env.RESEND_API_KEY, from: env.RESEND_FROM, to, ...message });
-    return result.sent === true ? 'sent' : 'not_sent';
+    return result.sent === true ? 'sent' : result.skipped || 'not_sent';
   };
 }
 
