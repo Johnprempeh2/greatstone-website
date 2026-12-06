@@ -3,7 +3,6 @@ import { activeRelease } from '../release-source.js';
 import { pageMetadata } from '../page-metadata.mjs';
 import './gsam-page.css';
 import './gsam-live.css';
-import { DxHeroIsland } from '../lazy-client.jsx';
 import { OfficeMap, HeroMessages, Film, InitiativeScene, TeamScene, DecisionScene, MessagesScene, MemoryScene, RecordScene } from './GsamLive.jsx';
 
 // GS Agentic Manager product page (10 Nov 2026), in code like AI Market Intelligence, so it can show real
@@ -154,17 +153,21 @@ export default async function GsAgenticManagerPage() {
   const { release } = await activeRelease();
   return <SiteFrame release={release}>
     <div className="gsam-page">
-      <section className="gsam-hero gsam-hero--eco" aria-labelledby="gsam-title">
-        <div className="gsam-hero-text">
-          <p className="gsam-kicker">GS Agentic Manager</p>
-          <h1 id="gsam-title">Your tools work alone. Bring them into one office.</h1>
+      <section className="gsam-hero" aria-labelledby="gsam-title">
+        <div className="gsam-hero-copy">
+          <div>
+            <p className="gsam-kicker">GS Agentic Manager</p>
+            <h1 id="gsam-title">Your tools work alone. Bring them into one office.</h1>
+          </div>
+          <div>
           <p className="gsam-lead">Most teams run on a dozen AI assistants and business tools that never talk to each other, like a company where everyone works from home. GS Agentic Manager pulls them into one virtual office, held together by the eight Greatstone pillars, and puts a whole AI organisation to work in it.</p>
           <div className="gsam-actions">
             <a className="btn btn--primary" href={ENQUIRE}>Ask about GS Agentic Manager</a>
-            <a className="btn btn--ghost" href="#film">Watch the film</a>
+            <a className="btn btn--ghost" href="#gsam-office">See the office</a>
+          </div>
           </div>
         </div>
-        <div className="gsam-hero-eco"><DxHeroIsland /></div>
+        <div id="film"><Film eager poster={`${FILM}-poster.webp`} sources={FILM_SOURCES} title="GS Agentic Manager film: separate tools are pulled into one office held together by the Greatstone pillars; on that foundation Everest and six departments of agents work, using every system the business runs on, report in Messages, ask for decisions, fill the weekly report, draft website changes, all on your own instance. Example data, no sound." /></div>
       </section>
 
       <section className="gsam-band" aria-labelledby="gsam-office">
@@ -188,14 +191,6 @@ export default async function GsAgenticManagerPage() {
             {items.map(([t, d]) => <div key={t} className="gl-module"><h3>{t}</h3><p>{d}</p></div>)}
           </div>
         </div>)}
-      </section>
-
-      <section id="film" className="gsam-band gsam-film" aria-labelledby="gsam-film-title">
-        <div className="gsam-section-head">
-          <h2 id="gsam-film-title">See the office at work</h2>
-          <p>A minute in the life of a virtual office: Everest and its executives take the work on, report back and stop for a person where you decide.</p>
-        </div>
-        <Film poster={`${FILM}-poster.webp`} sources={FILM_SOURCES} title="GS Agentic Manager film: the virtual office and its departments, the systems it runs on, Everest messaging a person, a decision approved, the weekly report, a website change drafted, all on your own instance. Example data, no sound." />
       </section>
 
       <section className="gsam-band gsam-talk" aria-labelledby="gsam-talk">

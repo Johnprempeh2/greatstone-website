@@ -96,7 +96,7 @@ function Tick() {
 }
 
 /* The film */
-export function Film({ poster, sources, title }) {
+export function Film({ poster, sources, title, eager = false }) {
   const ref = useRef(null);
   const reduced = useReducedMotion();
   const inView = useInView(ref, '100px');
@@ -111,7 +111,7 @@ export function Film({ poster, sources, title }) {
     if (v.paused) { setUserPaused(false); v.play().catch(() => {}); } else { setUserPaused(true); v.pause(); }
   };
   return <figure className="gl-film">
-    <video ref={ref} muted loop playsInline preload="none" poster={poster} aria-label={title}
+    <video ref={ref} muted loop playsInline preload={eager ? 'metadata' : 'none'} poster={poster} aria-label={title}
       onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)}>
       {sources.map((s) => <source key={s.src} src={s.src} type={s.type} media={s.media} />)}
     </video>
