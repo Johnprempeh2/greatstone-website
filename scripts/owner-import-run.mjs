@@ -21,8 +21,8 @@
 // staging-test-approver takes that email and a label (GRE-2621). All three run on gre3833 only.
 // identity-snapshot takes { "ticket": "GRE-<n>" } with --action dry-run and --out (GRE-7124, gre3833 only): the
 // function's rows are written to --out (mode 0600, never overwritten) and their blob is deleted at once.
-// test-client-reset takes the file scripts/reset-test-client-payload.mjs writes into run scratch (GRE-7002, gre3833
-// only): submit the same file for the dry run and the apply.
+// test-client-reset (GRE-7002, gre3833 only): run `npm run test-client:reset -- --target staging` (GRE-7594), which
+// makes the payload and runs prepare, deploy, dry run, apply and clear in order.
 //
 // Order: prepare, deploy, submit dry-run, submit apply, clear. A window that ends unused leaves the function inert;
 // run clear, then prepare and deploy again.
