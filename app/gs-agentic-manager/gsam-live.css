@@ -1,0 +1,130 @@
+/* Animated scenes on the GS Agentic Manager page (GsamLive.jsx). The app windows are always dark, like GSAM's own
+   screens, so they read the same in the light theme. No backdrop-filter anywhere (it flickers over moving content).
+   Steps fade and rise in; under reduced motion everything is shown at once and nothing moves. */
+.gl-window,.gl-scene,.gl-film{--app-bg:#151715;--app-card:#1c1f1c;--app-card2:#232723;--app-line:rgba(255,255,255,.08);--app-text:#f5f5f5;--app-muted:#b8bcb5;--app-faint:#80867f;--lime:#c8ff00;--teal:#4ecdc4;--purple:#b197fc;--amber:#ffc800}
+
+.gl-step{opacity:0;transform:translateY(10px);transition:opacity .45s var(--gs-ease,ease),transform .45s var(--gs-ease,ease)}
+.gl-step.is-on{opacity:1;transform:none}
+@media (scripting:enabled) and (prefers-reduced-motion:no-preference){.gl-seq:not(.is-ready) .gl-step{opacity:0;transition:none}}
+
+.gl-av{width:36px;height:36px;border-radius:11px;display:inline-grid;place-items:center;flex:none;font-weight:800;font-size:.72rem;letter-spacing:.02em;color:#0e1611}
+.gl-av--lime{background:var(--lime)}.gl-av--teal{background:var(--teal)}.gl-av--purple{background:var(--purple)}.gl-av--amber{background:var(--amber)}
+.gl-tick{flex:none}
+.gl-tick circle{fill:var(--lime)}
+.gl-tick path{fill:none;stroke:#0e1611;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+
+/* Hero Messages window */
+.gl-window{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid var(--gs-border-soft);border-radius:24px;overflow:hidden;background:var(--app-bg);color:var(--app-text);box-shadow:0 40px 90px -40px rgba(0,0,0,.85);min-height:520px}
+.gl-rail{display:none;border-right:1px solid var(--app-line);padding:22px 14px;background:#121412}
+.gl-rail-h{margin:0 8px 14px;font-size:.75rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--app-faint)}
+.gl-person{display:flex;align-items:center;gap:12px;padding:10px;border-radius:14px}
+.gl-person.is-active{background:rgba(200,255,0,.07);box-shadow:inset 0 0 0 1px rgba(200,255,0,.2)}
+.gl-person-txt{display:grid;min-width:0}
+.gl-person-txt b{font-size:.92rem;color:var(--app-text)}
+.gl-person-txt small{font-size:.8rem;color:var(--app-faint);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gl-chat{display:flex;flex-direction:column;min-width:0}
+.gl-chat-head{display:flex;align-items:center;gap:12px;padding:16px 22px;border-bottom:1px solid var(--app-line)}
+.gl-chat-head b{font-size:1rem}
+.gl-chat-head small{color:var(--app-faint);font-size:.82rem}
+.gl-thread{padding:18px 22px 26px;display:flex;flex-direction:column;gap:12px}
+.gl-day{margin:0 auto 4px;font-size:.78rem;color:var(--app-faint)}
+.gl-msg{align-self:flex-start;max-width:min(560px,92%)}
+.gl-msg .gl-txt{margin:0;padding:12px 16px;border-radius:18px 18px 18px 6px;background:var(--app-card2);border:1px solid var(--app-line);font-size:.95rem;line-height:1.5;color:var(--app-text)}
+.gl-msg--me{align-self:flex-end}
+.gl-msg--me .gl-txt{background:var(--lime);color:#0e1611;border-color:var(--lime);border-radius:18px 18px 6px 18px;font-weight:600}
+.gl-msg b{display:block;font-size:.78rem;color:var(--lime);margin-bottom:2px}
+.gl-working{display:flex;align-items:center;gap:10px;font-size:.85rem;color:var(--app-muted)}
+.gl-pulse{width:10px;height:10px;border-radius:50%;background:var(--lime);box-shadow:0 0 0 0 rgba(200,255,0,.5);animation:gl-pulse 1.4s infinite}
+.gl-working.is-done .gl-pulse{animation:none;background:var(--app-faint)}
+@keyframes gl-pulse{70%{box-shadow:0 0 0 10px rgba(200,255,0,0)}100%{box-shadow:0 0 0 0 rgba(200,255,0,0)}}
+.gl-checks{list-style:none;margin:0;padding:12px 14px;border:1px solid var(--app-line);border-radius:16px;background:var(--app-card);display:grid;gap:10px;max-width:420px}
+.gsam-page .gl-checks li{display:flex;align-items:center;gap:10px;font-size:.9rem;color:var(--app-text)}
+.gl-approve{display:flex;flex-wrap:wrap;gap:10px}
+.gl-approve span{padding:10px 18px;border-radius:999px;background:var(--lime);color:#0e1611;font-weight:700;font-size:.88rem}
+.gl-approve .gl-ghost{background:transparent;color:var(--app-text);box-shadow:inset 0 0 0 1px var(--app-line)}
+
+/* The film */
+.gl-film{position:relative;margin:clamp(24px,3vw,40px) 0 0;border:1px solid var(--gs-border-soft);border-radius:24px;overflow:hidden;background:#121212;aspect-ratio:16/9;box-shadow:0 40px 90px -40px rgba(0,0,0,.85)}
+.gl-film video{display:block;width:100%;height:100%;object-fit:cover}
+.gl-film-btn{position:absolute;left:16px;bottom:16px;display:inline-flex;align-items:center;gap:8px;padding:10px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.18);background:rgba(18,18,18,.88);color:#f5f5f5;font:600 .88rem/1 'Montserrat',sans-serif;cursor:pointer}
+.gl-film-btn svg{fill:currentColor}
+.gl-film-btn:hover{border-color:var(--lime)}
+.gl-film-btn:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+
+/* Capability cards */
+.gl-bento{margin-top:clamp(28px,4vw,48px);display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.gl-card{border:1px solid var(--gs-border-soft);border-radius:24px;padding:clamp(22px,2.4vw,30px);background:var(--gs-card);display:flex;flex-direction:column;gap:0;overflow:hidden}
+.gl-card h3{font-size:1.25rem;margin:0 0 8px}
+.gl-card>p{margin:0 0 22px;max-width:48ch}
+.gl-scene{margin-top:auto;border-radius:18px;background:var(--app-bg);border:1px solid var(--app-line);padding:18px;min-height:250px;display:flex;flex-direction:column;gap:10px;color:var(--app-text)}
+.gl-scene .gl-msg{max-width:94%}
+.gl-msg--sm .gl-txt{font-size:.88rem;padding:10px 14px}
+.gl-note{display:flex;gap:12px;align-items:flex-start;padding:14px;border-radius:14px;background:var(--app-card2);border:1px solid var(--app-line)}
+.gl-note b{font-size:.88rem}
+.gl-note small{color:var(--app-faint);font-weight:500;margin-left:6px}
+.gl-note .gl-txt{margin:4px 0 0;font-size:.88rem;line-height:1.5;color:var(--app-text)}
+.gl-checks--card{max-width:none}
+.gl-tagline{margin-top:auto;align-self:center;font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--lime)}
+
+.gl-org{align-items:center;justify-content:center;gap:0}
+.gl-org-lead,.gl-org-ex{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:14px;background:var(--app-card2);border:1px solid var(--app-line);font-size:.88rem}
+.gl-org-lead{border-color:rgba(200,255,0,.5);box-shadow:0 0 0 4px rgba(200,255,0,.06)}
+.gl-org-lead small{color:var(--app-faint)}
+.gl-org-wires{width:76%;height:30px;display:block}
+.gl-org-wires path{fill:none;stroke:rgba(200,255,0,.5);stroke-width:2;vector-effect:non-scaling-stroke}
+.gl-org-row{display:flex;justify-content:space-between;gap:8px;width:100%}
+.gl-org-ex{flex-direction:column;gap:6px;flex:1;padding:10px 6px;text-align:center}
+.gl-org-ex .gl-av{width:30px;height:30px;font-size:.64rem;border-radius:9px}
+.gl-org-row--small{margin-top:12px;justify-content:space-around}
+.gl-org-chip{font-size:.76rem;font-weight:600;color:var(--app-muted);border:1px solid var(--app-line);border-radius:999px;padding:6px 10px;background:var(--app-card)}
+
+.gl-decision{position:relative;align-self:stretch;padding:16px;border-radius:16px;background:var(--app-card2);border:1px solid var(--app-line);overflow:hidden}
+.gl-kicker{margin:0 0 6px;font-size:.7rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+.gl-decision>b{display:block;font-size:1rem;line-height:1.3}
+.gl-decision .gl-txt{margin:8px 0 14px;font-size:.86rem;line-height:1.5;color:var(--app-muted)}
+.gl-decision-btns{display:flex;gap:8px;flex-wrap:wrap}
+.gl-btn{padding:9px 16px;border-radius:999px;background:var(--lime);color:#0e1611;font-weight:700;font-size:.85rem;transition:transform .2s,box-shadow .2s}
+.gl-btn.is-pressed{transform:scale(.95);box-shadow:0 0 0 6px rgba(200,255,0,.2)}
+.gl-btn--ghost{background:transparent;color:var(--app-text);box-shadow:inset 0 0 0 1px var(--app-line)}
+.gl-decision-foot{display:grid;align-items:center}
+.gl-decision-foot>*{grid-area:1/1}
+.gl-decision-btns{transition:opacity .35s}
+.gl-decision-done{display:flex;align-items:center;gap:10px;font-weight:700;font-size:.9rem;color:var(--lime);opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s}
+.gl-decision.is-approved .gl-decision-btns{opacity:0}
+.gl-decision.is-approved .gl-decision-done{opacity:1;transform:none}
+
+.gl-memory{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:8px 14px;border-radius:999px;background:rgba(200,255,0,.08);border:1px solid rgba(200,255,0,.3);color:var(--lime);font-size:.8rem;font-weight:700}
+.gl-memory svg{fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+
+.gl-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.gl-stats>div{padding:12px;border-radius:14px;background:var(--app-card2);border:1px solid var(--app-line)}
+.gl-stats b{display:block;font-size:1.8rem;line-height:1;letter-spacing:-.03em}
+.gl-stats small{display:block;margin-top:6px;font-size:.76rem;color:var(--app-muted);font-weight:600}
+.gl-lime{color:var(--lime)}.gl-amber{color:var(--amber)}.gl-teal{color:var(--teal)}
+.gl-bars{flex:1;min-height:100px;display:flex;align-items:flex-end;gap:10px;padding:12px 6px 0;border-bottom:1px solid var(--app-line)}
+.gl-bars span{flex:1;height:var(--h);border-radius:6px 6px 0 0;background:linear-gradient(180deg,var(--lime),rgba(200,255,0,.25));transform-origin:bottom;transform:scaleY(.04);transition:transform .7s var(--gs-ease,ease) var(--d)}
+.gl-bars.is-on span{transform:none}
+
+.gsam-film .gsam-section-head p{max-width:62ch}
+
+@media (min-width:720px){
+  .gl-bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (min-width:860px){
+  .gl-window{grid-template-columns:260px minmax(0,1fr)}
+  .gl-rail{display:block}
+  .gl-thread{padding:22px 32px 32px}
+}
+@media (min-width:1100px){
+  .gl-bento{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media (max-width:560px){
+  .gl-window{min-height:0}
+  .gl-film{border-radius:16px}
+  .gl-film-btn{left:10px;bottom:10px;padding:8px 12px}
+  .gl-film-btn span{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+  .gl-step,.gl-bars span,.gl-decision-done,.gl-btn{transition:none}
+  .gl-pulse{animation:none}
+}

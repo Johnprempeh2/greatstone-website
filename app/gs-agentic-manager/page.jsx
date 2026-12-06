@@ -2,13 +2,15 @@ import { SiteFrame } from '../ProofPage.jsx';
 import { activeRelease } from '../release-source.js';
 import { pageMetadata } from '../page-metadata.mjs';
 import './gsam-page.css';
+import './gsam-live.css';
+import { HeroMessages, Film, InitiativeScene, TeamScene, DecisionScene, MessagesScene, MemoryScene, RecordScene } from './GsamLive.jsx';
 
 // GS Agentic Manager product page (10 Nov 2026), in code like AI Market Intelligence, so it can show real
 // screenshots of GSAM. Copy follows the GSAM draft page of the same name. The pictures are GSAM's own screens
 // with example data (its Storybook fixtures and the overnight shots), never a client's instance.
 const seo = {
   title: 'GS Agentic Manager · Greatstone International',
-  description: 'A digital office for the work that comes round every week: AI agents in clear roles, with your people approving what matters.',
+  description: 'One AI agent team for the work that comes round every week: a lead agent and its executives, run from Messages, on your own server, with your people approving what matters.',
 };
 
 export async function generateMetadata() {
@@ -27,6 +29,7 @@ const FEATURES = [
     points: ['A role and written instructions for every agent', 'A budget that pauses the agent when it is reached', 'Skills it can use, such as your house style'],
     img: shot('agents', 1600, 560),
     alt: 'The Agents list in GS Agentic Manager: each agent with its role, spend this week, model and whether it is running.',
+    extra: { ...shot('agent', 1600, 1000), alt: 'An agent’s overview page in GS Agentic Manager: its role, manager, open tasks, model and spend this month.' },
   },
   {
     id: 'decisions',
@@ -95,6 +98,23 @@ const STEPS = [
 
 const ENQUIRE = '/contact#enquire/gs-agentic-manager';
 
+// The film is rendered from tools/promo-video (see its README). /assets/* is cached as immutable, so a new cut
+// gets a new version in its file names.
+const FILM = '/assets/gsam/film/gsam-film-v1';
+const FILM_SOURCES = [
+  { src: `${FILM}-720.mp4`, type: 'video/mp4', media: '(max-width: 800px)' },
+  { src: `${FILM}-1080.mp4`, type: 'video/mp4' },
+];
+
+const CAPABILITIES = [
+  { id: 'initiative', title: 'It takes initiative', text: 'Agents notice what is coming up, start on it and tell you what they have done.', Scene: InitiativeScene },
+  { id: 'team', title: 'A team with a lead', text: 'Everest leads. Executive agents run each area, specialists report up to them, and you hear from a few voices, not twenty.', Scene: TeamScene },
+  { id: 'decide', title: 'It stops where you decide', text: 'Spending, sending and publishing wait for a person. You approve in one tap and the work carries on.', Scene: DecisionScene },
+  { id: 'messages', title: 'Run it all from Messages', text: 'Ask questions, hand over work and approve in one chat. Agents bring in other agents when they need help.', Scene: MessagesScene },
+  { id: 'memory', title: 'It learns your business', text: 'Tell it once. Agents keep what they learn in company memory and use it the next time.', Scene: MemoryScene },
+  { id: 'record', title: 'Every task on record', text: 'Each piece of work has one owner and a full history, and a weekly report shows what moved.', Scene: RecordScene },
+];
+
 function Shot({ src, width, height, alt, eager = false, narrow = false }) {
   return <figure className={'gsam-shot' + (narrow ? ' is-narrow' : '')}>
     <a href={src} target="_blank" rel="noopener" title="Open the full-size screenshot">
@@ -111,17 +131,40 @@ export default async function GsAgenticManagerPage() {
         <div className="gsam-hero-copy">
           <div>
             <p className="gsam-kicker">GS Agentic Manager</p>
-            <h1 id="gsam-title">A digital office for the work that comes round every week</h1>
+            <h1 id="gsam-title">One AI agent team for the work that comes round every week</h1>
           </div>
           <div>
-          <p className="gsam-lead">An AI agent team, set up for one area of your work, in your own hosted instance. Your people direct it. Every task is on record, and it stops for a person where you decide.</p>
+          <p className="gsam-lead">Everest, your lead agent, runs a team of executive and specialist agents. They take the work on, report to you in Messages and stop for a person where you decide. All on your own server.</p>
           <div className="gsam-actions">
             <a className="btn btn--primary" href={ENQUIRE}>Ask about GS Agentic Manager</a>
-            <a className="btn btn--ghost" href="#features">See what it does</a>
+            <a className="btn btn--ghost" href="#film">Watch the film</a>
           </div>
           </div>
         </div>
-        <Shot {...shot('agent', 1600, 1000)} alt="An agent’s overview page in GS Agentic Manager: its role, manager, open tasks, model and spend this month." eager />
+        <HeroMessages />
+      </section>
+
+      <section id="film" className="gsam-band gsam-film" aria-labelledby="gsam-film-title">
+        <div className="gsam-section-head">
+          <h2 id="gsam-film-title">Work with agents like a team</h2>
+          <p>Everest and its executives work in Messages, like any colleague. Ask them questions, hand them work or bring them into a conversation. They take a job from start to finish and check in when your approval is needed.</p>
+        </div>
+        <Film poster={`${FILM}-poster.webp`} sources={FILM_SOURCES} title="GS Agentic Manager film: Everest messages a person, the agent team reports up, a decision is approved, the weekly report fills in, a website change is drafted, all on your own instance. Example data, no sound." />
+      </section>
+
+      <section className="gsam-band" aria-labelledby="gsam-can">
+        <div className="gsam-section-head">
+          <p className="gsam-kicker">What your agent team does</p>
+          <h2 id="gsam-can">Everything you would want from a team</h2>
+          <p>Give each agent its own job, and add another when the work grows. They work in parallel, hand work to each other and keep going around the clock.</p>
+        </div>
+        <div className="gl-bento">
+          {CAPABILITIES.map(({ id, title, text, Scene }) => <article key={id} className="gl-card" aria-labelledby={`gl-${id}`}>
+            <h3 id={`gl-${id}`}>{title}</h3>
+            <p>{text}</p>
+            <Scene />
+          </article>)}
+        </div>
       </section>
 
       <section className="gsam-band" aria-labelledby="gsam-who">
@@ -135,7 +178,8 @@ export default async function GsAgenticManagerPage() {
 
       <section id="features" className="gsam-features" aria-labelledby="gsam-features-title">
         <div className="gsam-section-head">
-          <h2 id="gsam-features-title">What it does</h2>
+          <p className="gsam-kicker">The real screens</p>
+          <h2 id="gsam-features-title">What it looks like day to day</h2>
           <p>Greatstone runs its own operations on GS Agentic Manager. These are its real screens, shown with example data.</p>
         </div>
         {FEATURES.map((f) => <article key={f.id} id={f.id} className="gsam-feature" aria-labelledby={`gsam-${f.id}`}>
@@ -157,7 +201,8 @@ export default async function GsAgenticManagerPage() {
       </section>
 
       <section className="gsam-band" aria-labelledby="gsam-starts">
-        <h2 id="gsam-starts">What every digital office starts with</h2>
+        <p className="gsam-kicker">Your own server</p>
+        <h2 id="gsam-starts">Live on your own server, set up for your work</h2>
         <div className="gsam-grid">
           {STARTS_WITH.map(([t, d]) => <div key={t} className="gsam-card"><h3>{t}</h3><p>{d}</p></div>)}
         </div>
