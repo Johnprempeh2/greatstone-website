@@ -147,3 +147,10 @@
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.td-story,.td-range>div{background:rgba(14,16,14,.94)}}
 @media(max-width:760px){.td-story{margin-top:48px;padding:24px 20px}.td-story>div:nth-child(2){margin-top:12px}.td-range>div{padding:22px 20px}}
 @media(prefers-reduced-motion:reduce){.td-range>div,.td-arrow{transition:none}.td-range>div:hover,.td-range>div:focus-within{transform:none}}
+
+/* John, 6 Dec: the Our story card sat flush on its left edge with an empty band above, because a later
+   `.td-story{padding:110px 0 38px}` rule in the same bundle overrode the card's padding. Even padding on every side
+   and the two columns centred on each other; !important as the release stylesheet loads after this file. */
+.td-story-segment .td-story{padding:clamp(36px,4vw,56px) clamp(36px,4.5vw,64px)!important;align-items:center;gap:clamp(32px,5vw,72px)}
+.td-story-segment .td-story h2{margin-bottom:0}
+@media(max-width:760px){.td-story-segment .td-story{padding:28px 22px!important}.td-story-segment .td-story h2{margin-bottom:var(--td-size-16,16px)}}
