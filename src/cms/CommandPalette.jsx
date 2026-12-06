@@ -3,7 +3,7 @@ import { useState, useEffect, useRef, useMemo } from 'react';
 // Cmd/Ctrl-K command palette: every studio action one keystroke away — jump to a page,
 // switch the 3D background, add a block, set status, preview, publish. Keyboard-first,
 // fuzzy-filtered, grouped. The command list is supplied by App so it always reflects state.
-export default function CommandPalette({ open, onClose, commands, placeholder = 'Type a command or search pages…', label = 'Command palette' }) {
+export default function CommandPalette({ open, onClose, commands, placeholder = 'Type a command or search pages…', label = 'Command palette', queryAction }) {
   const [q, setQ] = useState('');
   const [sel, setSel] = useState(0);
   const inputRef = useRef(null);
@@ -26,8 +26,10 @@ export default function CommandPalette({ open, onClose, commands, placeholder = 
   const filtered = useMemo(() => {
     const s = (q || '').trim().toLowerCase();
     if (!s) return commands;
-    return commands.filter((c) => (c.label + ' ' + (c.hint || '') + ' ' + (c.group || '')).toLowerCase().includes(s));
-  }, [q, commands]);
+    const results = commands.filter((c) => (c.label + ' ' + (c.hint || '') + ' ' + (c.group || '')).toLowerCase().includes(s));
+    const action = queryAction?.(q);
+    return action ? [...results, action] : results;
+  }, [q, commands, queryAction]);
 
   useEffect(() => { setSel(0); }, [q]);
   // keep the highlighted row in view during keyboard navigation
@@ -36,7 +38,7 @@ export default function CommandPalette({ open, onClose, commands, placeholder = 
 
   const run = (c) => { if (!c || c.disabled) return; onClose(); c.run(); };
   const onKey = (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.min(s + 1, filtered.length - 1)); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); setSel((s) => Math.max(0, Math.min(s + 1, filtered.length - 1))); }
     else if (e.key === 'ArrowUp') { e.preventDefault(); setSel((s) => Math.max(s - 1, 0)); }
     else if (e.key === 'Enter') { e.preventDefault(); run(filtered[sel]); }
     else if (e.key === 'Escape') { e.preventDefault(); onClose(); }

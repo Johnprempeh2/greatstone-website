@@ -44,8 +44,8 @@ function ClientCarousel({ props }) {
   useEffect(() => attachBehaviour(root.current, window), []);
   return <section ref={root} className="td-public-clients" data-behaviour="marquee" aria-label="Clients">
     <div className="td-public-clients-heading">{props.clientsKicker && editText(props, 'clientsKicker', props.clientsKicker, 'p', 'td-kicker')}<h2>{editText(props, 'clientsHeading', props.clientsHeading || "Organisations we've delivered for")}</h2></div>
-    <div className="td-clients-viewport" tabIndex={0} role="group" aria-label="Client logos. Focus holds the row still.">
-      <div className="td-clients-mask"><div className="td-clients-track" data-marquee-track>{[0, 1].map((copy) => <div className="td-clients-row" key={copy} aria-hidden={copy ? 'true' : undefined} data-marquee-copy={copy ? '' : undefined}>
+    <div className="td-clients-viewport" role="group">
+      <div className="td-clients-mask" tabIndex={0} role="group" aria-label="Client logos. Focus pauses movement."><div className="td-clients-track" data-marquee-track>{[0, 1].map((copy) => <div className="td-clients-row" key={copy} aria-hidden={copy ? 'true' : undefined} data-marquee-copy={copy ? '' : undefined}>
         {publicClientMarks.map(({ name, image, width, height }) => <div key={name}><img src={image} alt={copy ? '' : name} loading="lazy" width={width} height={height} /></div>)}
       </div>)}</div></div>
     </div>
@@ -149,7 +149,7 @@ export function TwoDoors(props) {
       {/* 2 Dec (John, Hallmark review): no eyebrow above the headline; the hero ends on its action instead. */}
       <h1 id="td-heading">{editText(props, 'heading', heading)} {editText(props, 'headlineSuffix', copy.headlineSuffix, 'span', 'td-heading-suffix')}</h1>
       {editText(props, 'intro', intro, 'p', 'td-lede')}
-      <div className="td-hero-actions"><a className="td-pill" href={safeHref(copy.contactHref || '/contact')}>{editText(props, 'heroCta', copy.heroCta || 'Begin transformation')}</a></div>
+      <div className="td-hero-actions"><a className="td-pill" href={safeHref(copy.consultancyHref || '/dx-consultancy')}>{editText(props, 'heroCta', copy.heroCta || 'Plan a transformation')}</a><a className="td-pill td-pill-secondary" href="/shop">Browse developer software</a></div>
       {copy.showCue !== false && <a className="td-cue" data-gs-toggle="showCue" href={safeHref(copy.chooseHref)}>↓ &nbsp; {editText(props, 'cueText', copy.cueText)} <small>· {editText(props, 'cueSubtext', copy.cueSubtext)}</small></a>}
     </section>
 

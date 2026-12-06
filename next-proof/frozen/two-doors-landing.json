@@ -181,32 +181,38 @@
             {
               "name": "Aspose",
               "image": "/assets/two-doors/brands/aspose.png",
-              "line": "Create, edit and convert Word, Excel, PowerPoint and PDF files from your own code."
+              "line": "Create, edit and convert Word, Excel, PowerPoint and PDF files from your own code.",
+              "href": "/shop/aspose"
             },
             {
               "name": "Apryse",
               "image": "/assets/two-doors/brands/apryse.png",
-              "line": "A PDF and document SDK to view, annotate, edit and sign files inside your apps."
+              "line": "A PDF and document SDK to view, annotate, edit and sign files inside your apps.",
+              "href": "/shop/apryse"
             },
             {
               "name": "DevExpress",
               "image": "/assets/two-doors/brands/devexpress.png",
-              "line": "UI controls, data grids, charts and reports for .NET and JavaScript apps."
+              "line": "UI controls, data grids, charts and reports for .NET and JavaScript apps.",
+              "href": "/shop/devexpress"
             },
             {
               "name": "GroupDocs",
               "image": "/assets/two-doors/brands/groupdocs.png",
-              "line": "Document APIs to view, convert, compare, annotate and sign files across common formats."
+              "line": "Document APIs to view, convert, compare, annotate and sign files across common formats.",
+              "href": "/shop/groupdocs"
             },
             {
               "name": "Iron Software",
               "image": "/assets/two-doors/brands/iron-software.png",
-              "line": "C# and .NET libraries for PDF, OCR, barcodes and Excel files."
+              "line": "C# and .NET libraries for PDF, OCR, barcodes and Excel files.",
+              "href": "/shop/ironsoftware"
             },
             {
               "name": "Conholdate",
               "image": "/assets/two-doors/brands/conholdate.png",
-              "line": "Aspose and GroupDocs APIs together, under one licence."
+              "line": "Aspose and GroupDocs APIs together, under one licence.",
+              "href": "/shop/conholdate"
             }
           ],
           "carousel": true,

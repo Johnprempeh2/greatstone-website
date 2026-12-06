@@ -1,5 +1,6 @@
 'use client';
 
+import { shopSearchAction } from '../src/lib/shop-search.mjs';
 import { useEffect, useMemo, useState } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import Header from '../src/Header.jsx';
@@ -31,12 +32,12 @@ export function SiteHeader({ order, pages, paths, navigation, settings }) {
   // storefront and account routes, as in the studio's view mode.
   const commands = useMemo(() => [
     ...publicNavOrder(order, pages, false).map((slug) => ({ id: 'go-' + slug, group: 'Go to', label: pages[slug].title, hint: slug === current ? 'current' : '', run: () => onNavigate(slug) })),
-    { id: 'go-shop', group: 'Go to', label: 'Products', hint: 'storefront', run: () => go('/shop') },
+    { id: 'go-shop', group: 'Go to', label: 'Software catalogue', hint: 'products and licences', run: () => go('/shop') },
     { id: 'go-account', group: 'Go to', label: 'Your account', run: () => go('/account') },
     { id: 'go-org', group: 'Go to', label: 'Your organisation', run: () => go('/org') },
   ], [order, pages, current]); // eslint-disable-line react-hooks/exhaustive-deps
   return <>
-    <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} commands={commands} placeholder="Search pages" label="Search the site" />
+    <CommandPalette open={cmdOpen} onClose={() => setCmdOpen(false)} commands={commands} placeholder="Search pages or software" label="Search the site" queryAction={(query) => shopSearchAction(query, (href) => go(href))} />
     <Header order={order} pages={pages} navigation={navigation} current={current} query="" hrefFor={hrefFor} onNavigate={onNavigate}
       onShop={() => go('/shop')} shopActive={/^\/(shop|product)(\/|$)/.test(pathname)}
       onAccount={() => go('/account')} accountActive={/^\/(account|portal)(\/|$)/.test(pathname)}

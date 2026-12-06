@@ -72,9 +72,10 @@
 .sp-wrap { position:relative; z-index:1; max-width:var(--gs-maxw,1180px); margin:0 auto; padding:clamp(96px,14vh,150px) clamp(20px,5vw,64px) clamp(60px,9vh,120px); }
 .sp-crumb { display:flex; flex-wrap:wrap; gap:.5em; align-items:center; font-size:.8rem; color:var(--gs-text-faint); margin-bottom:clamp(18px,3vw,30px); }
 .sp-crumb a { color:var(--gs-text-muted); } .sp-crumb a:hover { color:var(--gs-accent); } .sp-crumb .sep { opacity:.5; } .sp-crumb .here { color:var(--gs-text); }
-.sp-top { display:grid; grid-template-columns:1.05fr .95fr; gap:clamp(26px,4vw,56px); align-items:start; }
-@media (max-width:860px){ .sp-top { grid-template-columns:1fr; } }
-.sp-gallery { position:sticky; top:90px; }
+.sp-top { display:grid; grid-template-columns:1.05fr .95fr; grid-template-areas:"gallery info"; gap:clamp(26px,4vw,56px); align-items:start; }
+@media (max-width:860px){ .sp-top { grid-template-columns:1fr; grid-template-areas:"info" "gallery"; } }
+.sp-info { grid-area:info; }
+.sp-gallery { grid-area:gallery; position:sticky; top:90px; }
 .sp-stage { position:relative; border-radius:18px; border:1px solid var(--gs-border-soft,rgba(255,255,255,.08)); background:var(--gs-card,rgba(255,255,255,.04)); aspect-ratio:4/3; display:grid; place-items:center; overflow:hidden; padding:clamp(20px,3vw,40px); }
 .sp-stage img { max-width:60%; max-height:70%; object-fit:contain; filter:drop-shadow(0 16px 44px rgba(0,0,0,.5)); }
 .sp-nav { position:absolute; top:50%; transform:translateY(-50%); width:40px; height:40px; border-radius:50%; border:1px solid var(--gs-border); background:rgba(18,20,18,.85); color:var(--gs-text); font-size:1.4rem; line-height:1; cursor:pointer; }
@@ -403,3 +404,14 @@
 .st-v15 .st-group-head p { margin:var(--td-size-6) 0 0; color:var(--td-muted); font-size:var(--td-size-14); text-wrap:pretty; }
 .st-v15 .st-group-head .st-clear { font-weight:800; white-space:nowrap; }
 @media (max-width:560px){ .st-v15 .st-usecases { flex-wrap:nowrap; overflow-x:auto; margin-inline:calc(-1 * clamp(20px,5vw,64px)); padding-inline:clamp(20px,5vw,64px); scrollbar-width:none; } .st-v15 .st-usecases .st-pill { flex:none; } }
+
+/* Keep search and the price decision ahead of supporting content on phones. */
+.sp-note { color:var(--gs-text-muted); }
+#sp-editions { scroll-margin-top:6rem; }
+.sp-table .pr small { white-space:nowrap; }
+@media (max-width:640px) {
+  .st-v15 .st-wrap { padding-top:clamp(32px,7vh,64px); }
+  .st-v15 .st-head { margin-bottom:16px; }
+  .st-v15 .sp-gallery { position:relative; top:auto; }
+}
+.st-recovery { display:flex; flex-wrap:wrap; justify-content:center; gap:12px; }

@@ -40,7 +40,7 @@ test('the header is shared: no page marks, every menu written out hidden, island
   assert.match(html, /<header class="gs-header" data-behaviour="site-header" data-td-paths="\/ \/dev-tools">/);
   // Each bar item is numbered; each dropdown holds its members, hidden. DX Dev Tools holds the storefront.
   assert.match(html, /<a class="gs-navlink" href="\/about" data-leaf="0">/);
-  assert.match(html, /aria-controls="navgroup-1">DX Dev Tools.*?<div class="gs-navmenu-pop gs-navgroup-pop" role="menu" id="navgroup-1" aria-label="DX Dev Tools" hidden=""><a role="menuitem" class="gs-navmenu-item" href="\/dev-tools"><span>DX Dev Tools<\/span><\/a><a role="menuitem" class="gs-navmenu-item" href="\/shop">Products<\/a><\/div>/);
+  assert.match(html, /aria-controls="navgroup-1">DX Dev Tools.*?<div class="gs-navmenu-pop gs-navgroup-pop" role="menu" id="navgroup-1" aria-label="DX Dev Tools" hidden=""><a role="menuitem" class="gs-navmenu-item" href="\/dev-tools"><span>DX Dev Tools<\/span><\/a><a role="menuitem" class="gs-navmenu-item" href="\/shop">Software catalogue<\/a><\/div>/);
   assert.match(html, /id="navgroup-2" aria-label="Services" hidden=""><a role="menuitem" class="gs-navmenu-item" href="\/services"><span>Services<\/span><\/a><a role="menuitem" class="gs-navmenu-item" href="\/services#websites"><span>Websites<\/span><\/a><\/div>/);
   // "More": every bar link (a group gives its members) hidden until it overflows; the booking page pinned there.
   const more = /<div class="gs-navgroup" data-more="" hidden="">(.*?)<\/div><\/div>/.exec(html)[1];

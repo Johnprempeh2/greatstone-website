@@ -38,7 +38,7 @@ export function BookDeepDive({
   sectorLabel = 'Industry', sectorPlaceholder = 'Choose your sector…', sectorRequired = true,
   messageLabel = 'Where does your week go?',
   messagePlaceholder = 'The reports nobody reads. The handoffs that get re-keyed. Tell us what quietly eats the hours.',
-  subjectPrefix = 'Diagnostic request', anchorId = '',
+  subjectPrefix = 'Diagnostic request', anchorId = '', bookingHref = '#book',
   // GRE-1373 §6: an optional interest choice. No options, no question, so pages saved before it render as they did.
   interestLabel = 'What are you interested in? (optional)', interestPlaceholder = 'Select if it helps', interests,
   // GRE-970 (copy GRE-652 §4.6): editable field labels, an optional size band (no options, no question), a
@@ -150,7 +150,7 @@ export function BookDeepDive({
                 {/* the one-click path the rest of the site uses: #book opens the Calendly popup (App's
                     global handler), so the booking page itself books instantly; the form stays as "tell us first".
                     Secondary (ghost) style: Send Enquiry is the one primary action in the card (GRE-659 review) */}
-                <a className="b-cta ghost b-book-instant" href="#book">Pick a time now<Arrow /></a>
+                <a className="b-cta ghost b-book-instant" href={bookingHref}>Pick a time now<Arrow /></a>
                 <div className="b-book-or">or tell us first</div>
                 <form onSubmit={onSubmit} noValidate aria-busy={status === 'sending' ? 'true' : undefined}>
                 {/* honeypot: hidden from people and screen readers; a bot that fills it is dropped by the function */}

@@ -142,7 +142,7 @@ export default function StoreCart({ confirmed = false, sessionId }) {
                   {items.map((it) => (
                     <li key={it.variantId || it.serviceSlug} className="sc-item">
                       <div className="sc-it-main">
-                        <div className="sc-it-name">{it.name} <span className="sc-it-chip">{it.kind === 'service' || !it.unitMinor ? 'Quote' : 'Buy now'}</span></div>
+                        <div className="sc-it-name">{it.name} <span className="sc-it-chip">{it.kind === 'service' || !it.unitMinor ? 'Quote only' : 'Pay by card'}</span></div>
                         <div className="sc-it-meta">{[it.vendor, it.edition, it.category].filter(Boolean).join(' · ')}</div>
                       </div>
                       <div className="sc-it-side">
@@ -159,11 +159,11 @@ export default function StoreCart({ confirmed = false, sessionId }) {
                 </ul>
 
                 {paid.length > 0 && <section className="sc-panel sc-pay" aria-labelledby="sc-pay-title">
-                  <h3 id="sc-pay-title">Pay now · {paid.length} item{paid.length === 1 ? '' : 's'} · {fmtMoney(sub + vat, cur)}</h3>
+                  <h3 id="sc-pay-title">Due now by card · {paid.length} item{paid.length === 1 ? '' : 's'} · {fmtMoney(sub + vat, cur)}</h3>
                   <div className="sc-totals">
                   <div className="row"><span>Subtotal</span><span>{fmtMoney(sub, cur)}</span></div>
                   <div className="row"><span>VAT ({Math.round(VAT_RATE * 100)}%)</span><span>{fmtMoney(vat, cur)}</span></div>
-                  <div className="row total"><span>Total</span><span>{fmtMoney(sub + vat, cur)}</span></div>
+                  <div className="row total"><span>Total due now</span><span>{fmtMoney(sub + vat, cur)}</span></div>
                   </div>
                 </section>}
 
@@ -176,7 +176,7 @@ export default function StoreCart({ confirmed = false, sessionId }) {
                   <p className="sc-note">The team will be in touch. <a href="#book">Book a discovery call</a>.</p>
                 </section> : quoted.length > 0 && <form id="sc-quote-form" className="sc-quote sc-panel" onSubmit={submitQuote}>
                   <h3>{servicesOnly ? `Enquire about ${quoted.length} service${quoted.length === 1 ? '' : 's'}` : `Request a quote · ${quoted.length} item${quoted.length === 1 ? '' : 's'}`}</h3>
-                  <p className="sc-note">{servicesOnly ? 'One enquiry for every service above. Nothing to pay: the team replies by email.' : 'The team will quote these items.'} <a href="#book">Book a discovery call</a>.</p>
+                  <p className="sc-note">{servicesOnly ? 'One enquiry for every service above. Nothing to pay: the team replies by email.' : 'The team will quote these items. They are not charged today.'} <a href="#book">Book a discovery call</a>.</p>
                   <label>Your name<input required value={q.name} onChange={(e) => setQf('name', e.target.value)} autoComplete="name" /></label>
                   <label>Work email<input type="email" required value={q.email} onChange={(e) => setQf('email', e.target.value)} autoComplete="email" /></label>
                   <label>Company<input value={q.company} onChange={(e) => setQf('company', e.target.value)} autoComplete="organization" /></label>
@@ -191,20 +191,22 @@ export default function StoreCart({ confirmed = false, sessionId }) {
                 {err && <div className="sc-err" role="alert">{err}</div>}
                 {!err && returnedFromCheckout && paid.length > 0 && sentQuote && <div className="sc-err" role="status">Card payment was not completed. Your quote request is already with the team. You can retry the card payment below.</div>}
 
+                {paid.length > 0 && <p className="sc-note">Need a purchase order? <a href="/contact#enquiry">Ask the team about buying by PO</a> before paying.</p>}
+
                 {paid.length > 0 && <div className="sc-methods" role="group" aria-label="Pay now">
                   <button type="button" className="sc-method sc-method-card" onClick={checkout} disabled={busy}>
                     <span className="sc-method-ic" aria-hidden="true"><svg viewBox="0 0 24 24" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><rect x="2" y="5" width="20" height="14" rx="2" /><path d="M2 10h20" /></svg></span>
                     <span className="sc-method-tx">
                       <span className="sc-method-t">{busy ? 'Opening secure checkout…' : sentQuote ? `Retry card payment · ${fmtMoney(sub + vat, cur)}` : quoted.length ? `Pay ${fmtMoney(sub + vat, cur)} and send quote request` : `Pay ${fmtMoney(sub + vat, cur)} by card`}</span>
-                      <span className="sc-method-d">Card via Stripe. {quoted.length ? 'Services are not charged.' : 'Secure test payment.'}</span>
+                      <span className="sc-method-d">Secure card checkout via Stripe.{quoted.length ? ' Quote-only items are not charged.' : ''}</span>
                     </span>
                     <span className="sc-method-go" aria-hidden="true">→</span>
                   </button>
                 </div>}
 
-                {paid.length > 0 && quoted.length > 0 && !sentQuote && <button className={err ? 'sc-quote-alone sc-quote-alone-fallback' : 'sc-quote-alone'} type="submit" form="sc-quote-form" disabled={busy}>Send quote request alone</button>}
+                {paid.length > 0 && quoted.length > 0 && !sentQuote && <button className={err ? 'sc-quote-alone sc-quote-alone-fallback' : 'sc-quote-alone'} type="submit" form="sc-quote-form" disabled={busy}>Request a quote only (keep card items in the basket)</button>}
 
-                {paid.length > 0 && <p className="sc-note">Card payments are handled securely by Stripe. The server confirms tool prices before payment. Services are quoted separately.</p>}
+                {paid.length > 0 && <p className="sc-note">Prices are confirmed before payment. Items marked Quote only are handled separately.</p>}
                 <button className="sc-clear" onClick={() => { if (window.confirm('Empty your basket?')) clearCart(); }} disabled={busy}>Empty basket</button>
               </>
             )}

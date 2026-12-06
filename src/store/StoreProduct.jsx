@@ -61,6 +61,7 @@ export default function StoreProduct({ slug, onBack, applyHead, initialOffering,
   // which one is actually showing (a vendor logo announced as the product name is a WCAG 1.1.1 mismatch).
   const curIsGallery = !!gallery[gi];
   const fromP = o.from;
+  const licenceCount = o.variants?.length || 0;
 
   return (
     <>
@@ -73,6 +74,23 @@ export default function StoreProduct({ slug, onBack, applyHead, initialOffering,
       </nav>
 
       <div className="sp-top">
+        <div className="sp-info">
+          <div className="sp-vendor">{o.vendor && o.vendor.logo_url && <img src={img(o.vendor.logo_url)} alt="" onError={e => { e.currentTarget.style.display = 'none'; }} />}<span>{o.vendor && o.vendor.name}</span></div>
+          <h1 className="sp-title">{o.name}</h1>
+          {!!(o.platforms && o.platforms.length) && <div className="st-badges">{o.platforms.map(p => <span key={p} className="st-badge">{p}</span>)}</div>}
+          <div className="sp-pricebox">
+            {fromP && fromP.final != null
+              ? <><div className="lbl">From</div><div className="amt">{fmtMoney(fromP.final, fromP.currency)} <small>+ VAT</small></div><div className="sub">{o.variants.length} licence option{o.variants.length === 1 ? '' : 's'} below. Final price depends on team size and support term.</div></>
+              : <><div className="lbl">Pricing</div><div className="poa">Price on application</div><div className="sub">We'll prepare a quote tailored to your team and use case.</div></>}
+          </div>
+          <div className="sp-cta">
+            {fromP && fromP.final != null && licenceCount > 0
+              ? <a className="gs-btn primary" href="#sp-editions">Compare {licenceCount} licence option{licenceCount === 1 ? '' : 's'}</a>
+              : <button className="gs-btn primary" onClick={() => { const v = o.variants?.[0]; addItem({ variantId: v?.id || o.id, offeringSlug: o.slug, name: o.name, edition: v?.name, vendor: o.vendor?.name, unitMinor: null, kind: o.type === 'service' ? 'service' : 'tool' }); openCart(); }}>Add to basket for a quote</button>}
+          </div>
+          {o.short_description && <p className="sp-lead">{o.short_description}</p>}
+          <p className="sp-note">Browse-and-enquire: we license and support every product directly. No account or card needed to ask.</p>
+        </div>
         <div className="sp-gallery">
           <div className="sp-stage">
             {cur && <img src={cur} alt={curIsGallery ? o.name : ((o.vendor && o.vendor.name) ? o.vendor.name + ' logo' : o.name)} onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />}
@@ -84,24 +102,6 @@ export default function StoreProduct({ slug, onBack, applyHead, initialOffering,
           </div>
           {gallery.length > 1 && <div className="sp-thumbs" role="group" aria-label="Product images">{gallery.map((src, i) => <button key={i} className={'sp-thumb' + (i === gi ? ' on' : '')} onClick={() => setGi(i)} aria-label={'Image ' + (i + 1) + ' of ' + gallery.length} aria-current={i === gi ? 'true' : undefined}><img src={src} alt="" onError={e => { const b = e.currentTarget.closest('.sp-thumb'); if (b) b.style.display = 'none'; }} /></button>)}</div>}
         </div>
-
-        <div className="sp-info">
-          <div className="sp-vendor">{o.vendor && o.vendor.logo_url && <img src={img(o.vendor.logo_url)} alt="" onError={e => { e.currentTarget.style.display = 'none'; }} />}<span>{o.vendor && o.vendor.name}</span></div>
-          <h1 className="sp-title">{o.name}</h1>
-          {!!(o.platforms && o.platforms.length) && <div className="st-badges">{o.platforms.map(p => <span key={p} className="st-badge">{p}</span>)}</div>}
-          {o.short_description && <p className="sp-lead">{o.short_description}</p>}
-          <div className="sp-pricebox">
-            {fromP && fromP.final != null
-              ? <><div className="lbl">From</div><div className="amt">{fmtMoney(fromP.final, fromP.currency)} <small>+ VAT</small></div><div className="sub">{o.variants.length} licence option{o.variants.length === 1 ? '' : 's'} below. Final price depends on team size and support term.</div></>
-              : <><div className="lbl">Pricing</div><div className="poa">Price on application</div><div className="sub">We'll prepare a quote tailored to your team and use case.</div></>}
-          </div>
-          <div className="sp-cta">
-            {fromP && fromP.final != null
-              ? <button className="gs-btn primary" onClick={() => { const el = document.getElementById('sp-editions'); if (el) el.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' }); }}>See editions &amp; pricing</button>
-              : <button className="gs-btn primary" onClick={() => { const v = o.variants?.[0]; addItem({ variantId: v?.id || o.id, offeringSlug: o.slug, name: o.name, edition: v?.name, vendor: o.vendor?.name, unitMinor: null, kind: o.type === 'service' ? 'service' : 'tool' }); openCart(); }}>Add to basket for a quote</button>}
-          </div>
-          <p className="sp-note">Browse-and-enquire: we license and support every product directly. No account or card needed to ask.</p>
-        </div>
       </div>
 
       {o.description && o.description !== o.short_description && <section className="sp-section"><h2>Overview</h2><p className="sp-prose">{o.description}</p></section>}
@@ -109,9 +109,9 @@ export default function StoreProduct({ slug, onBack, applyHead, initialOffering,
       {!!(o.specs && o.specs.length) && <section className="sp-section"><h2>Key features</h2>
         <div className="sp-specs">{o.specs.map((s, i) => <div key={i} className="sp-spec"><svg viewBox="0 0 24 24" fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M20 6 9 17l-5-5" /></svg>{s.label}</div>)}</div></section>}
 
-      {!!(o.variants && o.variants.length) && <section className="sp-section" id="sp-editions"><h2>Editions &amp; licensing</h2>
+      {!!(o.variants && o.variants.length) && <section className="sp-section" id="sp-editions" tabIndex={-1}><h2>Editions &amp; licensing</h2>
         <div className="sp-table-wrap"><table className="sp-table"><thead><tr><th scope="col">Edition</th><th scope="col">Licence</th><th scope="col">Price</th><th scope="col"><span className="gs-sr-only">Add to basket</span></th></tr></thead>
-          <tbody>{o.variants.map(v => <tr key={v.id}><td className="ed">{v.name}</td><td>{v.license_type || 'See quote'}</td><td className="pr">{v.pricing && v.pricing.final != null ? fmtMoney(v.pricing.final, v.pricing.currency) : 'POA'}</td><td><AddToBasket offering={o} variant={v} /></td></tr>)}</tbody></table></div>
+          <tbody>{o.variants.map(v => <tr key={v.id}><td className="ed">{v.name}</td><td>{v.license_type || 'See quote'}</td><td className="pr">{v.pricing && v.pricing.final != null ? <>{fmtMoney(v.pricing.final, v.pricing.currency)} <small>+ VAT</small></> : 'POA'}</td><td><AddToBasket offering={o} variant={v} /></td></tr>)}</tbody></table></div>
         <p className="sp-note">Prices exclude VAT (added at checkout) and are indicative of the vendor's UK list. Buy a licence directly, or request a quote for volume discounts and bespoke support terms.</p><BasketBar /></section>}
 
       {!!related.length && <section className="sp-section"><h2>Related products</h2>

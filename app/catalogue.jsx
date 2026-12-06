@@ -1,3 +1,4 @@
+import { shopHref, suggestedVendor } from '../src/lib/shop-search.mjs';
 import { fmtMoney } from '../src/lib/pricing.mjs';
 import { safeHref } from '../src/lib/safe-url.js';
 import { SiteFrame } from './ProofPage.jsx';
@@ -21,6 +22,7 @@ export function catalogueHeading(catalogue, filters = {}) {
 export function CatalogueBrowse({ catalogue, filters = {}, release }) {
   const offerings = catalogue.rows;
   const head = catalogueHeading(catalogue, filters);
+  const suggestion = !offerings.length && !filters.vendor ? suggestedVendor(filters.q, catalogue.vendors) : null;
   return <SiteFrame release={release}><div className="st-v15"><div className="st-scrim" aria-hidden="true" /><ShopTide /><div className="st-wrap">
     <header className="st-head"><span className="st-kicker">{head.kicker}</span>
       <h1 className="st-h1">{head.title}<br /><span className="accent">licensed and supported.</span></h1>
@@ -30,14 +32,18 @@ export function CatalogueBrowse({ catalogue, filters = {}, release }) {
     <div className="st-glow" aria-hidden="true" />
     <form method="get" action="/shop" className="st-toolbar" role="search">
       <label className="st-search st-search--no-icon"><span className="gs-sr-only">Search products</span><input type="search" name="q" defaultValue={filters.q || ''} placeholder="Search products" /></label>
-      {filters.vendor && <input type="hidden" name="vendor" value={filters.vendor} />}{filters.usecase && <input type="hidden" name="usecase" value={filters.usecase} />}
+      {['vendor', 'platform', 'category', 'usecase'].filter((key) => filters[key]).map((key) => <input key={key} type="hidden" name={key} value={filters[key]} />)}
       <select className="st-select" name="sort" defaultValue={filters.sort || 'featured'} aria-label="Sort products"><option value="featured">Featured</option><option value="az">Name A to Z</option><option value="price">Price: low to high</option><option value="price-desc">Price: high to low</option></select>
       <button className="st-more" type="submit">Search</button><span className="st-count"><b>{catalogue.matches}</b> result{catalogue.matches === 1 ? '' : 's'}</span>
     </form>
     <div className="st-layout"><CatalogueFilters vendors={catalogue.vendors} categories={catalogue.categories} filters={filters} />
       <div className="st-results"><UseCaseNav filters={filters} />
       {showsGroups(filters) && offerings.length ? groupByUseCase(offerings).map((group) => <UseCaseGroup key={group.slug} group={group} filters={filters} />) :
-      <div className="st-grid"><h2 className="gs-sr-only">Products</h2>{offerings.length ? offerings.map((item) => <OfferingCard key={item.id} item={item} />) : <div className="st-empty"><h3>{catalogue.offerings.length ? 'No products match those filters' : 'Catalogue unavailable'}</h3><p>{catalogue.offerings.length ? 'Try another search or clear the filters.' : 'Please contact us for product availability.'}</p><a className="st-clear" href={catalogue.offerings.length ? '/shop' : '/contact'}>{catalogue.offerings.length ? 'Clear all filters' : 'Contact us'}</a></div>}{catalogue.nextHref && <a className="st-more" href={catalogue.nextHref}>Next page →</a>}</div>}
+      <div className="st-grid"><h2 className="gs-sr-only">Products</h2>{offerings.length ? offerings.map((item) => <OfferingCard key={item.id} item={item} />) : <div className="st-empty"><h3>{catalogue.offerings.length ? 'No products match those filters' : 'Catalogue unavailable'}</h3><p>{catalogue.offerings.length ? 'Try another search or clear the filters.' : 'Please contact us for product availability.'}</p><div className="st-recovery">{catalogue.offerings.length ? <>
+        {suggestion && <a className="st-clear" href={shopHref(filters, { q: '', vendor: suggestion.slug })}>Did you mean {suggestion.name}?</a>}
+        {filters.q && <a className="st-clear" href={shopHref(filters, { q: '' })}>Clear search</a>}
+        <a className="st-clear" href={shopHref({ q: filters.q, sort: filters.sort })}>Clear filters</a>
+      </> : <a className="st-clear" href="/contact">Contact us</a>}</div></div>}{catalogue.nextHref && <a className="st-more" href={catalogue.nextHref}>Next page →</a>}</div>}
       </div>
     </div>
   </div><ShopClose release={release} /></div></SiteFrame>;
