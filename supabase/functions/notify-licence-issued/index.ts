@@ -9,6 +9,7 @@
 //   supabase functions deploy notify-licence-issued --project-ref <ref>
 // and set RESEND_API_KEY + RESEND_FROM (+ optional APP_SITE_ORIGIN) as function secrets to switch it on.
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { SKIPPED_TEST_RECIPIENT, isTestRecipient } from '../../../netlify/functions/lib/shared/test-recipients.mjs';
 
 const SUPA_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
@@ -131,6 +132,7 @@ Deno.serve(async (req) => {
     accountUrl: SITE_ORIGIN + '/#account',
   });
   if (!KEY) { console.log('licence email skipped — RESEND_API_KEY not set'); return json({ sent: false, skipped: 'RESEND_API_KEY not set' }); }
+  if (isTestRecipient(to)) return json({ sent: false, skipped: SKIPPED_TEST_RECIPIENT });
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST', headers: { Authorization: 'Bearer ' + KEY, 'content-type': 'application/json' },

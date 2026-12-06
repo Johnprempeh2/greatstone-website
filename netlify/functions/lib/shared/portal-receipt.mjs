@@ -9,6 +9,7 @@
 // (supabase/functions/portal-receipt-worker) runs the same code.
 
 import { readingOrder } from './portal-gita.mjs';
+import { SKIPPED_TEST_RECIPIENT, dropTestRecipients } from './test-recipients.mjs';
 
 export const MAX_ATTEMPTS = 8;
 const RETRY_MINUTES = [1, 5, 15, 60];
@@ -188,9 +189,11 @@ export function buildFailedAlert({ acceptance, studioUrl }) {
 // The provider's message, kept short and with any email address taken out (the job row holds no personal data).
 export const cleanError = (s) => String(s || 'unknown error').replace(/[^\s@<>"']+@[^\s@<>"']+/g, '<address>').slice(0, 500);
 
-/** One Resend call. Never throws. */
-export async function resendSend({ apiKey, from, to, subject, html, text, attachments, idempotency, fetchImpl = (...a) => fetch(...a) }) {
+/** One Resend call. Never throws. Only `.invalid` test recipients: no call, and ok with skipped_test_recipient. */
+export async function resendSend({ apiKey, from, to: recipients, subject, html, text, attachments, idempotency, fetchImpl = (...a) => fetch(...a) }) {
   if (!apiKey || !from) return { ok: false, error: 'email not configured' };
+  const to = dropTestRecipients(recipients);
+  if (!to) return { ok: true, id: null, skipped: SKIPPED_TEST_RECIPIENT };
   try {
     const headers = { Authorization: 'Bearer ' + apiKey, 'content-type': 'application/json' };
     if (idempotency) headers['Idempotency-Key'] = idempotency;

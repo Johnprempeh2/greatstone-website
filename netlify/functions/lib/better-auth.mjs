@@ -6,12 +6,13 @@ import { authServerPool } from './auth-server-pool.mjs';
 import { sendEmail } from './shared/front-door-leads.mjs';
 import { twoFactorPlugin, rateLimit } from './two-factor.mjs';
 
-async function sendAuthMail(to, subject, url) {
+export async function sendAuthMail(to, subject, url) {
   const key = process.env.RESEND_API_KEY;
   const from = process.env.RESEND_FROM;
   if (!key || !from) throw new Error('Auth email is not configured');
   const result = await sendEmail({ apiKey: key, from, to, subject, text: url });
-  if (!result.sent) throw new Error('Auth email delivery failed');
+  // a `.invalid` test client address is skipped on purpose (GRE-7589), not a delivery failure
+  if (!result.sent && !result.skipped) throw new Error('Auth email delivery failed');
 }
 
 async function checkPassword({ hash, password }) {

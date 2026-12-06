@@ -65,7 +65,7 @@ export function orderFollowUp({ env = process.env, fetchImpl = (...a) => fetch(.
           totalMinor: order.totalMinor, currency: order.currency, siteOrigin: env.APP_SITE_ORIGIN });
         const result = await send({ apiKey: env.RESEND_API_KEY, from: env.RESEND_FROM, replyTo: env.RESEND_REPLY_TO,
           to: order.email, ...message });
-        email = result.sent === true ? 'sent' : 'not_sent';
+        email = result.sent === true ? 'sent' : result.skipped || 'not_sent';
       }
     } catch (error) {
       email = 'not_sent';

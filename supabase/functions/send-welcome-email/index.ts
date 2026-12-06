@@ -13,6 +13,7 @@
 // same convention as licence-email.mjs ↔ notify-licence-issued). Deploy:
 //   supabase functions deploy send-welcome-email --project-ref <ref>
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { SKIPPED_TEST_RECIPIENT, isTestRecipient } from '../../../netlify/functions/lib/shared/test-recipients.mjs';
 
 const SUPA_URL = Deno.env.get('SUPABASE_URL') ?? '';
 const ANON_KEY = Deno.env.get('SUPABASE_ANON_KEY') ?? '';
@@ -91,6 +92,7 @@ Deno.serve(async (req) => {
   // No key → report skipped WITHOUT claiming, so the first visit after Resend goes live still sends.
   const KEY = Deno.env.get('RESEND_API_KEY');
   if (!KEY) { console.log('welcome email skipped — RESEND_API_KEY not set'); return json({ sent: false, skipped: 'RESEND_API_KEY not set' }); }
+  if (isTestRecipient(cu.email)) return json({ sent: false, skipped: SKIPPED_TEST_RECIPIENT });
   const FROM = Deno.env.get('RESEND_FROM') || 'Greatstone <onboarding@resend.dev>';
 
   // Atomic once-only claim: only ONE caller can flip NULL → now(). A concurrent duplicate gets no row back.
