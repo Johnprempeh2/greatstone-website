@@ -154,3 +154,11 @@
 .td-story-segment .td-story{padding:clamp(36px,4vw,56px) clamp(36px,4.5vw,64px)!important;align-items:center;gap:clamp(32px,5vw,72px)}
 .td-story-segment .td-story h2{margin-bottom:0}
 @media(max-width:760px){.td-story-segment .td-story{padding:28px 22px!important}.td-story-segment .td-story h2{margin-bottom:var(--td-size-16,16px)}}
+
+/* John, 6 Dec: Our story in short steps that follow the scroll (TwoDoors.jsx StoryBody). Opacity only, nothing
+   blurred, so no flicker. */
+.td-story-line{display:block}
+.td-story-line+.td-story-line{margin-top:.55em}
+.td-story-steps .td-story-line{opacity:.3;transition:opacity .6s var(--td-ease,ease)}
+.td-story-steps .td-story-line.is-read{opacity:1}
+@media(prefers-reduced-motion:reduce){.td-story-steps .td-story-line{opacity:1;transition:none}}
