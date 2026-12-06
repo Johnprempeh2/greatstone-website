@@ -51,7 +51,7 @@ test('the target check fails closed: confirmation, staging site and id, database
   assert.throws(() => checkTarget(env, []), /confirm/);
   assert.throws(() => checkTarget(env, ['--confirm=yes']), /confirm/);
   assert.throws(() => checkTarget({ ...env, TEST_CLIENT_SITE: 'greatstone-home', SITE_ID: '3b1e97e6-e184-4251-badd-deed532be3ab' }, [CONFIRM]),
-    /go-live card/);
+    /staging only; for live run npm run test-client:reset -- --target live/);
   assert.throws(() => checkTarget({ ...env, TEST_CLIENT_SITE: undefined }, [CONFIRM]), /not an allowed target/);
   assert.throws(() => checkTarget({ ...env, TEST_CLIENT_SITE: 'toString' }, [CONFIRM]), /not an allowed target/);
   assert.throws(() => checkTarget({ ...env, SITE_ID: '3b1e97e6-e184-4251-badd-deed532be3ab' }, [CONFIRM]), /SITE_ID/);
@@ -63,7 +63,7 @@ test('the target check fails closed: confirmation, staging site and id, database
     assert.match(error?.message || '', /TEST_CLIENT_STRIPE_KEY must be a Stripe test key/);
     if (key?.length > 8) assert.ok(!error.message.includes(key.slice(8)), 'the key is never printed');
   }
-  assert.deepEqual(Object.keys(SITES), [STAGING], 'live is added only after John\'s go-live card');
+  assert.deepEqual(Object.keys(SITES), [STAGING], 'live goes through the owner importer, not a direct database url');
 });
 
 test('a live Stripe key is refused before any database or Stripe call', async () => {
