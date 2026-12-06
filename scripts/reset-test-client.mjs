@@ -4,7 +4,8 @@
 //   TEST_CLIENT_PASSWORD=<16+ chars> TEST_CLIENT_STRIPE_KEY=<sk_test_ or rk_test_ key> node scripts/reset-test-client.mjs --confirm=greatstone-test-client
 //
 // Safeguards, all fail closed (tested in reset-test-client.test.mjs):
-//   1. the target must be an allowed site, named and id-matched; live is not allowed until John's go-live card
+//   1. the target must be an allowed site, named and id-matched; staging only (live resets go through the owner
+//      importer: npm run test-client:reset -- --target live, GRE-7595)
 //   2. a dedicated database variable and a typed confirmation, so a loaded shell cannot run it by accident
 //   3. before any write: the reserved customer, every contract email and every contract user id must belong to the
 //      test client alone, and every member of the test client must have a reserved .invalid address
@@ -21,7 +22,7 @@ import { assertStripeTestKey, ensureStripeTestBilling } from './test-client-stri
 
 export const ORG = '11111111-1111-4111-8111-111111111111';
 export const CONFIRM = '--confirm=greatstone-test-client';
-// Add greatstone-home only after John's website go-live card (GRE-2637).
+// Staging only: on live only a deploy has the write role, so live uses the owner importer's window (GRE-7595).
 export const SITES = Object.freeze({
   'gre3833-next-db-staging': '6689e558-855b-40b1-be45-c530531fed45',
 });
@@ -46,7 +47,7 @@ export function checkTarget(env, argv) {
   if (!argv.includes(CONFIRM)) throw new Error(`Refused: pass ${CONFIRM}`);
   const site = env.TEST_CLIENT_SITE;
   if (!Object.hasOwn(SITES, site || '')) {
-    throw new Error(`Refused: ${site || 'no site'} is not an allowed target (staging only until John's go-live card)`);
+    throw new Error(`Refused: ${site || 'no site'} is not an allowed target (staging only; for live run npm run test-client:reset -- --target live)`);
   }
   if (env.SITE_ID !== SITES[site]) throw new Error(`Refused: SITE_ID does not match ${site}`);
   if (!env.TEST_CLIENT_DB_URL) throw new Error('Refused: set TEST_CLIENT_DB_URL to the target database');

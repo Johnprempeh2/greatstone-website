@@ -1,6 +1,6 @@
-// The staging test client reset (GRE-7002): the owner importer's test-client-reset mode, on a throwaway real Postgres
-// with every migration applied (lib/postgres.mjs), through the real gre3833 allow-list entry.
-// Proves: only gre3833 allows the mode, greatstone-home never, and every other site refuses before the pool opens; the
+// The test client reset (GRE-7002): the owner importer's test-client-reset mode, on a throwaway real Postgres
+// with every migration applied (lib/postgres.mjs), through the real gre3833 and greatstone-home allow-list entries.
+// Proves: only gre3833 and greatstone-home (GRE-7595) allow the mode, every other site refuses before the pool opens; the
 // payload takes a password hash and three Stripe test ids and nothing else; the dry run rolls back; apply seeds the
 // test client and a second apply in a new window changes nothing; a clash is refused with a fixed reason and no ids;
 // the runner's payload builder makes a payload the mode accepts and never carries the password or the key.
@@ -17,6 +17,7 @@ import { buildTestClientResetPayload, scratchPath } from '../../scripts/reset-te
 const NOW = Date.parse('2026-12-06T20:00:00Z');
 const UNTIL = new Date(NOW + 30 * 60 * 1000).toISOString();
 const STAGING = 'gre3833-next-db-staging';
+const LIVE = 'greatstone-home';
 const MODE = 'test-client-reset';
 const ENV = { OWNER_IMPORT_UNTIL: UNTIL, OWNER_IMPORT_SITE: STAGING };
 const context = (name) => ({ site: { name, id: SITES[name].id }, deploy: { context: 'production', published: true } });
@@ -57,8 +58,8 @@ async function tick(store, { env = ENV, site = STAGING, open = openPool, now = N
   return { result, lines };
 }
 
-test('only gre3833 allows the mode, greatstone-home never; the validator takes a hash and three Stripe test ids only', () => {
-  for (const [name, site] of Object.entries(SITES)) assert.equal(site.modes.includes(MODE), name === STAGING, name);
+test('only gre3833 and greatstone-home allow the mode; the validator takes a hash and three Stripe test ids only', () => {
+  for (const [name, site] of Object.entries(SITES)) assert.equal(site.modes.includes(MODE), [STAGING, LIVE].includes(name), name);
   assert.equal(validateTestClientReset(DATA), DATA);
   const bad = [null, [], {}, { ...DATA, password: 'x'.repeat(16) }, { ...DATA, passwordHash: 'plain-password-1234' },
     { ...DATA, billing: { ...BILLING, customer: 'cus_x; DROP' } }, { ...DATA, billing: { ...BILLING, key: 'sk_test_x' } },
@@ -67,7 +68,7 @@ test('only gre3833 allows the mode, greatstone-home never; the validator takes a
 });
 
 test('every other site refuses before the pool opens', async () => {
-  for (const name of Object.keys(SITES).filter((n) => n !== STAGING)) {
+  for (const name of Object.keys(SITES).filter((n) => ![STAGING, LIVE].includes(n))) {
     let opened = false;
     const { result } = await tick(memoryStore({ payload: envelope('dry-run') }),
       { site: name, env: { ...ENV, OWNER_IMPORT_SITE: name }, open: () => { opened = true; } });
@@ -155,4 +156,12 @@ test('a contract address on a real client is refused with a fixed reason that na
   } finally {
     sql(`DELETE FROM customer_users WHERE customer_id = '${REAL}';`);
   }
+});
+
+test('greatstone-home runs the same reset through its own allow-list entry, and its dry run rolls back', { skip }, async () => {
+  const before = seeded();
+  const { result } = await tick(memoryStore({ payload: envelope('dry-run') }), { site: LIVE, env: { ...ENV, OWNER_IMPORT_SITE: LIVE } });
+  assert.equal(result.status, 'dry-run-ok', JSON.stringify(result));
+  assert.deepEqual(result.counts, { testClientReset: { staff: 3, clients: 6 } });
+  assert.equal(seeded(), before);
 });

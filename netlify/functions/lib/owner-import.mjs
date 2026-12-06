@@ -18,8 +18,8 @@
 //   identity-snapshot  staging only: one read-only copy of Better Auth user identity fields and live Greatstone client
 //                     memberships for the GRE-2624 dry run (GRE-7124). Its rows go to one private blob the runner moves
 //                     into run scratch and deletes; the result and the log still carry counts only
-//   test-client-reset  staging only: puts the labelled Greatstone Test Client back to its seed with
-//                     scripts/reset-test-client.mjs's own checks (GRE-7002). The payload carries a password hash and the
+//   test-client-reset  gre3833, and greatstone-home from GRE-7595: puts the labelled Greatstone Test Client back to its
+//                     seed with scripts/reset-test-client.mjs's own checks (GRE-7002). The payload carries a password hash and the
 //                     Stripe test-mode ids the runner found or made; never a password or a key
 //
 // Guards, in order. Until the first three pass it reads nothing and writes nothing:
@@ -44,7 +44,7 @@ export const OWNER = 'netlifydb_owner';
 // The rehearsal site is a throwaway copy of the cut-over (GRE-1701 rule 3); remove its entry when the site is deleted.
 export const SITES = Object.freeze({
   'gre1795-website-db-staging': { id: '8c1135a6-6f8e-43f4-b9b2-3c4d5b6a36cb', context: 'production', modes: ['identities', 'proof'], identityCount: 8 },
-  'greatstone-home': { id: '3b1e97e6-e184-4251-badd-deed532be3ab', context: 'production', modes: ['tables', 'identities', 'mcp-token', 'mcp-token-revoke', 'approver', 'approver-link'], identityCount: 10 },
+  'greatstone-home': { id: '3b1e97e6-e184-4251-badd-deed532be3ab', context: 'production', modes: ['tables', 'identities', 'mcp-token', 'mcp-token-revoke', 'approver', 'approver-link', 'test-client-reset'], identityCount: 10 },
   'gre2567-cutover-rehearsal': { id: '6dce28c9-4b0d-4141-bf95-731dc0c4c843', context: 'production', modes: ['tables', 'identities'], identityCount: 10 },
   // The Next staging site's database starts empty (GRE-4222): the fake GRE-4103 org and test client, and the fake
   // approver for the bridge's approve and publish check (GRE-4081), and the signed-in test approver (GRE-2621).
