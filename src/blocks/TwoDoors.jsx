@@ -201,7 +201,7 @@ export function TwoDoorsStory(props) {
   return <div className="td-segment td-story-segment">
     <TideTail enabled={tide} />
     <ClientCarousel props={props} />
-    <section className="td-story" id="about"><div>{(REVIEW_CONTENT || !copy.storyKicker?.startsWith('Copy placeholder')) && editText(props, 'storyKicker', copy.storyKicker, 'p', 'td-kicker')}<h2>{editText(props, 'storyHeading', storyHeading)}</h2></div><div>{editText(props, 'storyBody', storyBody, 'p')}{editText(props, 'storyBody2', storyBody2, 'p')}</div></section>
+    <section className="td-story" id="about"><div>{(REVIEW_CONTENT || !copy.storyKicker?.startsWith('Copy placeholder')) && editText(props, 'storyKicker', copy.storyKicker, 'p', 'td-kicker')}<h2>{editText(props, 'storyHeading', storyHeading)}</h2></div><StoryBody>{storyCopy(props, 'storyBody', storyBody)}{storyCopy(props, 'storyBody2', storyBody2)}</StoryBody></section>
     {approvedNumbers.length ? <div className="td-review-strip td-numbers" aria-label={copy.numbersLabel}>{approvedNumbers.map((item, i) => <div key={i}><b>{item.value}</b><span>{item.label}</span></div>)}</div> : REVIEW_CONTENT && <div className="td-review-strip" role="note"><b>{copy.draftNumbersHeading}</b><span>{copy.draftNumbersLine}</span></div>}
     <section className="td-range" aria-label={copy.rangeLabel}>{range.map((item, i) => <div key={i}><span className="td-range-ic" aria-hidden="true">{RANGE_ICONS[i % RANGE_ICONS.length]}</span><h3>{item.title}</h3><p>{item.line}</p>{item.href && <a href={safeHref(item.href)}>{(item.linkLabel || `Explore ${item.title}`).replace(/\s*→$/, '')}<span className="td-arrow" aria-hidden="true">→</span></a>}</div>)}</section>
   </div>;
@@ -306,3 +306,28 @@ export const devToolsPuck = {
   render: (props) => <DevTools {...props} />,
 };
 export { publicClientMarks };
+
+// John, 6 Dec: Our story reads in short steps. Outside the editor each sentence is its own line, and the lines light
+// up in turn as the reader scrolls: a line brightens once it rises past two thirds of the screen (two-doors.css,
+// .td-story-line). Rendered bright; only after hydration are lines below that point dimmed, so nothing hides without
+// script. Reduced motion keeps every line bright. The editor and GSAM's field marks keep the editable paragraph.
+function storyCopy(props, field, value) {
+  if (props.puck?.isEditing || props.gsMarkFields === true || !value) return editText(props, field, value, 'p');
+  const lines = String(value).split(/(?<=[.!?])\s+(?=[A-Z0-9"“‘(])/).filter(Boolean);
+  return <p>{lines.map((line, i) => <span className="td-story-line" key={i}>{line}{i < lines.length - 1 ? ' ' : ''}</span>)}</p>;
+}
+
+function StoryBody({ children }) {
+  const root = useRef(null);
+  useEffect(() => {
+    const lines = [...(root.current?.querySelectorAll('.td-story-line') ?? [])];
+    if (!lines.length || typeof IntersectionObserver === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) entry.target.classList.toggle('is-read', entry.isIntersecting || entry.boundingClientRect.top < 0);
+    }, { rootMargin: '0px 0px -34% 0px' });
+    root.current.classList.add('td-story-steps');
+    for (const line of lines) observer.observe(line);
+    return () => { observer.disconnect(); root.current?.classList.remove('td-story-steps'); };
+  }, []);
+  return <div className="td-story-body" ref={root}>{children}</div>;
+}
