@@ -1,7 +1,7 @@
 import { customerStore } from './customer-store-api.mjs';
 import * as auth from '../lib/better-auth-client.mjs';
 
-export const { getSession, onAuth, signOut, signOutAll, resetPassword, resendConfirmation, updatePassword,
+export const { getSession, checkSession, onAuth, signOut, signOutAll, resetPassword, resendConfirmation, updatePassword,
   startTwoFactor, confirmTwoFactor, disableTwoFactor, replaceRecoveryCodes, notifyAuthChange } = auth;
 
 export async function ensureAccount(companyName = null, fullName = null) {
