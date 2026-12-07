@@ -100,7 +100,7 @@ const ENQUIRE = '/contact#enquire/gs-agentic-manager';
 
 // The film is rendered from tools/promo-video (see its README). /assets/* is cached as immutable, so a new cut
 // gets a new version in its file names.
-const FILM = '/assets/gsam/film/gsam-film-v3';
+const FILM = '/assets/gsam/film/gsam-film-v4';
 const FILM_SOURCES = [
   { src: `${FILM}-720.mp4`, type: 'video/mp4', media: '(max-width: 800px)' },
   { src: `${FILM}-1080.mp4`, type: 'video/mp4' },
