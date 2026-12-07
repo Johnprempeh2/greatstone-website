@@ -912,7 +912,19 @@ test('staging uploads the Next copy of main to the staging site with no card, an
   // GRE-7227: the staging build is kept out of search engines.
   assert.match(toml, /^  GSAM_SITE_NOINDEX = "1"$/m);
   assert.match(toml, /\[\[headers\]\]\n  for = "\/\*"\n  \[headers\.values\]\n    X-Robots-Tag = "noindex, nofollow"/);
-  assert.match(result.stdout, /Published draft-1: ___netlify-server-handler present \(2 functions\), noindex \(X-Robots-Tag noindex, nofollow, robots\.txt Disallow: \/\), 7 pages and 4 APIs answered 200/);
+  assert.match(result.stdout, /Published draft-1: ___netlify-server-handler present \(2 functions\), noindex \(X-Robots-Tag noindex, nofollow, robots\.txt Disallow: \/\), 7 pages and 4 APIs answered 200; Insights snapshot age unknown$/m);
+  assert.deepEqual(f.restores, []);
+});
+
+// GRE-7645: the Insights snapshot sat unchanged for 29 days and nothing said so. An old one warns, never blocks.
+test('a staging upload with an old Insights snapshot still publishes, with a warning in the Published line', async (t) => {
+  const f = await fixture(t);
+  f.serve('gre3833-next-db-staging');
+  git(f.cwd, 'checkout', '-q', 'main');
+  await f.commit('next-proof/data/intelligence-snapshot.json', JSON.stringify({ version: 1, date: '2026-11-07' }));
+  const result = await f.run('staging', 'gre3833-next-db-staging');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Published draft-1: .*APIs answered 200; WARNING: Insights snapshot \d+ days old \(2026-11-07\), over 2 days; check the daily Insights refresh$/m);
   assert.deepEqual(f.restores, []);
 });
 
@@ -1021,7 +1033,7 @@ test('the public promote uploads as production, then checks the live site', asyn
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(f.restores, []);
   assert.match(result.stdout, /Fallback: the deploy live before this one is live-before/);
-  assert.match(result.stdout, /Published draft-1: 9 pages and 4 APIs answered 200/);
+  assert.match(result.stdout, /Published draft-1: 9 pages and 4 APIs answered 200; Insights snapshot age unknown$/m);
 });
 
 test('a page failing on the live site after the upload puts the earlier deploy back', async (t) => {

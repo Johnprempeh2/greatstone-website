@@ -8,6 +8,7 @@ import { readGsamRelease } from '../next-proof/gsam-release.mjs';
 import provenRelease from '../next-proof/data/release.json' with { type: 'json' };
 import { expectRunAction, verifyTicket } from './deploy-ticket.mjs';
 import { STAGING_ROBOTS_TAG } from '../next-proof/public-headers.mjs';
+import { insightsAge } from './insights-age.mjs';
 
 // The build flag that keeps a staging upload out of search engines (GRE-7227).
 export const NOINDEX_FLAG = 'GSAM_SITE_NOINDEX';
@@ -235,7 +236,7 @@ async function status(url) {
 // published, found in the 7 Nov rehearsal), so the upload goes live at once and is checked there: the key pages
 // and the APIs that need the database. If any fails, the deploy that was live before is put back at once. That
 // earlier deploy stays on Netlify, so a person can also restore it by hand: its id is printed first.
-async function checkLive({ deploy_id: deployId, deploy_url: deployUrl }, before, samples = []) {
+async function checkLive({ deploy_id: deployId, deploy_url: deployUrl }, before, samples = [], insights) {
   const siteId = sites.get(site);
   const live = process.env.NODE_ENV === 'test' ? deployUrl : site === 'greatstone-home' ? 'https://greatstoneint.com' : `https://${site}.netlify.app`;
   const failures = [];
@@ -250,7 +251,7 @@ async function checkLive({ deploy_id: deployId, deploy_url: deployUrl }, before,
     if (before) await netlifyApi(`/sites/${siteId}/deploys/${before}/restore`, 'POST');
     throw new Error(`${failures.join(', ')} failed after publishing ${deployId}; restored ${before}`);
   }
-  console.log(`Published ${deployId}: ${pages.length} pages and ${API_CHECKS.length} APIs answered 200`);
+  console.log(`Published ${deployId}: ${pages.length} pages and ${API_CHECKS.length} APIs answered 200; ${insights}`);
 }
 
 // The staging check (GRE-6350). On 26 Nov two staging uploads of ad0a4f8 published with 42 functions and no Next
@@ -259,7 +260,7 @@ async function checkLive({ deploy_id: deployId, deploy_url: deployUrl }, before,
 // (GRE-7162), so a break shows on staging, not when John presses Deploy; if not, the deploy live before is put back.
 export const SERVER_HANDLER = '___netlify-server-handler';
 
-async function checkStaging({ deploy_id: deployId, deploy_url: deployUrl }, before) {
+async function checkStaging({ deploy_id: deployId, deploy_url: deployUrl }, before, insights) {
   const live = process.env.NODE_ENV === 'test' ? deployUrl : `https://${site}.netlify.app`;
   const failures = [];
   const functions = (await netlifyApi(`/deploys/${deployId}`)).available_functions || [];
@@ -278,7 +279,7 @@ async function checkStaging({ deploy_id: deployId, deploy_url: deployUrl }, befo
     throw new Error(`${failures.join(', ')} after publishing ${deployId} to ${site}; ${before ? `restored ${before}` : 'no earlier deploy to restore'}`);
   }
   console.log(`Published ${deployId}: ${SERVER_HANDLER} present (${functions.length} functions), noindex (X-Robots-Tag ${tag}, robots.txt Disallow: /), ` +
-    `${PAGE_CHECKS.length} pages and ${API_CHECKS.length} APIs answered 200`);
+    `${PAGE_CHECKS.length} pages and ${API_CHECKS.length} APIs answered 200; ${insights}`);
 }
 
 /** A page fetched with redirects followed (a 308 to a 200 passes), with its body. */
@@ -522,7 +523,8 @@ async function lockAndDeploy(sha, cwd, content = null, samples = []) {
     if (code !== 0) throw new Error(`netlify deploy exited ${code}`);
     if (checked) {
       const result = JSON.parse(out.slice(out.indexOf('{')));
-      if (mode === 'staging') await checkStaging(result, before); else await checkLive(result, before, samples);
+      const insights = insightsAge(sha);
+      if (mode === 'staging') await checkStaging(result, before, insights); else await checkLive(result, before, samples, insights);
     }
     promoted = true;
     if (JSON.parse(await readFile(file, 'utf8')).own !== own) throw new Error('newer run superseded this deploy');
