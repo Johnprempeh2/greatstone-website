@@ -8,6 +8,7 @@ import { generateKeyPairSync, sign, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import htmlSample from '../next-proof/fixtures/html-release-sample.json' with { type: 'json' };
 import { SITE_CONTRACT } from '../next-proof/site-contract.mjs';
+import { protectedFile } from './deploy-site.mjs';
 
 const script = new URL('./deploy-site.mjs', import.meta.url).pathname;
 const site = 'gre1795-website-db-staging';
@@ -251,48 +252,33 @@ test('staging card covers a later main with front-end-only drift', async (t) => 
   assert.match(await readFile(f.log, 'utf8'), /--prod/);
 });
 
-test('staging card never covers drift into migrations, functions, auth or build config', async (t) => {
-  const protectedPaths = [
-    'netlify/database/migrations/054_x/migration.sql', 'netlify/functions/auth.mjs',
-    'netlify/edge-functions/gate.mjs', 'supabase/migrations/1_x.sql', 'db/seed.sql',
-    'app/media/[file]/route.js', 'app/api/hook.js', 'middleware.js', 'netlify.toml',
-    'package.json', 'package-lock.json', 'next.config.mjs', 'vite.config.js', '.env.production',
-    'public/_headers', 'scripts/list-edge-secrets.mjs', 'src/cms/auth.js', 'src/store/adminAuth.mjs',
-    'src/store/PasswordInput.jsx', 'src/lib/login.js',
-  ];
-  for (const path of protectedPaths) {
-    const f = await fixture(t);
-    git(f.cwd, 'checkout', '-q', 'main');
-    f.setInteractions([stagingCard(f.base)]);
-    await f.commit('src/app.js', 'front-end');
-    await f.commit(path, 'protected');
-    const result = await f.run('prod');
-    assert.equal(result.status, 1, path);
-    assert.match(result.stderr, /production refused/, path);
-  }
+// Every path a staging card must not carry across main drift (GRE-7818: one table, no git fixture per path).
+const PROTECTED_PATHS = [
+  'netlify/database/migrations/054_x/migration.sql', 'netlify/functions/auth.mjs',
+  'netlify/edge-functions/gate.mjs', 'supabase/migrations/1_x.sql', 'db/seed.sql',
+  'app/media/[file]/route.js', 'app/api/hook.js', 'middleware.js', 'netlify.toml',
+  'package.json', 'package-lock.json', 'next.config.mjs', 'vite.config.js', '.env.production',
+  'public/_headers', 'scripts/list-edge-secrets.mjs', 'src/cms/auth.js', 'src/store/adminAuth.mjs',
+  'src/store/PasswordInput.jsx', 'src/lib/login.js', '.github/workflows/ci.yml', 'next.config.ts',
+  'next-proof/netlify.editor.toml',
+];
+
+test('staging card never covers drift into migrations, functions, auth, CI or build config', () => {
+  assert.equal(PROTECTED_PATHS.length, 23);
+  for (const path of PROTECTED_PATHS) assert.equal(protectedFile(path), true, path);
+  for (const path of ['src/app.js', 'app/ProofBlocks.jsx', 'public/_redirects', 'docs/screenshots/GRE-1/home.png'])
+    assert.equal(protectedFile(path), false, path);
 });
 
-async function assertProtectedDriftRefused(t, path) {
+test('staging card refuses production end to end when main drifts into a protected path', async (t) => {
   const f = await fixture(t);
   git(f.cwd, 'checkout', '-q', 'main');
   f.setInteractions([stagingCard(f.base)]);
   await f.commit('src/app.js', 'front-end');
-  await f.commit(path, 'protected');
+  await f.commit('supabase/migrations/1_x.sql', 'protected');
   const result = await f.run('prod');
-  assert.equal(result.status, 1, path);
-  assert.match(result.stderr, /production refused/, path);
-}
-
-test('staging card never covers drift into CI config', async (t) => {
-  await assertProtectedDriftRefused(t, '.github/workflows/ci.yml');
-});
-
-test('staging card never covers drift into a TypeScript Next config', async (t) => {
-  await assertProtectedDriftRefused(t, 'next.config.ts');
-});
-
-test('staging card never covers drift into a nested Netlify config', async (t) => {
-  await assertProtectedDriftRefused(t, 'next-proof/netlify.editor.toml');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /production refused/);
 });
 
 test('front-end drift never lets a staging card reach the public site', async (t) => {

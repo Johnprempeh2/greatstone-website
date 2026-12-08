@@ -2,6 +2,7 @@ import { spawnSync, spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { hostname, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createHash, randomUUID } from 'node:crypto';
 import { SITE_CONTRACT } from '../next-proof/site-contract.mjs';
 import { readGsamRelease } from '../next-proof/gsam-release.mjs';
@@ -71,7 +72,7 @@ function onlyNonSiteFiles(files) {
 // A later main still counts as approved when nothing between the two commits touches
 // migrations, functions, server routes, auth, secrets, dependencies, build config or
 // these scripts. Anything that matches here needs a card for the exact commit.
-function protectedFile(file) {
+export function protectedFile(file) {
   return /^(?:netlify|supabase|scripts|\.github)\//.test(file) || /(?:^|\/)netlify[^/]*\.toml$/.test(file) ||
     /^(?:middleware\.[cm]?[jt]s|package(?:-lock)?\.json|next\.config\.[cm]?[jt]s|vite\.config\.[cm]?js|public\/_headers)$/.test(file) ||
     /(?:^|\/)\.env/.test(file) || /\.sql$/.test(file) ||
@@ -750,4 +751,4 @@ async function main() {
   if (mode === 'prod' && site === 'greatstone-home' && process.env.EDITOR_ALIAS_JOB !== '1') await deployEditorAlias(sha);
 }
 
-main().catch((error) => { console.error(error.message); process.exitCode = 1; });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((error) => { console.error(error.message); process.exitCode = 1; });
