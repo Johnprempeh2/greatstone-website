@@ -14,18 +14,30 @@ test('editor alias guard rejects the proof site and an old editor contract', () 
   assert.deepEqual(checkEditorHtml(page(EDITOR_SITE_ID, '2')), { siteId: EDITOR_SITE_ID, contract: '2' });
 });
 
-test('editor alias guard checks the deployed HTTP response', async () => {
-  await assert.rejects(verifyEditorAlias(async () => ({ ok: false, status: 404 })), /HTTP 404/);
-  assert.deepEqual(await verifyEditorAlias(async () => ({ ok: true, text: async () => page(EDITOR_SITE_ID, '2') })), { siteId: EDITOR_SITE_ID, contract: '2' });
+// The fakes carry a real status: without one, fetchWithRetry reads it as a 5xx and waits 30 s (GRE-7797).
+test('editor alias guard checks the deployed HTTP response', async (t) => {
+  const log = t.mock.method(console, 'log', () => {});
+  let calls = 0;
+  await assert.rejects(verifyEditorAlias(async () => { calls++; return { ok: false, status: 404 }; }), /HTTP 404/);
+  assert.equal(calls, 1);
+  calls = 0;
+  assert.deepEqual(await verifyEditorAlias(async () => { calls++; return { ok: true, status: 200, text: async () => page(EDITOR_SITE_ID, '2') }; }),
+    { siteId: EDITOR_SITE_ID, contract: '2' });
+  assert.equal(calls, 1);
+  assert.equal(log.mock.callCount(), 0);
 });
 
-test('a train deploy needs the alias to report the tag commit, not the placeholder', async () => {
+test('a train deploy needs the alias to report the tag commit, not the placeholder', async (t) => {
+  const log = t.mock.method(console, 'log', () => {});
   const tag = 'b'.repeat(40);
   const withCommit = (commit) => page(EDITOR_SITE_ID, '2').replace('</head>', `<meta name="gsam-editor-engine-commit" content="${commit}"/></head>`);
   assert.throws(() => checkEditorHtml(page(EDITOR_SITE_ID, '2'), tag), /engine commit mismatch: missing; expected b{40}/);
   assert.throws(() => checkEditorHtml(withCommit('0'.repeat(40)), tag), /engine commit mismatch: 0{40}/);
   assert.deepEqual(checkEditorHtml(withCommit(tag), tag), { siteId: EDITOR_SITE_ID, contract: '2', commit: tag });
-  await assert.rejects(verifyEditorAlias(async () => ({ ok: true, text: async () => withCommit('c'.repeat(40)) }), tag), /engine commit mismatch/);
+  await assert.rejects(verifyEditorAlias(async () => ({ ok: true, status: 200, text: async () => withCommit('c'.repeat(40)) }), tag), /engine commit mismatch/);
+  assert.deepEqual(await verifyEditorAlias(async () => ({ ok: true, status: 200, text: async () => withCommit(tag) }), tag),
+    { siteId: EDITOR_SITE_ID, contract: '2', commit: tag });
+  assert.equal(log.mock.callCount(), 0);
 });
 
 test('editor alias refuses a contract failure before starting Netlify', () => {
