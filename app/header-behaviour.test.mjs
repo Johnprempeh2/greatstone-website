@@ -43,7 +43,8 @@ test('the header marks its page, its dropdown and the Two Doors look', () => {
   assert.equal(header.querySelector('[aria-controls="navgroup-1"]').classList.contains('is-active'), true);
   assert.equal(header.querySelector('a[href="/services#web"]').hasAttribute('aria-current'), false);
   assert.equal(header.classList.contains('td-header'), false);
-  assert.equal(header.querySelector('[data-menu-label]').textContent, 'Services');
+  assert.equal(header.querySelector('[data-menu-label]').textContent, 'Menu');
+  assert.equal(header.classList.contains('is-fitted'), true);
   stop();
   const home = setup('/');
   siteHeader(home.header, home.window, { path: '/', title: 'Home' });
@@ -62,6 +63,18 @@ test('a narrow screen shows the phone menu instead of the bar', () => {
   assert.equal(wide.header.querySelector('nav.gs-nav').hidden, false);
   assert.equal(wide.header.querySelector('nav.gs-navmenu').hidden, true);
   assert.equal(wide.header.querySelector('[data-more]').hidden, true);
+});
+
+test('a label left in the measure row for a link the bar no longer has does not push real links into "More"', () => {
+  const { header, window } = setup('/about');
+  const row = header.querySelector('.gs-nav-measure');
+  row.children[1].insertAdjacentHTML('beforebegin', '<span>Case Studies</span>'); // the stale label, in the middle
+  for (const span of row.children) span.getBoundingClientRect = () => ({ width: 100 });
+  Object.defineProperty(header.querySelector('.gs-navwrap'), 'clientWidth', { value: 260 }); // room for the two real links only
+  siteHeader(header, window, { path: '/about' });
+  assert.deepEqual([...header.querySelectorAll('nav.gs-nav > [data-leaf]')].map((leaf) => leaf.hidden), [false, false]);
+  assert.equal(header.querySelector('[data-more]').hidden, true);
+  assert.equal(header.querySelector('nav.gs-nav').hidden, false);
 });
 
 test('a dropdown opens on click and ArrowDown, and closes on Escape and an outside click', async () => {
@@ -100,4 +113,13 @@ test('the phone menu button toggles, and a CTA click is counted with where it wa
   header.querySelector('.gs-book').addEventListener('click', (event) => event.preventDefault());
   header.querySelector('.gs-book').click();
   assert.deepEqual(events, [['cta_click', { cta: 'book_deep_dive', cta_location: 'header' }]]);
+});
+
+test('the phone menu button is named by its visible label, even in a header saved with an old aria-label', () => {
+  const { header, window } = setup('/about', { narrow: true });
+  const button = header.querySelector('.gs-navmenu-btn');
+  button.setAttribute('aria-label', 'Open navigation');
+  siteHeader(header, window, { path: '/about', title: 'About' });
+  assert.equal(button.hasAttribute('aria-label'), false);
+  assert.equal(button.textContent, 'Menu'); // John, 29 Nov: always "Menu", never the page name
 });

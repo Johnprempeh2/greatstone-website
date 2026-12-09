@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { allowedHostOrigins, frameCsp, publicFrameAncestors } from './next-proof/frame-protocol.mjs';
 import { frameRouteDecision } from './next-proof/frame-routing.mjs';
+import { publicHeaders } from './next-proof/public-headers.mjs';
 
 export function middleware(request) {
   const { pathname } = request.nextUrl;
@@ -24,10 +25,13 @@ export function middleware(request) {
     response.headers.set('Referrer-Policy', 'no-referrer');
     response.headers.set('X-Content-Type-Options', 'nosniff');
     response.headers.set('Origin-Agent-Cluster', '?1');
-    response.headers.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=(), payment=(), usb=(), clipboard-read=()');
+    response.headers.set('Permissions-Policy', 'camera=(), microphone=(self), geolocation=(), payment=(), usb=(), clipboard-read=()');
   } else {
     response.headers.set('Content-Security-Policy', publicFrameAncestors(process.env.GSAM_EDITOR_ORIGINS || undefined));
     response.headers.delete('X-Frame-Options');
+    for (const [name, value] of Object.entries(publicHeaders({ method: request.method, pathname, search: request.nextUrl.search,
+      noindex: process.env.GSAM_SITE_NOINDEX === '1' })))
+      response.headers.set(name, value);
   }
   return response;
 }

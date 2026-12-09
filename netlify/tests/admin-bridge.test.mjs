@@ -125,7 +125,7 @@ test('health answers a signed request and records who asked', { skip }, async ()
   const nonce = randomBytes(16).toString('base64url');
   const res = await call(signed('/api/admin/v1/health', { nonce }));
   assert.equal(res.status, 200);
-  assert.deepEqual({ ...res.body, serverTime: undefined }, { ok: true, kid: KID, capability: 'read', serverTime: undefined, schema: 'gs-bridge-v1', siteContract: 1 });
+  assert.deepEqual({ ...res.body, serverTime: undefined }, { ok: true, kid: KID, capability: 'read', serverTime: undefined, schema: 'gs-bridge-v1', siteContract: 3 });
   assert.equal(healthSchema(res.body), true, JSON.stringify(healthSchema.errors));
   assert.equal(audit(nonce), `agent:d5651a41-e5e0-4512-8fb0-069815ff4278 ${RUN} health ok 0`);
   const sys = randomBytes(16).toString('base64url');
@@ -190,6 +190,7 @@ test('lists page on a cursor, read only the first organisation and never the Str
   assert.deepEqual(seen, ['O-0', 'O-1', 'O-2', 'O-3', 'O-4']);
   const inv = await call(signed('/api/admin/v1/invoices'));
   assert.deepEqual(inv.body.items.map((o) => o.invoice_number), ['INV-1', 'INV-3']);
+  assert.ok(inv.body.items.every((o) => Array.isArray(o.items)), 'an invoice carries its order lines');
   const cust = await call(signed('/api/admin/v1/customers'));
   assert.deepEqual(cust.body.items.map((c) => [c.name, c.stripe_customer_id, c.users.length]), [['Acme', undefined, 1]]);
   assert.equal(cust.body.items[0].users[0].auth_subject, undefined);

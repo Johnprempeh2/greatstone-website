@@ -1,0 +1,877 @@
+{
+ "version": 1,
+ "date": "2026-12-07",
+ "headline": "Reuters: NSA weighs controls on AI code-breaking research as Ethereum declares the BN254 curve insecure; Pipedream sets a restore date",
+ "boards": [
+  {
+   "board": "ai_systems",
+   "date": "2026-12-07",
+   "comparedTo": "2026-11-30",
+   "entries": [
+    {
+     "rank": 1,
+     "name": "Le Chat / Vibe",
+     "maker": "Mistral",
+     "score": 100,
+     "url": "https://docs.mistral.ai/resources/release-notes",
+     "domain": "mistral.ai",
+     "summary": "European assistant that now makes finished PowerPoint decks (Vibe Slides, 3 Dec), with open flagship weights for self-hosting; Pro US$14.99, Team US$24.99 a user a month.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Perplexity",
+     "maker": "Perplexity",
+     "score": 100,
+     "url": "https://www.perplexity.ai/help-center/en/articles/10352986-enterprise-pricing-and-billing-frequently-asked-questions",
+     "domain": "perplexity.ai",
+     "summary": "Research and computer-use agent that can also run fully local on a Mac; Enterprise Pro US$40 and Max US$325 a seat a month.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Kimi",
+     "maker": "Moonshot AI",
+     "score": 100,
+     "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
+     "domain": "kimi.com",
+     "summary": "Open, ungated flagship weights plus a hosted API at US$2/US$10 per million tokens, the easiest top system to run on your own servers.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Claude",
+     "maker": "Anthropic",
+     "score": 90,
+     "url": "https://claude.com/changelog",
+     "domain": "anthropic.com",
+     "summary": "Strong for files, code and connectors with full admin and spend controls (inference hooks now check uploaded files, 4 Dec); Team US$20 a seat a month yearly, hosted only.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      2
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Gemini",
+     "maker": "Google",
+     "score": 90,
+     "url": "https://docs.cloud.google.com/gemini/enterprise/docs/release-notes",
+     "domain": "google.com",
+     "summary": "Enterprise agent platform with permission-aware connectors (third-party data stores generally available 4 Dec) and quota-based usage billing; hosted only.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      2
+     ]
+    },
+    {
+     "rank": 6,
+     "name": "ChatGPT",
+     "maker": "OpenAI",
+     "score": 90,
+     "url": "https://openai.com/business/pricing/",
+     "domain": "openai.com",
+     "summary": "Broad workspace assistant with admin and privacy controls; Business US$20 a seat a month yearly or US$25 monthly, hosted only.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      2
+     ]
+    },
+    {
+     "rank": 7,
+     "name": "Grok",
+     "maker": "xAI",
+     "score": 90,
+     "url": "https://docs.grok.com/docs/models",
+     "domain": "x.ai",
+     "summary": "Grok 4.7 offers a 500k context at US$2/US$6 per million tokens, doubling above 200k tokens; business admin features, hosted only.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      2
+     ]
+    },
+    {
+     "rank": 8,
+     "name": "Copilot",
+     "maker": "Microsoft",
+     "score": 90,
+     "url": "https://www.microsoft.com/en-us/copilot/pricing/business",
+     "domain": "microsoft.com",
+     "summary": "Best fit for Microsoft 365 firms: works inside Office files with central policies; US$32.00 a user a month paid yearly with Business Premium.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      2
+     ]
+    },
+    {
+     "rank": 9,
+     "name": "Qwen",
+     "maker": "Alibaba",
+     "score": 90,
+     "url": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+     "domain": "qwen.ai",
+     "summary": "Low-cost hosted Qwen4 Max at US$1.50/US$4.50 per million tokens with workspace roles; only smaller Qwen4 models have open weights.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      2
+     ]
+    },
+    {
+     "rank": 10,
+     "name": "DeepSeek",
+     "maker": "DeepSeek",
+     "score": 90,
+     "url": "https://api-docs.deepseek.com/quick_start/pricing",
+     "domain": "deepseek.com",
+     "summary": "Very cheap open model and API (US$0.30/US$1.20, half price off-peak) but no published central admin or audit controls.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "rank": 11,
+     "name": "Meta AI",
+     "maker": "Meta",
+     "score": 80,
+     "url": "https://about.fb.com/news/2026/11/muse-now-available-in-the-uk-muse-does-the-work-you-stay-in-control/",
+     "domain": "meta.com",
+     "summary": "Muse is available in the UK with clear plans (Power US$20 a month for 500M tokens a week) but has no team admin and is hosted only.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      1,
+      1,
+      2
+     ]
+    }
+   ]
+  },
+  {
+   "board": "frontier_models",
+   "date": "2026-12-07",
+   "comparedTo": "2026-11-30",
+   "entries": [
+    {
+     "rank": 1,
+     "name": "Claude",
+     "maker": "Anthropic",
+     "flagship": "Claude Fable 5.2 (max, default fallback)",
+     "score": 65,
+     "url": "https://artificialanalysis.ai/models/claude-fable-5-2",
+     "domain": "anthropic.com",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "specs": {
+      "speed": 111,
+      "context": "1M",
+      "priceIn": 8,
+      "priceOut": 40
+     }
+    },
+    {
+     "rank": 2,
+     "name": "ChatGPT",
+     "maker": "OpenAI",
+     "flagship": "GPT-6.2 Astra (max)",
+     "score": 62,
+     "domain": "openai.com",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "review": true,
+     "specs": {
+      "speed": 40,
+      "context": "1M",
+      "priceIn": 8,
+      "priceOut": 40
+     }
+    },
+    {
+     "rank": 3,
+     "name": "Gemini",
+     "maker": "Google",
+     "flagship": "Gemini 4 Neon (xhigh)",
+     "score": 62,
+     "url": "https://artificialanalysis.ai/models/gemini-4-neon",
+     "domain": "google.com",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "specs": {
+      "speed": 96,
+      "context": "1M",
+      "priceIn": 3,
+      "priceOut": 15
+     }
+    },
+    {
+     "rank": 4,
+     "name": "Meta AI",
+     "maker": "Meta",
+     "flagship": "Muse Wonder Full (max)",
+     "score": 50,
+     "domain": "meta.com",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "review": true,
+     "specs": {
+      "context": "1M"
+     }
+    },
+    {
+     "rank": 5,
+     "name": "Kimi",
+     "maker": "Moonshot AI",
+     "flagship": "Kimi K3.1 Pro (max)",
+     "score": 47,
+     "url": "https://artificialanalysis.ai/models/kimi-k3-1-pro",
+     "domain": "kimi.com",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "specs": {
+      "speed": 32,
+      "context": "1M",
+      "priceIn": 2,
+      "priceOut": 10
+     }
+    },
+    {
+     "rank": 6,
+     "name": "Qwen",
+     "maker": "Alibaba",
+     "flagship": "Qwen4 Max (xhigh)",
+     "score": 43,
+     "url": "https://artificialanalysis.ai/models/qwen4-max",
+     "domain": "qwen.ai",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "specs": {
+      "speed": 96,
+      "context": "984k",
+      "priceIn": 1.5,
+      "priceOut": 4.5
+     }
+    },
+    {
+     "rank": 7,
+     "name": "Grok",
+     "maker": "xAI",
+     "flagship": "Grok 4.7 (xhigh)",
+     "score": 35,
+     "url": "https://artificialanalysis.ai/models/grok-4-7",
+     "domain": "x.ai",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "specs": {
+      "speed": 86,
+      "context": "500k",
+      "priceIn": 2,
+      "priceOut": 6
+     }
+    },
+    {
+     "rank": 8,
+     "name": "DeepSeek",
+     "maker": "DeepSeek",
+     "flagship": "DeepSeek V4.1 Flash 1017 (max)",
+     "score": 32,
+     "url": "https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017",
+     "domain": "deepseek.com",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "specs": {
+      "speed": 202,
+      "context": "1M",
+      "priceIn": 0.3,
+      "priceOut": 1.2
+     }
+    },
+    {
+     "rank": 9,
+     "name": "Le Chat / Vibe",
+     "maker": "Mistral",
+     "flagship": "Mistral Large 4 (high)",
+     "score": 26,
+     "url": "https://artificialanalysis.ai/models/mistral-large-4",
+     "domain": "mistral.ai",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "specs": {
+      "speed": 108,
+      "context": "1M",
+      "priceIn": 0.7,
+      "priceOut": 2.1
+     }
+    }
+   ]
+  },
+  {
+   "board": "tools_agents",
+   "date": "2026-12-07",
+   "comparedTo": "2026-11-30",
+   "entries": [
+    {
+     "rank": 1,
+     "name": "OpenHands",
+     "maker": "OpenHands",
+     "score": 100,
+     "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.49.0",
+     "domain": "openhands.dev",
+     "summary": "Open coding agent you can run locally, self-host or use as a hosted cloud; Teams costs US$500 a month for 10 users, with a published session cap.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "rank": 2,
+     "name": "Kilo Code",
+     "maker": "Kilo",
+     "score": 100,
+     "url": "https://kilo.ai/pricing",
+     "domain": "kilo.ai",
+     "summary": "Coding agent for VS Code and the cloud with enterprise controls; a 6 Dec test build tightens organisation policy for approvals and local credentials. Teams US$15 a user a month.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "rank": 3,
+     "name": "Devin",
+     "maker": "Cognition",
+     "score": 100,
+     "url": "https://docs.devin.ai/release-notes/overview",
+     "domain": "devin.ai",
+     "summary": "Autonomous software engineer with a flat US$80 a month Teams plan for up to 100 members and admin usage tiers to cap spend.",
+     "movement": {
+      "rankDelta": 1,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "rank": 4,
+     "name": "Manus",
+     "maker": "Manus",
+     "score": 100,
+     "url": "https://manus.im/team",
+     "domain": "manus.im",
+     "summary": "General computer-use agent with team admin; Team plan from US$20 a seat a month with 4,000 credits a seat and optional auto-purchase.",
+     "movement": {
+      "rankDelta": 1,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "rank": 5,
+     "name": "Replit Agent",
+     "maker": "Replit",
+     "score": 100,
+     "url": "https://replit.com/blog",
+     "domain": "replit.com",
+     "summary": "Builds and hosts full apps from a prompt, with enterprise controls and a private-cloud option; Core US$20 and Pro US$100 a month.",
+     "movement": {
+      "rankDelta": 1,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "rank": 6,
+     "name": "Hermes Agent",
+     "maker": "Nous Research",
+     "score": 100,
+     "url": "https://github.com/NousResearch/hermes-agent/releases",
+     "domain": "nousresearch.com",
+     "summary": "Open agent you can self-host or use through Nous Portal, with plans from free to US$200 a month and clear usage limits.",
+     "movement": {
+      "rankDelta": 1,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "rank": 7,
+     "name": "Cursor",
+     "maker": "Anysphere",
+     "score": 100,
+     "url": "https://cursor.com/changelog",
+     "domain": "cursor.com",
+     "summary": "Now sold as Grok Build. From 7 Dec its cloud agents work in Slack, Teams, Linear, GitHub and Jira under team service accounts, with each person's own access and billing.",
+     "movement": {
+      "rankDelta": -4,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "rank": 8,
+     "name": "Cline",
+     "maker": "Cline",
+     "score": 90,
+     "url": "https://cline.bot/cline-pass",
+     "domain": "cline.bot",
+     "summary": "Open coding agent for local and cloud use with enterprise controls; ClinePass is US$9.99 a month but its usage quota is described only as 2 to 5 times standard limits.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      2,
+      1
+     ]
+    },
+    {
+     "rank": 9,
+     "name": "Lovable",
+     "maker": "Lovable",
+     "score": 90,
+     "url": "https://docs.lovable.dev/changelog",
+     "domain": "lovable.dev",
+     "summary": "Fast app builder for non-developers with admin credit limits; hosted only, at US$0.25 a credit on Pro and US$0.50 on Business.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      2
+     ]
+    },
+    {
+     "rank": 10,
+     "name": "OpenClaw",
+     "maker": "OpenClaw",
+     "score": 80,
+     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.4",
+     "domain": "openclaw.ai",
+     "summary": "Open, self-run personal agent; the 7 Dec release lets agents start code tasks on paired devices and your own cloud workers. No hosted service or price.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      2,
+      1,
+      1
+     ]
+    },
+    {
+     "rank": 11,
+     "name": "Bernstein",
+     "maker": "Bernstein",
+     "score": 70,
+     "url": "https://github.com/sipyourdrink-ltd/bernstein/releases/tag/v4.0.4",
+     "domain": "bernstein.run",
+     "summary": "Free, open multi-agent coding orchestrator you run yourself; no central admin, hosted service or paid plan.",
+     "movement": {
+      "rankDelta": 0,
+      "scoreDelta": 0
+     },
+     "checks": [
+      2,
+      2,
+      1,
+      1,
+      1
+     ]
+    }
+   ]
+  }
+ ],
+ "news": [
+  {
+   "headline": "Reuters: NSA weighs security clearances and first sight of findings for AI code-breaking research; Google, OpenAI and Anthropic have paused that work",
+   "url": "https://www.cnbc.com/2026/12/06/nsa-ai-restrictions-cryptography.html",
+   "sourceName": "CNBC (Reuters)",
+   "domain": "cnbc.com",
+   "tag": "Policy · Security",
+   "date": "2026-12-06",
+   "lead": true,
+   "rumoured": true,
+   "verdict": "The cryptography story moves from lab findings to state control: the US may decide who can use frontier models to probe encryption, and commercial users could face limits.",
+   "points": [
+    "Two sources say the NSA has shared proposed rules with AI companies, including clearances for sensitive cryptography work.",
+    "The NSA may want a first look at any significant AI code-breaking finding and to limit what commercial users can probe.",
+    "Altman said on The a16z Show that the government \"correctly has decided they get to make\" these calls."
+   ],
+   "image": {
+    "src": "/assets/intel/news/61aedf5722772fe2.webp",
+    "alt": "Reuters: NSA weighs security clearances and first sight of findings for AI code-breaking research; Google, OpenAI and Anthropic have paused that work"
+   }
+  },
+  {
+   "headline": "Ethereum Foundation says the BN254 curve should be treated as insecure, even against ordinary computers, and tells Tornado Cash users to withdraw",
+   "url": "https://blog.ethereum.org/2026/12/06/bn254-security-warning",
+   "sourceName": "Ethereum Foundation",
+   "domain": "ethereum.org",
+   "tag": "Security · Cryptography",
+   "date": "2026-12-06",
+   "verdict": "A widely used elliptic curve is now officially unsafe, a concrete sign that the cryptography warnings of the past week are already breaking real systems.",
+   "points": [
+    "\"BN254 should now be treated as insecure, including against classical, non-quantum attackers.\"",
+    "Ethereum L1 and ordinary wallets are not affected; Tornado Cash, RAILGUN and Privacy Pools depend on BN254.",
+    "Rollups, bridges and apps using BN254 proofs on any chain should re-examine their defence in depth."
+   ],
+   "image": {
+    "src": "/assets/intel/news/f620e293a43dacc4.webp",
+    "alt": "Ethereum Foundation says the BN254 curve should be treated as insecure, even against ordinary computers, and tells Tornado Cash users to withdraw"
+   }
+  },
+  {
+   "headline": "Pipedream targets Connect back by 5pm PST on 8 December, with Workflows within 24 hours, after the breach",
+   "url": "https://status.pipedream.com/",
+   "sourceName": "Pipedream status",
+   "domain": "pipedream.com",
+   "tag": "Tools · Integrations",
+   "date": "2026-12-07",
+   "verdict": "Pipedream now has a restore date, so client automations on it can plan to restart from Wednesday morning UK time, but only after keys are rotated.",
+   "points": [
+    "Connect is due by 5pm PST Tuesday 8 December (01:00 UK, 9 December); Workflows follow within 24 hours.",
+    "The OAuth Heartbeat service is back, so integrated apps will see requests from Pipedream again.",
+    "Pipedream says it is reworking its architecture to protect against new agentic threats."
+   ]
+  },
+  {
+   "headline": "ArtexPot honeypot hacks back attackers using the ARTEX AI pentest framework, gaining control in under three minutes on average",
+   "url": "https://www.bleepingcomputer.com/news/security/artexpot-honeypot-exploits-artex-ai-flaws-to-hack-back-attackers/",
+   "sourceName": "BleepingComputer",
+   "domain": "bleepingcomputer.com",
+   "tag": "Security · Agents",
+   "date": "2026-12-06",
+   "verdict": "The AI attack tool behind recent intrusions has the same design flaws many builders' own agents have, and NebuSec shows how to exploit them.",
+   "points": [
+    "ArtexPot gets remote code execution in ARTEX 0.3.15 in under three minutes on average, fastest 27 seconds.",
+    "ARTEX runs workers, services and generated code in one root container with open outbound access and the operator's keys.",
+    "Parallel ARTEX agents do not share security warnings in real time, and lack instructions for hostile files from targets."
+   ],
+   "image": {
+    "src": "/assets/intel/news/674808351629a9f0.webp",
+    "alt": "ArtexPot honeypot hacks back attackers using the ARTEX AI pentest framework, gaining control in under three minutes on average"
+   }
+  },
+  {
+   "headline": "LG Energy Solution stops production at all its plants worldwide after a cyber attack",
+   "url": "https://www.rte.ie/news/world/2026/1207/1601908-korea-cyber-attack/",
+   "sourceName": "RTÉ (AFP)",
+   "domain": "rte.ie",
+   "tag": "Security · Industry",
+   "date": "2026-12-07",
+   "verdict": "One of the world's largest battery makers took every site offline in a day, a reminder that response plans must cover a full shutdown.",
+   "points": [
+    "LGES \"proactively took systems offline across our operations worldwide\", and production stopped at all its plants.",
+    "It says it has deployed a fix and is running round-the-clock emergency operations to restore normal work.",
+    "AFP links it to a wave of attacks as concern grows that AI tools make hacks quicker."
+   ],
+   "image": {
+    "src": "/assets/intel/news/fb48916ec4edc59f.webp",
+    "alt": "LG Energy Solution stops production at all its plants worldwide after a cyber attack"
+   }
+  },
+  {
+   "headline": "Anything shuts down its AI app builder: editor off on 11 December, hosting ends on 4 January 2027",
+   "url": "https://techcrunch.com/2026/12/06/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-year-after-reaching-100m-valuation/",
+   "sourceName": "TechCrunch",
+   "domain": "techcrunch.com",
+   "tag": "Tools · App builders",
+   "date": "2026-12-06",
+   "verdict": "A well-funded vibe-coding platform is closing with four weeks' notice before apps go offline, showing the risk of client apps living only on one builder.",
+   "points": [
+    "The app editor closes on 11 December; hosting stops on 4 January 2027, taking running apps offline.",
+    "Users have until 4 March to export code, databases, assets and secrets in one ZIP file.",
+    "Anything recommends moving apps to Replit; it raised money at a US$100m valuation last year."
+   ],
+   "image": {
+    "src": "/assets/intel/news/2a85c7e34ed3dd7f.webp",
+    "alt": "Anything shuts down its AI app builder: editor off on 11 December, hosting ends on 4 January 2027"
+   }
+  },
+  {
+   "headline": "OCBC blocks third-party AI agents such as Meta's Muse from its online banking, but Muse still reached the login page",
+   "url": "https://www.ibtimes.sg/ocbc-blocks-metas-ai-agent-banking-platform-muse-still-reaches-its-login-page-97114",
+   "sourceName": "IBTimes Singapore",
+   "domain": "ibtimes.sg",
+   "tag": "Agents · Finance",
+   "date": "2026-12-06",
+   "verdict": "Banks are walling off consumer agents, so agent features that act on a user's bank account will hit blocks, and the blocks are leaky.",
+   "points": [
+    "OCBC has safeguards to detect and stop AI agents acting in its internet and mobile banking.",
+    "It joins JPMorgan Chase, Morgan Stanley and other lenders restricting autonomous AI tools.",
+    "In a Straits Times test Muse was first denied, then reached the login page and asked for credentials."
+   ],
+   "image": {
+    "src": "/assets/intel/news/58c640a4eb9f8271.webp",
+    "alt": "OCBC blocks third-party AI agents such as Meta's Muse from its online banking, but Muse still reached the login page"
+   }
+  },
+  {
+   "headline": "Bloomberg's Gurman: Apple may bundle each app with its own AI agent that Siri can use, an App Store for agents",
+   "url": "https://www.theverge.com/ai-artificial-intelligence/1051081/apple-ai-agent-app-store",
+   "sourceName": "The Verge",
+   "domain": "theverge.com",
+   "tag": "Platforms · Agents",
+   "date": "2026-12-06",
+   "rumoured": true,
+   "verdict": "Not announced, but if Apple routes agents through the App Store, client agents on iPhone would follow Apple's review and payment rules.",
+   "points": [
+    "Gurman suggests Apple may bundle each app with its own AI agent that Siri could hook into.",
+    "He calls it a \"legacy approach to software\" that keeps Apple's current store model.",
+    "Apple has not confirmed anything; treat it as a report, not a product."
+   ],
+   "image": {
+    "src": "/assets/intel/news/2d5f451276cd678e.webp",
+    "alt": "Bloomberg's Gurman: Apple may bundle each app with its own AI agent that Siri can use, an App Store for agents"
+   }
+  },
+  {
+   "headline": "OpenSSH makes ECDSA P-384 its default new key type and adds a hybrid post-quantum signature, not yet on by default",
+   "url": "https://github.com/openssh/openssh-portable/commit/5b63da24d393ec5f08ec4371e09b692fc86587a8",
+   "sourceName": "OpenSSH portable (GitHub)",
+   "domain": "openssh.com",
+   "tag": "Security · Cryptography",
+   "date": "2026-12-05",
+   "verdict": "The standard SSH tool is moving off P-256 keys, in line with Chrome's change last week, so SSH keys on client servers need a review.",
+   "points": [
+    "ssh-keygen will create ECDSA NIST P-384 keys by default, committed on 5 December.",
+    "A second commit adds composite ML-DSA 87 with ECDSA P-384 signatures, \"Not yet enabled by default\".",
+    "Both are in the development tree; no release date is given yet."
+   ],
+   "image": {
+    "src": "/assets/intel/news/21bf824d5c4dd378.webp",
+    "alt": "OpenSSH makes ECDSA P-384 its default new key type and adds a hybrid post-quantum signature, not yet on by default"
+   }
+  },
+  {
+   "headline": "YouTube will stop paying subscription revenue on fully AI-generated music and adds a tool to find AI copies of artists' voices",
+   "url": "https://techcrunch.com/2026/12/05/youtube-says-its-cutting-off-fully-ai-tracks-from-subscription-payouts/",
+   "sourceName": "TechCrunch",
+   "domain": "techcrunch.com",
+   "tag": "Media · Policy",
+   "date": "2026-12-05",
+   "verdict": "Fully AI-generated tracks lose subscription income on YouTube, so client media plans should not rely on AI-only music earning money.",
+   "points": [
+    "Music that is \"fully AI\" will be excluded from subscription payouts; songs with some AI elements are not.",
+    "Artists get a tool to scan for AI imitations of their voice and request removal.",
+    "Nothing changes for ad revenue, and AI music is not removed from the platform."
+   ],
+   "image": {
+    "src": "/assets/intel/news/5b5935909a686805.webp",
+    "alt": "YouTube will stop paying subscription revenue on fully AI-generated music and adds a tool to find AI copies of artists' voices"
+   }
+  },
+  {
+   "headline": "Microsoft sets weekly compute limits on Copilot Cowork and Code for consumer Premium and Pro plans in the US and Canada",
+   "url": "https://www.livemint.com/technology/tech-news/microsoft-copilot-users-face-new-weekly-limits-despite-extensive-usage-promise-what-subscribers-should-know-11796616835751.html",
+   "sourceName": "Mint",
+   "domain": "livemint.com",
+   "tag": "Microsoft · Pricing",
+   "date": "2026-12-07",
+   "verdict": "\"Extensive usage\" agent plans are capped after all, another sign that agent seats will be metered rather than unlimited.",
+   "points": [
+    "Weekly limits on Copilot Cowork and Code took effect on 1 December for Microsoft 365 Premium and Pro.",
+    "Caps measure compute, not prompts; everyday Copilot in Microsoft 365 apps is not affected.",
+    "After the cap, users wait for the seven-day reset, upgrade or buy Copilot Credits."
+   ],
+   "image": {
+    "src": "/assets/intel/news/be68457b5975f0f5.webp",
+    "alt": "Microsoft sets weekly compute limits on Copilot Cowork and Code for consumer Premium and Pro plans in the US and Canada"
+   }
+  }
+ ],
+ "movers": [
+  {
+   "name": "Anthropic",
+   "tag": "Anthropic",
+   "note": "Shares closed Friday at a record US$126, up about 37% on the week.",
+   "url": "https://www.ibtimes.com.au/anthropic-shares-surge-investors-weigh-risks-1879858",
+   "domain": "anthropic.com",
+   "direction": "up"
+  },
+  {
+   "name": "SoftBank",
+   "tag": "SoftBank",
+   "note": "Bloomberg: five-year credit default swaps near 585 basis points, highest since 2009, on OpenAI concerns.",
+   "url": "https://mlq.ai/news/softbank-credit-risk-surges-to-highest-level-since-2009-on-openai-concerns-bloomberg-reports/",
+   "domain": "softbank.jp",
+   "direction": "down"
+  },
+  {
+   "name": "Anything",
+   "tag": "Anything",
+   "note": "Shuts down its AI app builder; hosting ends 4 January 2027.",
+   "url": "https://techcrunch.com/2026/12/06/vibe-coding-startup-anything-shuts-down-its-ai-app-builder-a-year-after-reaching-100m-valuation/",
+   "domain": "anything.com",
+   "direction": "down"
+  },
+  {
+   "name": "Pipedream",
+   "tag": "Pipedream",
+   "note": "Restore date set: Connect by 8 December 5pm PST, Workflows within 24 hours.",
+   "url": "https://status.pipedream.com/",
+   "domain": "pipedream.com",
+   "direction": "up"
+  },
+  {
+   "name": "Moore Threads",
+   "tag": "Moore Threads",
+   "note": "Delivers 20,000 GPUs in its largest single cluster batch, though future orders are uncertain.",
+   "url": "https://www.unite.ai/moore-threads-delivers-20-000-gpus-in-its-largest-single-cluster-batch/",
+   "domain": "mthreads.com",
+   "direction": "up"
+  }
+ ]
+}

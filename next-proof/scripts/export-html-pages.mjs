@@ -8,7 +8,7 @@
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { transformSync } from 'esbuild';
-import { exportRenderedPage, releasePage, stripCssComments, withoutDraftLinks } from '../html-export.mjs';
+import { chromeFile, exportRenderedPage, releasePage, stripCssComments, withoutDraftLinks } from '../html-export.mjs';
 import { sanitiseHtml } from '../html-sanitiser.mjs';
 import { sanitiseCss } from '../css-sanitiser.mjs';
 import { CHROME_KEYS } from '../gsam-release.mjs';
@@ -70,6 +70,12 @@ const draftIds = new Set(JSON.parse(await readFile(new URL('../frozen/gre-1822-d
 const drafts = baked.pages.filter((page) => draftIds.has(page.id));
 if (drafts.length && process.env.PARITY_CHROME !== '1') chrome = withoutDraftLinks(chrome, drafts);
 else if (drafts.length) console.log('PARITY_CHROME=1: the chrome links to staged drafts; for parity only, do not commit this export');
+// John, 10 Nov: the footer's GS Agentic Manager link goes to the product page in app/gs-agentic-manager, not the
+// old services page that still carries that title in the baked release.
+// ponytail: string swap on the rendered footer; retitle the baked /services page if the export is rebuilt for good.
+// GRE-5823: this swap sat between the `if` and its `else`, so the script refused to parse and nobody could refresh
+// public/_chrome.json; the stylesheet GSAM takes at Publish then lagged the code.
+chrome = { ...chrome, footer: { ...chrome.footer, html: chrome.footer.html.replace('href="/services">GS Agentic Manager<', 'href="/gs-agentic-manager">GS Agentic Manager<') } };
 
 const release = {
   schema: 2, siteId: baked.siteId, orgId: baked.orgId, release: 1, theme: baked.theme,
@@ -98,6 +104,10 @@ for (const { page, exported } of pages) {
 }
 
 await writeFile(exportUrl, `${JSON.stringify(release, null, 2)}\n`);
+// John, 8 Nov: GSAM refreshes its shared stylesheet and footer from this file at Publish (GET /_chrome.json),
+// so they follow the site's code instead of the copy taken at import.
+// ponytail: as fresh as the last export run; render it in CI if the CSS changes without one.
+await writeFile(new URL('../../public/_chrome.json', import.meta.url), `${JSON.stringify(chromeFile(release), null, 0)}\n`);
 await writeFile(new URL('../frozen/form-blocks.json', import.meta.url), `${JSON.stringify(formBlocks, null, 2)}\n`);
 const reportDir = new URL('../../docs/parity/GRE-3778/', import.meta.url);
 await mkdir(reportDir, { recursive: true });

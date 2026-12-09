@@ -5,6 +5,7 @@
 // re-delivered event is a no-op. Deploy: supabase functions deploy stripe-webhook --no-verify-jwt
 import Stripe from 'https://esm.sh/stripe@17.0.0?target=deno&no-check';
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.0';
+import { isTestRecipient } from '../../../netlify/functions/lib/shared/test-recipients.mjs';
 
 const stripe = new Stripe(Deno.env.get('STRIPE_SECRET_KEY') ?? '', { httpClient: Stripe.createFetchHttpClient(), apiVersion: '2024-06-20' });
 const supabase = createClient(Deno.env.get('SUPABASE_URL') ?? '', Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '');
@@ -134,6 +135,7 @@ async function sendOrderEmail(o: { to: string | null; reference: string; items: 
   const FROM = Deno.env.get('RESEND_FROM') || 'Greatstone <onboarding@resend.dev>';
   if (!KEY) { console.log('order email skipped — RESEND_API_KEY not set'); return; }
   if (!o.to) { console.log('order email skipped — no customer email'); return; }
+  if (isTestRecipient(o.to)) return;
   // MIRROR of src/lib/order-confirmation-email.mjs buildOrderConfirmationEmail — keep the two in step.
   const SYMBOL: Record<string, string> = { GBP: '£', USD: '$', EUR: '€' };
   const sym = SYMBOL[(o.currency || 'GBP').toUpperCase()] || ((o.currency || 'GBP').toUpperCase() + ' ');

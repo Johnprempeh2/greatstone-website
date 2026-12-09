@@ -104,9 +104,15 @@ function layout(header, win) {
   if (!wrap || !row || !bar || !phone || !more) return null;
   const measure = () => {
     const spans = [...row.children];
-    const widths = spans.slice(0, -1).map((span) => span.getBoundingClientRect().width);
+    // Rects are zoomed (the wide-screen landing zooms the page, 8 Nov); clientWidth is not, so unzoom them.
+    const width = (span) => span.getBoundingClientRect().width / (span.currentCSSZoom || 1);
+    // A stored header can keep a label in the measure row for a link its bar no longer has (a page hidden after the
+    // export): measure the bar's own labels, in the bar's order, so widths[i] is always leaf i.
+    const byLabel = new Map(spans.slice(0, -1).map((span) => [span.textContent.trim(), span]));
+    const own = [...bar.querySelectorAll(':scope > [data-leaf]')].map((leaf) => byLabel.get((leaf.querySelector(':scope > .gs-navgroup-btn') || leaf).textContent.trim()));
+    const widths = (own.length && own.every(Boolean) ? own : spans.slice(0, -1)).map(width);
     const pinned = more.querySelector('[data-leaf="pin"]') !== null;
-    const { fit, collapsed } = fitBar({ widths, moreWidth: spans.at(-1)?.getBoundingClientRect().width || 0,
+    const { fit, collapsed } = fitBar({ widths, moreWidth: spans.at(-1) ? width(spans.at(-1)) : 0,
       gap: parseFloat(win.getComputedStyle(row).columnGap) || 0, available: wrap.clientWidth, pinned,
       narrow: Boolean(win.matchMedia?.('(max-width:760px)').matches) });
     wrap.classList.toggle('is-collapsed', collapsed);
@@ -130,17 +136,22 @@ function layout(header, win) {
   return () => observer.disconnect();
 }
 
-export function siteHeader(header, win, { path = win.location.pathname, title = '', track } = {}) {
-  const plain = markPage(header, path, win);
+export function siteHeader(header, win, { path = win.location.pathname, track } = {}) {
+  markPage(header, path, win);
+  // John, 29 Nov: the phone button always says "Menu"; a cut-off page name ("DX Consult…") did not read as a menu.
   const label = header.querySelector('[data-menu-label]');
-  if (label) label.textContent = plain || !title ? 'Menu' : title;
+  if (label) label.textContent = 'Menu';
   const detach = [layout(header, win)];
+  // The bar is placed: src/header-polish.css shows it now (it hid it so links did not jump into "More" on load).
+  header.classList.add('is-fitted');
   markGroups(header);
   for (const group of header.querySelectorAll('.gs-nav .gs-navgroup')) {
     const button = group.querySelector('.gs-navgroup-btn');
     if (button) detach.push(menu(button, win, { hover: group }));
   }
   const phoneButton = header.querySelector('.gs-navmenu-btn');
+  // Its visible label names it (GRE-5822); headers saved before that still carry aria-label="Open navigation" (GRE-7279).
+  phoneButton?.removeAttribute('aria-label');
   if (phoneButton) detach.push(menu(phoneButton, win));
   const onClick = (event) => {
     const cta = event.target.closest?.('[data-cta]');

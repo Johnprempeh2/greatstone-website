@@ -4,14 +4,18 @@
 // only: the company comes from the account and the email from the token, never from this page.
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { portalStore } from './portal-store-api.mjs';
-import { getCustomerProfile, isCustomer, signOut, getSession, onAuth } from '../store/customerAuth.mjs';
+import { isCustomer, signOut, checkSession, onAuth } from '../store/customerAuth.mjs';
+import { customerStore } from '../store/customer-store-api.mjs';
+import { loadPortalAccount, nextPortalAccount } from './portal-account.mjs';
 import { AuthGate } from '../store/AccountDashboard.jsx';
 import DocumentView, { PrivacyNote } from './DocumentView.jsx';
 import ActionPanel from './ActionPanel.jsx';
 import { downloadPortalPdf } from './portal-file.mjs';
 import DeepDiveClient from './DeepDiveClient.jsx';
 import InterviewAgreement from './InterviewAgreement.jsx';
-import { currentClientActions } from './home-model.mjs';
+import PortalHeader from './PortalHeader.jsx';
+import { currentClientActions, engagementStageView, interviewCardView } from './home-model.mjs';
+import { portalOp } from './interview/api.mjs';
 import {
   KIND_LABEL, docState, panelState, acceptanceFor, signatoryLabel,
 } from './portal-model.mjs';
@@ -20,17 +24,23 @@ import '../store/store.css';
 import '../store/admin.css';
 import './portal.css';
 
-export default function Portal({ route }) {
-  const [session, setSession] = useState(undefined);
-  const [profile, setProfile] = useState(undefined);
-  useEffect(() => {
-    getSession().then((s) => setSession(s || null));
-    const { data } = onAuth((s) => setSession(s || null));
-    return () => data?.subscription?.unsubscribe?.();
-  }, []);
-  useEffect(() => { if (session) getCustomerProfile().then((p) => setProfile(p || null)); else setProfile(undefined); }, [session]);
+const accountDeps = { checkSession, loadProfile: () => customerStore('profile') };
 
-  if (session === undefined || (session && profile === undefined)) return <div className="ca-wrap pt-wrap"><div className="ca-center pt-hold">Checking…</div></div>;
+export default function Portal({ route }) {
+  // undefined while checking; then { session: null }, { session, profile } or { error } (GRE-7592)
+  const [account, setAccount] = useState(undefined);
+  const [attempt, setAttempt] = useState(0);
+  useEffect(() => {
+    let active = true;
+    const load = () => loadPortalAccount(accountDeps).then((next) => { if (active) setAccount((prev) => nextPortalAccount(prev, next)); });
+    load();
+    const { data } = onAuth(load);
+    return () => { active = false; data?.subscription?.unsubscribe?.(); };
+  }, [attempt]);
+
+  if (account === undefined) return <div className="ca-wrap pt-wrap"><div className="ca-center pt-hold">Checking…</div></div>;
+  if (account.error) return <div className="ca-wrap pt-wrap"><LoadFailed onRetry={() => { setAccount(undefined); setAttempt((n) => n + 1); }} /></div>;
+  const { session, profile } = account;
   if (!session) return <AuthGate />;
   if (!isCustomer(profile)) return (
     <div className="ca-wrap pt-wrap"><div className="ca-center">
@@ -54,6 +64,7 @@ function PortalData({ route, profile, email }) {
   const [err, setErr] = useState(null);
   const [deepDive, setDeepDive] = useState(undefined);
   const [deepDiveError, setDeepDiveError] = useState(false);
+  const [interview, setInterview] = useState(null);
 
   const load = useCallback(async () => {
     setErr(null);
@@ -75,6 +86,8 @@ function PortalData({ route, profile, email }) {
       } catch { if (active) { setDeepDive(null); setDeepDiveError(true); } }
     };
     loadDeepDive();
+    // the interview engine's own answer for this account; off, signed out or failing means no card
+    portalOp('hub-card').then(({ data }) => { if (active) setInterview(interviewCardView(data)); });
     return () => { active = false; };
   }, [route.view]);
 
@@ -91,22 +104,15 @@ function PortalData({ route, profile, email }) {
   }
   if (route.view === 'notfound') return <Shell company={company} crumb><NotFound /></Shell>;
   return <Shell company={company}>{loading ? <Hold /> : <Home docs={docs} acceptances={acceptances}
-    email={email} err={err} onRetry={load} deepDive={deepDive} deepDiveError={deepDiveError} />}</Shell>;
+    email={email} err={err} onRetry={load} deepDive={deepDive} deepDiveError={deepDiveError}
+    interview={interview} />}</Shell>;
 }
 
 function Shell({ company, crumb = false, children }) {
   return (
     <div className="ca-wrap pt-wrap" role="region" aria-label="Client portal">
-      <div className="pt-bar">
-        {crumb ? <a className="pt-back" href="#portal">← Your portal</a> : <span className="st-kicker">Client portal</span>}
-        <span className="pt-bar-co">{company.name}</span>
-        <nav className="pt-bar-links" aria-label="Your accounts">
-          <a href="#portal/deep-dive">Deep Dive</a>
-          <a href="#portal/agreement">Interview agreement</a>
-          <a href="#org">Your organisation</a>
-          <a href="#account">Your account</a>
-        </nav>
-      </div>
+      <PortalHeader company={company} current={crumb ? null : 'home'} />
+      {crumb && <p className="pt-crumb"><a className="pt-back" href="#portal">← Your portal</a></p>}
       {children}
     </div>
   );
@@ -133,7 +139,22 @@ function NotFound() {
   );
 }
 
-function Home({ docs, acceptances, email, err, onRetry, deepDive, deepDiveError }) {
+function EngagementStage({ deepDive, deepDiveError }) {
+  if (deepDive === undefined) return <p className="pt-muted" aria-busy="true">Checking your engagement stage…</p>;
+  if (deepDiveError) return <p className="pt-muted">Your engagement stage could not load. Try again later.</p>;
+  const stage = engagementStageView(deepDive);
+  if (!stage) return <p className="pt-muted">Your project team has not published a stage here yet.</p>;
+  return (
+    <p className="pt-stage">
+      <span className="pt-stage-name">{stage.name}</span>
+      <span className={`pt-stage-kind is-${stage.kind}`}>{stage.status}</span>
+      {stage.updatedAt && <span className="pt-muted pt-stage-when">Since <time dateTime={stage.updatedAt}>
+        {new Date(stage.updatedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time></span>}
+    </p>
+  );
+}
+
+function Home({ docs, acceptances, email, err, onRetry, deepDive, deepDiveError, interview }) {
   const actions = currentClientActions(docs, acceptances, email, deepDive);
   return (
     <>
@@ -141,8 +162,22 @@ function Home({ docs, acceptances, email, err, onRetry, deepDive, deepDiveError 
       {err && <p className="pt-fail" role="alert">Some of your portal did not load. <button className="ca-link" onClick={onRetry}>Try again</button></p>}
       <section className="pt-card" aria-labelledby="pt-where">
         <h2 id="pt-where" className="pt-h2">Engagement stage</h2>
-        <p className="pt-muted">Your project team has not published a stage here yet.</p>
+        <EngagementStage deepDive={deepDive} deepDiveError={deepDiveError} />
       </section>
+
+      {interview && (
+        <section className="pt-card" aria-labelledby="pt-interview">
+          <h2 id="pt-interview" className="pt-h2">Interview</h2>
+          <ul className="pt-list">
+            <li>
+              <a href={interview.href} className="pt-item">
+                <span className="pt-item-t">{interview.title}</span>
+                <span className="pt-item-m">{interview.detail}</span>
+              </a>
+            </li>
+          </ul>
+        </section>
+      )}
 
       <section className="pt-card" aria-labelledby="pt-waiting">
         <h2 id="pt-waiting" className="pt-h2">Your actions</h2>

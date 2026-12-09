@@ -13,7 +13,10 @@ export async function GET(_request, { params }) {
   try {
     const bytes = await releaseStore().get(key, { type: 'arrayBuffer' });
     if (bytes === null) return new Response(null, { status: 404 });
-    return new Response(bytes, { headers: { 'Content-Type': contentTypes[match[1]], 'Cache-Control': 'public, max-age=31536000, immutable' } });
+    // The name is the file's hash, so it never changes. `durable` (speed, 3 Dec 2026) keeps one copy for Netlify's
+    // whole edge network, so a picture is read from the release store once, not once per region.
+    return new Response(bytes, { headers: { 'Content-Type': contentTypes[match[1]], 'Cache-Control': 'public, max-age=31536000, immutable',
+      'Netlify-CDN-Cache-Control': 'public, durable, max-age=31536000, immutable' } });
   } catch {
     return new Response(null, { status: 503, headers: { 'Cache-Control': 'no-store' } });
   }

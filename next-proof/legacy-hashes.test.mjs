@@ -13,7 +13,7 @@ test('old page hashes reach real routes and retain nested anchors', () => {
   assert.equal(legacyHashDestination('#service', '/', pages), '/services');
   assert.equal(legacyHashDestination('#enquire/digital-office', '/services', pages), '/contact');
   assert.equal(legacyHashDestination('#breakdown', '/method', pages), '/method');
-  assert.equal(legacyHashDestination('#go/ai-market-intelligence', '/insights', pages), '/insights');
+  assert.equal(legacyHashDestination('#go/ai-market-intelligence', '/insights', pages), '/ai-market-intelligence');
 });
 
 test('old store and briefing hashes reach their Next routes', () => {
@@ -21,9 +21,9 @@ test('old store and briefing hashes reach their Next routes', () => {
   assert.equal(legacyHashDestination('#/product/ironpdf', '/', pages), '/product/ironpdf');
   assert.equal(legacyHashDestination('#shop/ironsoftware', '/', pages), '/shop/ironsoftware');
   assert.equal(legacyHashDestination('#shop', '/', pages), '/shop');
-  assert.equal(legacyHashDestination('#intel', '/', pages), '/insights');
+  assert.equal(legacyHashDestination('#intel', '/', pages), '/ai-market-intelligence');
   assert.equal(legacyHashDestination('#intel/weekly-briefing', '/about', pages), '/insights');
-  assert.equal(legacyHashDestination('#intel', '/insights', pages), null);
+  assert.equal(legacyHashDestination('#intel', '/ai-market-intelligence', pages), null);
   assert.equal(legacyHashDestination('#go/proof', '/', ['/', '/case-studies']), '/case-studies');
 });
 
@@ -67,4 +67,19 @@ test('interview invite and view hashes reach their Next paths with the query (GR
   assert.equal(legacyHashDestination('#portal/interview', '/', pages), '/portal/interview');
   assert.equal(legacyHashDestination('#portal/interview?seats=exhausted', '/portal', pages), '/portal/interview?seats=exhausted');
   assert.equal(legacyHashDestination('#portal/interview/complete', '/portal/interview', pages), '/portal/interview/complete');
+});
+
+test('old Vite hashes reach the GSAM slug of the same page', () => {
+  const gsam = ['/', '/proof', '/consultancy/how-we-help', '/consultancy/the-climb'];
+  assert.equal(legacyHashDestination('#how-we-help', '/', gsam), '/consultancy/how-we-help');
+  assert.equal(legacyHashDestination('#climb', '/', gsam), '/consultancy/the-climb');
+  assert.equal(legacyHashDestination('#proof', '/', gsam), '/proof');
+});
+
+test('a page hash on the home page opens the page even when the landing has a section of that id', () => {
+  const has = () => true;
+  assert.equal(legacyHashDestination('#about', '/', ['/', '/about'], has), '/about');
+  assert.equal(legacyHashDestination('#how-we-help', '/', ['/', '/consultancy/how-we-help'], has), '/consultancy/how-we-help');
+  assert.equal(legacyHashDestination('#choose', '/', ['/', '/about'], has), null);
+  assert.equal(legacyHashDestination('#about', '/contact', ['/', '/about'], has), null);
 });

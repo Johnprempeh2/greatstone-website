@@ -1,0 +1,109 @@
+/* The website guide. Every rule is scoped to .gsvg, bar one at the end that gives a phone page room for the button.
+   It sits under the header (40, and its menus open inside it) and the cookie banner (60), so it never covers them. */
+.gsvg { position: fixed; z-index: 39; right: max(16px, env(safe-area-inset-right)); bottom: max(16px, env(safe-area-inset-bottom)); font-family: inherit; }
+.gsvg *, .gsvg *::before { box-sizing: border-box; }
+/* During a call with the panel closed: the state, and Stop beside it. */
+.gsvg-mini { display: flex; align-items: center; gap: 8px; }
+/* The cookie banner fills the bottom of the screen: the button waits until it has been answered. */
+body:has(.gs-consent) .gsvg-launcher { visibility: hidden; }
+
+.gsvg-button, .gsvg-launcher { flex: none; min-height: 44px; min-width: 44px; padding: 0 18px; border-radius: 999px; font: inherit; font-size: .9rem; font-weight: 600; line-height: 1; cursor: pointer; }
+/* The launcher: a calm cream pill with the live stone at its left (the still mark until the 3D stone has loaded). */
+.gsvg-launcher { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 20px 0 12px; font-weight: 500; letter-spacing: .005em;
+  background: #f6f3ea; color: #121212; border: 1px solid #f6f3ea; box-shadow: 0 10px 30px rgba(0, 0, 0, .5), 0 1px 0 rgba(255, 255, 255, .5) inset; }
+.gsvg-launcher:hover { background: #ffffff; }
+
+/* The stone. The still is the site's own flat mark; the canvas covers it once the 3D stone has drawn. */
+.gsvg-stone { position: relative; display: inline-block; flex: none; pointer-events: none; }
+.gsvg-stone-still, .gsvg-stone-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.gsvg-stone-still { object-fit: contain; padding: 8%; }
+.gsvg-stone.is-ready .gsvg-stone-still { visibility: hidden; }
+.gsvg-stone--pill { width: 34px; height: 34px; margin: -4px 0; }
+/* In the panel: a small mark at rest, a centrepiece during a call. */
+.gsvg-stage { display: flex; justify-content: center; flex: none; height: 76px; border-radius: 14px;
+  background: radial-gradient(closest-side, rgba(29, 90, 62, .5), rgba(18, 18, 18, 0)); }
+.gsvg-stage[data-calling="yes"] { height: 176px; }
+.gsvg-stone--stage { height: 100%; aspect-ratio: 1; }
+/* Without the live stone (reduced motion, no WebGL), the still says who is talking with a quiet lime glow. */
+.gsvg-stone:not(.is-ready)[data-status="speaking"] .gsvg-stone-still { filter: drop-shadow(0 0 8px rgba(200, 255, 0, .6)); }
+.gsvg :focus-visible { outline: 3px solid var(--gs-accent, #c8ff00); outline-offset: 3px; }
+
+.gsvg-panel { display: flex; flex-direction: column; gap: 12px; width: min(380px, calc(100vw - 32px)); max-height: min(600px, calc(100dvh - 120px)); padding: 16px;
+  overflow-y: auto; overscroll-behavior: contain; /* a short screen or large text: the whole panel scrolls, nothing is cut off */
+  background: #181b19; color: var(--gs-text, #f5f5f5); border: 1px solid rgba(255, 255, 255, .16); border-radius: 20px; box-shadow: 0 18px 60px rgba(0, 0, 0, .6); }
+.gsvg-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.gsvg-title { margin: 0; font-size: 1.05rem; font-weight: 700; line-height: 1.3; color: var(--gs-text, #f5f5f5); }
+.gsvg-title:focus { outline: none; }
+
+.gsvg-log { flex: 1 1 auto; min-height: 96px; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 10px; padding: 2px 4px 2px 2px; }
+.gsvg-intro, .gsvg-text, .gsvg-notice, .gsvg-problem, .gsvg-status { margin: 0; }
+.gsvg-intro { font-size: .92rem; line-height: 1.5; color: var(--gs-text-muted, #c4c8c1); }
+.gsvg-text { font-size: .92rem; line-height: 1.5; color: var(--gs-text, #f5f5f5); overflow-wrap: anywhere; }
+.gsvg-who { font-weight: 700; color: var(--gs-text-muted, #c4c8c1); }
+.gsvg-msg[data-role="guide"] { padding-left: 10px; border-left: 2px solid var(--gs-accent, #c8ff00); }
+.gsvg-msg[data-role="note"] .gsvg-text { font-size: .875rem; color: var(--gs-text-faint, #9ca29b); }
+.gsvg-links { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+.gsvg-link { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 1px solid var(--gs-accent, #c8ff00); border-radius: 999px; font-size: .88rem; font-weight: 600;
+  color: var(--gs-accent, #c8ff00); text-decoration: none; }
+.gsvg-link:hover { background: rgba(200, 255, 0, .1); }
+
+.gsvg-problem { font-size: .88rem; line-height: 1.5; color: #ffb3b3; }
+.gsvg-problem a { color: var(--gs-accent, #c8ff00); }
+.gsvg-call { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.gsvg-status { display: flex; align-items: center; gap: 8px; font-size: .88rem; color: var(--gs-text-muted, #c4c8c1); }
+.gsvg-status:not([data-status="idle"])::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--gs-accent, #c8ff00); }
+.gsvg-status[data-status="thinking"]::before, .gsvg-status[data-status="asking"]::before { background: var(--gs-warning, #ffc800); }
+.gsvg-main { background: var(--gs-accent, #c8ff00); color: #121212; border: 1px solid var(--gs-accent, #c8ff00); }
+.gsvg-stop { background: var(--gs-danger, #ff6b6b); color: #121212; border: 1px solid var(--gs-danger, #ff6b6b); }
+.gsvg-quiet { background: transparent; color: var(--gs-text, #f5f5f5); border: 1px solid rgba(255, 255, 255, .45); }
+.gsvg-quiet:hover { border-color: var(--gs-text, #f5f5f5); }
+.gsvg-quiet:disabled { color: var(--gs-text-faint, #9ca29b); cursor: default; }
+
+.gsvg-form { display: flex; gap: 8px; }
+/* 16px so a phone does not zoom the page when the box is tapped. */
+.gsvg-input { flex: 1 1 auto; min-width: 0; min-height: 44px; padding: 0 14px; font: inherit; font-size: 16px; color: var(--gs-text, #f5f5f5); background: #101210;
+  border: 1px solid rgba(255, 255, 255, .45); border-radius: 999px; }
+.gsvg-input::placeholder { color: var(--gs-text-faint, #9ca29b); }
+.gsvg-notice { font-size: .875rem; line-height: 1.45; color: var(--gs-text-faint, #9ca29b); }
+.gsvg-hidden { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* Phone: a sheet along the bottom, never taller than most of the screen, so the page stays visible above it. */
+@media (max-width: 640px) {
+  .gsvg:has(.gsvg-panel) { left: 8px; right: 8px; bottom: max(8px, env(safe-area-inset-bottom)); }
+  .gsvg-panel { width: auto; max-height: min(70dvh, 560px); }
+  .gsvg-stage { height: 60px; }
+  .gsvg-stage[data-calling="yes"] { height: 120px; }
+}
+/* Phone and tablet: the button is docked in a slim bar along the bottom edge, so it never floats over a line of
+   reading text. The page gets the same room underneath, so the footer's last line scrolls clear of the bar. */
+@media (max-width: 1023px) {
+  .gsvg.gsvg-mini { left: 0; right: 0; bottom: 0; justify-content: center; padding: 6px max(12px, env(safe-area-inset-right)) max(6px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+    background: #121212; border-top: 1px solid rgba(255, 255, 255, .14); }
+  .gsvg-mini .gsvg-launcher { min-height: 44px; box-shadow: none; }
+  body:has(.gs-consent) .gsvg-mini { visibility: hidden; }
+  body:has(.gsvg) { padding-bottom: calc(57px + env(safe-area-inset-bottom)); }
+}
+/* Laptop: the button rests as a 44px stone in the page margin, clear of the content column. Its words come out on
+   hover and on keyboard focus, and stay out during a call. From 1520px the margin is wide enough for the whole pill. */
+@media (min-width: 1024px) and (max-width: 1519px) {
+  .gsvg.gsvg-mini { right: max(4px, calc((var(--gs-gutter, 52px) - 44px) / 2)); }
+  .gsvg-mini:not(:has(.gsvg-stop)) .gsvg-launcher { min-height: 44px; padding: 0 5px; gap: 0; }
+  .gsvg-mini:not(:has(.gsvg-stop)) .gsvg-launcher > span:last-child { max-width: 0; overflow: hidden; white-space: nowrap; }
+  .gsvg-mini:not(:has(.gsvg-stop)) .gsvg-launcher:is(:hover, :focus-visible) { padding: 0 18px 0 8px; gap: 8px; }
+  .gsvg-mini:not(:has(.gsvg-stop)) .gsvg-launcher:is(:hover, :focus-visible) > span:last-child { max-width: 12em; }
+}
+/* Shop pages have a basket button in the same corner. The two never stack on top of each other: on a laptop the
+   guide sits above the basket, and on a phone the basket sits above the docked bar. */
+@media (min-width: 1024px) { body:has(.sc-fab) .gsvg.gsvg-mini { bottom: calc(clamp(16px, 3vw, 32px) + 68px); } }
+@media (min-width: 1280px) { body:has(.sc-fab) .gsvg.gsvg-mini { right: calc(clamp(16px, 3vw, 32px) + 6px); } }
+@media (max-width: 1023px) { body:has(.gsvg-mini) .sc-fab { bottom: calc(69px + env(safe-area-inset-bottom)); } }
+.gsvg-launcher:active, .gsvg-button:active { transform: translateY(1px); }
+/* A phone on its side: use the height there is (up to the header), so the text box shows without scrolling. */
+@media (max-height: 480px) { .gsvg-panel { max-height: calc(100dvh - 88px); } .gsvg-stage { height: 48px; } .gsvg-stage[data-calling="yes"] { height: 80px; } }
+@media (prefers-reduced-motion: no-preference) {
+  .gsvg-launcher { transition: background-color .15s ease-out, padding .2s ease-out; }
+  .gsvg-launcher > span:last-child { transition: max-width .2s ease-out; }
+  .gsvg-stage { transition: height .4s cubic-bezier(.2, .7, .2, 1); }
+  .gsvg-status[data-status="listening"]::before, .gsvg-status[data-status="speaking"]::before { animation: gsvg-pulse 1.4s ease-in-out infinite; }
+  @keyframes gsvg-pulse { 50% { transform: scale(.6); } }
+}

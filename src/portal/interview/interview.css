@@ -62,10 +62,6 @@
 .gs-interview .gs-logo img { max-width: 100%; height: auto; display: block; }
 
 /* ===== SIGNATURE DECORATIONS ===== */
-.gs-interview .wave-decoration { position: fixed; width: 500px; height: 500px; opacity: 0.35; pointer-events: none; z-index: 0; }
-.gs-interview .wave-decoration.top-right { top: -80px; right: -80px; }
-.gs-interview .wave-decoration.bottom-left { bottom: -80px; left: -80px; transform: rotate(180deg); }
-.gs-interview .gs-wave path { stroke: var(--gs-accent); }
 
 .gs-interview .dot-divider { display: flex; gap: 6px; justify-content: center; padding: 16px 0; }
 .gs-interview .dot-divider span { width: 5px; height: 5px; border-radius: 50%; background: var(--gs-accent); opacity: 0.6; }
@@ -215,6 +211,28 @@
 .gs-interview .trust-icon svg { width: 17px; height: 17px; stroke: var(--gs-accent); stroke-width: 1.75; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .gs-interview .trust-row h3 { font-size: 14px; font-weight: 700; color: var(--gs-text); line-height: 1.4; margin-bottom: 3px; }
 .gs-interview .trust-row p { font-size: 13px; color: var(--gs-text-muted); line-height: 1.7; }
+/* GRE-2687: the short interview privacy notice on the welcome screen */
+.gs-interview .privacy-notice { margin-top: 18px; padding-bottom: 20px; }
+.gs-interview .privacy-intro { font-size: 13px; color: var(--gs-text-muted); line-height: 1.7; margin: 4px 0 10px; }
+.gs-interview .privacy-points { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+.gs-interview .privacy-points li { font-size: 13px; color: var(--gs-text-muted); line-height: 1.7; }
+.gs-interview .privacy-points strong { color: var(--gs-text); font-weight: 700; }
+.gs-interview .privacy-date { font-size: 13px; color: var(--gs-text); margin-top: 12px; }
+.gs-interview .privacy-full { font-size: 12.5px; margin-top: 10px; }
+.gs-interview .privacy-full a { color: var(--gs-accent); }
+
+/* GRE-4303: the full notice (#privacy/interviews). Long text, so it reads left-aligned at a reading width. */
+.gs-interview .full-notice { max-width: 720px; }
+.gs-interview .full-notice-body { text-align: left; width: 100%; margin-bottom: 28px; }
+.gs-interview .full-notice-body h2 { font-size: 19px; font-weight: 800; color: var(--gs-text); margin: 30px 0 10px; }
+.gs-interview .full-notice-body p,
+.gs-interview .full-notice-body li { font-size: 15px; color: var(--gs-text-muted); line-height: 1.75; overflow-wrap: anywhere; }
+.gs-interview .full-notice-body p { margin: 0 0 12px; }
+.gs-interview .full-notice-body ul { margin: 0 0 12px; padding-left: 20px; display: grid; gap: 6px; }
+.gs-interview .full-notice-body li > ul { margin: 6px 0 8px; }
+.gs-interview .full-notice-body li > p { margin: 6px 0 0; }
+.gs-interview .full-notice-body strong { color: var(--gs-text); font-weight: 700; }
+.gs-interview .full-notice-body a { color: var(--gs-accent); }
 
 .gs-interview .welcome-cta { margin-top: 34px; display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .gs-interview .welcome-cta .btn-primary { padding: 15px 38px; font-size: 13px; border-radius: 10px; }
@@ -794,6 +812,16 @@
 .gs-interview .consent-q .agent-avatar { margin-top: 1px; }
 .gs-interview .consent-q p { font-size: 15px; font-weight: 600; color: var(--gs-text); line-height: 1.6; }
 .gs-interview .consent-options { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+/* GRE-2687: the three quote options, as native radio buttons styled as tiles */
+.gs-interview .quote-choice { border: 0; margin: 0; padding: 0; min-width: 0; }
+.gs-interview .quote-choice legend.consent-q { padding: 0; }
+.gs-interview .quote-choice legend.consent-q span { font-size: 15px; font-weight: 600; color: var(--gs-text); line-height: 1.6; }
+.gs-interview .consent-options.is-stacked { grid-template-columns: 1fr; }
+.gs-interview label.consent-opt { display: block; position: relative; }
+.gs-interview label.consent-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.gs-interview label.consent-opt:has(input:focus-visible) { outline: 2px solid var(--gs-accent); outline-offset: 2px; }
+.gs-interview label.consent-opt:has(input:disabled) { opacity: 0.6; cursor: default; }
+.gs-interview .quote-choice-note { font-size: 12px; color: var(--gs-text-faint); margin-top: 10px; line-height: 1.7; }
 .gs-interview .consent-opt {
   font-family: inherit; text-align: left; cursor: pointer;
   background: var(--gs-bg-darker); border: 1px solid var(--gs-border);
@@ -1270,7 +1298,6 @@
   }
   .gs-interview { color-scheme: light; }
   .gs-interview { background: #ffffff !important; color: #1c1c1c; font-size: 12px; }
-  .gs-interview .wave-decoration { display: none !important; }
   .gs-interview .dx-wrap { max-width: none; padding: 0; }
   .gs-interview .glass-card, .gs-interview .card {
     background: #ffffff !important;

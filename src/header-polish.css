@@ -1,0 +1,55 @@
+/* Header polish (29 Nov 2026). Every rule is !important because the site stylesheet GSAM serves inline comes
+   after this file and repeats the older header rules at the same strength.
+
+   1. Laptops and smaller desktops (up to 1799px wide) showed only three links and hid GS Agentic Manager, About and Insights
+      under "More", with a wide empty gap beside them. Sign in and search become round icon buttons there
+      (their names stay as tooltips and for screen readers) and the links sit a little closer, so all six
+      fit from about 1280px. The full "Sign in" label returns on wide screens.
+   2. Before the page's script measured the bar, every link showed and then some jumped into "More", and on
+      phones the whole desktop bar flashed before the menu button replaced it. Phones now get the menu
+      button straight away, and on larger screens the links wait (hidden, not moved) until they are placed.
+      If the script never runs, they show anyway after a moment.
+   3. The phone menu button always says "Menu", with a menu icon, instead of a cut-off page name.
+   4. "Begin the Conversation" stays pinned at the bottom of the phone menu instead of being scrolled out of
+      reach under fourteen links. */
+
+/* 1. Room for every link on a laptop */
+@media (min-width: 761px) and (max-width: 1799px) {
+  :root .gs-header { column-gap: 10px !important; }
+  :root .gs-header .gs-accountlabel { display: none !important; }
+  :root .gs-header .gs-accountbtn { width: 38px !important; padding: 0 !important; }
+  :root .gs-header .gs-cmdbtn kbd { display: none !important; }
+  :root .gs-header .gs-cmdbtn { width: 38px !important; height: 38px !important; padding: 0 !important; justify-content: center !important; }
+  :root .gs-header .gs-tools { gap: 8px !important; }
+  :root .gs-header :is(.gs-nav-measure, nav.gs-nav) > .gs-navlink,
+  :root .gs-header :is(.gs-nav-measure, nav.gs-nav) .gs-navgroup-btn { padding-inline: 7px !important; letter-spacing: 0 !important; }
+}
+
+/* 2. No jump while the header is being laid out */
+@keyframes gsNavReveal { to { visibility: visible; } }
+@media (min-width: 761px) {
+  :root .gs-header:not(.is-fitted) nav.gs-nav { visibility: hidden; animation: gsNavReveal 0s 1.2s forwards; }
+}
+@media (max-width: 760px) {
+  :root .gs-header:not(.is-fitted) nav.gs-nav { display: none !important; }
+  :root .gs-header:not(.is-fitted) nav.gs-navmenu { display: block !important; }
+  :root .gs-header:not(.is-fitted) .gs-navwrap { justify-content: flex-end; }
+}
+
+/* 3. A plain "Menu" button with a menu icon */
+:root .gs-header .gs-navmenu-btn::before {
+  content: ""; flex: none; width: 16px; height: 12px;
+  background: linear-gradient(currentColor, currentColor) 0 0 / 100% 2px no-repeat,
+              linear-gradient(currentColor, currentColor) 0 50% / 100% 2px no-repeat,
+              linear-gradient(currentColor, currentColor) 0 100% / 100% 2px no-repeat;
+  border-radius: 1px;
+}
+:root .gs-header .gs-navmenu-btn > svg { display: none !important; }
+
+/* 4. The call to action stays in reach at the foot of the phone menu */
+:root .gs-header .gs-navmenu > .gs-navmenu-pop .gs-navmenu-book {
+  position: sticky !important; bottom: -8px; z-index: 1;
+  margin: 6px -8px -8px !important; padding: 14px 20px !important;
+  background: #1a1c1a !important; border-top: 1px solid var(--gs-border-soft);
+  border-radius: 0 0 14px 14px !important; font-weight: 800 !important;
+}

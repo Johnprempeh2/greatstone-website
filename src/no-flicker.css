@@ -1,0 +1,31 @@
+/* No flicker, sitewide (29 Nov 2026).
+   Frosted glass (backdrop-filter) over the moving backgrounds (the tide on the shop and product pages,
+   the Two Doors scenes on the home page, the transformation hub) made the browser re-blur every glass
+   panel on every frame, and the page flickered. The transformation hub was fixed on its own (PR #354);
+   this does the same for every page: no backdrop blur anywhere, and the panels that sat over motion get a
+   near-solid fill so text stays as readable as it was with the blur. Gradients and sheens on the panels
+   stay, because only the background colour underneath them changes. Loaded last, so it wins. */
+
+*, *::before, *::after { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+:root { --td-glass-panel: 0px; --td-glass-menu: 0px; --td-glass-header: 0px; --consultancy-glass-blur: 0px; }
+
+/* The header and the home page step bar: solid enough that nothing moving shows through. */
+html:not([data-theme="light"]) :is(.gs-header, .gs-header.td-header) { background-color: rgba(16, 18, 16, .97) !important; }
+html:not([data-theme="light"]) .td-stepbar { background-color: rgba(24, 30, 25, .97) !important; }
+
+/* Glass cards that sat over the moving tide (shop, brand pages, product pages, transformation hub). */
+html:not([data-theme="light"]) :is(.st-card, .st-stat, .st-empty, .st-pill:not(.on), .st-select, .st-search input,
+  .sp-rel, .sp-stage, .sp-pricebox, .sp-table-wrap, .sp-basketbar, .sc-panel, .sc-method,
+  .st-v15 .td-close, .st-close-wrap .td-close, .b-transform-card, .td-basket, .ts-basket) {
+  background-color: rgba(24, 27, 24, .94) !important;
+}
+
+/* Darker glass panels elsewhere keep their colour, just a little more solid. */
+html:not([data-theme="light"]) :is(.gi-card, .tier-card, .gs-boundary-card, .b-intel-card, .ac-topbar, .ac-rail) {
+  background-color: rgba(18, 21, 18, .92) !important;
+}
+
+/* Dimmed backdrops behind pop-ups were blurred too; a deeper dim does the same job without the blur. */
+html:not([data-theme="light"]) :is(.gs-cmd-backdrop, .gs-cart-scrim, .gs-mp-backdrop, .gs-modal-scrim, .inq-overlay, .sc-scrim) {
+  background-color: rgba(8, 10, 8, .82) !important;
+}

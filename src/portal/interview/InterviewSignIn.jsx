@@ -12,11 +12,11 @@
 import { useState } from 'react';
 import { authClient, signIn, signOut } from '../../lib/better-auth-client.mjs';
 import { GsLogo } from './GsLogo.jsx';
-import { WaveDecoration } from './WaveDecoration.jsx';
 import { InterviewFooter } from './Footer.jsx';
 import { Button } from './Button.jsx';
 import { isUnverifiedError, signInErrorMessage, verifyCallbackURL } from './auth-model.mjs';
 import { currentHash } from './route.mjs';
+import { LEGAL_CONTACT_EMAIL } from '../../lib/legal-facts.mjs';
 
 
 /** Send a fresh verification link that returns to this page. */
@@ -116,7 +116,7 @@ export function SignInForm({ onSignedIn, hint }) {
           <>
             Invited to a conversation? Open the link you were sent to create your account first. Lost it? Ask
             whoever invited you, or email{' '}
-            <a href="mailto:DX@greatstoneinternational.co.uk">DX@greatstoneinternational.co.uk</a>.
+            <a href={`mailto:${LEGAL_CONTACT_EMAIL}`}>{LEGAL_CONTACT_EMAIL}</a>.
           </>
         )}
       </p>
@@ -127,7 +127,6 @@ export function SignInForm({ onSignedIn, hint }) {
 export function InterviewSignIn({ onSignedIn }) {
   return (
     <>
-      <WaveDecoration position="top-right" />
       <main className="screen" aria-label="Sign in">
         <div className="welcome-wrap signin-wrap">
           <GsLogo className="welcome-logo anim-up" />
@@ -165,7 +164,6 @@ export function VerifyEmailNotice({ email }) {
 
   return (
     <>
-      <WaveDecoration position="top-right" />
       <main className="screen" aria-label="Confirm your email">
         <div className="welcome-wrap signin-wrap">
           <GsLogo className="welcome-logo anim-up" />

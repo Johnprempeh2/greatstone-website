@@ -50,7 +50,8 @@
 @keyframes gsDrift{0%{transform:translate3d(-3%,-2%,0) scale(1.02)}100%{transform:translate3d(4%,3%,0) scale(1.08)}}
 
 /* confident, restrained entrance, set once and never re-hidden (JS adds .is-in) */
-[data-reveal]{opacity:0;transform:translateY(20px);transition:opacity var(--gs-dur-standard) var(--gs-ease),transform var(--gs-dur-standard) var(--gs-ease);transition-delay:var(--gs-reveal-delay,0ms)}
+@media(scripting:enabled) and (prefers-reduced-motion:no-preference){[data-reveal]:not(.is-in){opacity:0;transform:translateY(20px)}}
+[data-reveal]{transition:opacity var(--gs-dur-standard) var(--gs-ease),transform var(--gs-dur-standard) var(--gs-ease);transition-delay:var(--gs-reveal-delay,0ms)}
 [data-reveal].is-in{opacity:1;transform:none}
 @media(prefers-reduced-motion:reduce){[data-reveal]{opacity:1;transform:none;transition:none}}
 
@@ -81,4 +82,3 @@ html:not(:has(.is-edit)){scroll-snap-type:y proximity;scroll-padding-top:clamp(7
 .gs-public{position:relative;z-index:2;animation:gsPageIn .4s var(--gs-ease)}
 @keyframes gsPageIn{from{opacity:0}to{opacity:1}}
 .site-footer{position:relative;z-index:2;background:linear-gradient(to top,rgba(12,14,12,.6),transparent)}
-.site-footer .foot-wave{opacity:.62;width:min(480px,64vw)}

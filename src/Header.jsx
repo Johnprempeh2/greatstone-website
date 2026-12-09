@@ -140,8 +140,8 @@ export default function Header({ order, pages, navigation, current, query, onSea
   // the persistent CTA lands on the Contact / booking page (form + one-click Calendly) instead of
   // jumping straight to Calendly. Keep the GA4 value (book_deep_dive) stable so history doesn't fragment.
   const goBook = (where) => { track('cta_click', { cta: 'book_deep_dive', cta_location: where }); onNavigate(BOOK_PAGE); };
-  // the collapsed toggle should name the user's ACTUAL location, including the Products/account routes
-  const menuLabel = shopActive ? 'Products' : accountActive ? 'Your account' : (current === 'home' || current === 'dev-tools') ? 'Menu' : (pages[current] && pages[current].title) || 'Menu';
+  // John, 29 Nov: the collapsed toggle always says "Menu" (a cut-off page name did not read as a menu); the live header does the same
+  const menuLabel = 'Menu';
 
   // the inline bar's items in priority order; the end of the list is the first to move into "More" (src/lib/nav-model.mjs)
   const { leaves, pinnedMore } = headerLeaves(navModel);
@@ -159,8 +159,10 @@ export default function Header({ order, pages, navigation, current, query, onSea
     const wrap = wrapRef.current; const row = measureRef.current; if (!wrap || !row) return;
     const measure = () => {
       const kids = Array.from(row.children);
-      const widths = kids.slice(0, -1).map((k) => k.getBoundingClientRect().width);
-      const moreW = kids.length ? kids[kids.length - 1].getBoundingClientRect().width : 0;
+      // Rects are zoomed (the wide-screen landing zooms the page, 8 Nov); clientWidth is not.
+      const unzoomed = (k) => k.getBoundingClientRect().width / (k.currentCSSZoom || 1);
+      const widths = kids.slice(0, -1).map(unzoomed);
+      const moreW = kids.length ? unzoomed(kids[kids.length - 1]) : 0;
       const gap = parseFloat(getComputedStyle(row).columnGap) || 0;
       const avail = wrap.clientWidth;
       const total = widths.reduce((a, w) => a + w, 0) + gap * Math.max(0, widths.length - 1);
@@ -227,7 +229,7 @@ export default function Header({ order, pages, navigation, current, query, onSea
   );
 
   return (
-    <header className={'gs-header' + (current === 'home' || current === 'dev-tools' ? ' td-header' : '')}>
+    <header className={'gs-header is-fitted' + (current === 'home' || current === 'dev-tools' ? ' td-header' : '')}>
       <a className="gs-logo" href={hrefFor === hashHref ? '#' : hrefFor(order[0])} aria-label={brandName} onClick={(e) => { e.preventDefault(); onNavigate(order[0]); }}>
         <picture>
           {logoSrc === LOGO && <source type="image/webp" srcSet={LOGO_WEBP} />}
@@ -243,7 +245,7 @@ export default function Header({ order, pages, navigation, current, query, onSea
         </div>
         {collapsed ? (
           <nav className="gs-navmenu" aria-label="Primary">
-            <button ref={menuBtnRef} id="gs-navmenu-btn" className="gs-navmenu-btn" onClick={() => setMenuOpen((o) => !o)} onKeyDown={onMenuBtnKey} aria-expanded={menuOpen} aria-haspopup="menu" aria-controls="gs-navmenu-pop" aria-label="Open navigation">
+            <button ref={menuBtnRef} id="gs-navmenu-btn" className="gs-navmenu-btn" onClick={() => setMenuOpen((o) => !o)} onKeyDown={onMenuBtnKey} aria-expanded={menuOpen} aria-haspopup="menu" aria-controls="gs-navmenu-pop">
               <span>{menuLabel}</span><Chevron />
             </button>
             {menuOpen && (
@@ -285,7 +287,7 @@ export default function Header({ order, pages, navigation, current, query, onSea
         )}
         {/* the inline page-search input was redundant with the ⌘K command palette; removing it frees the
             row so the nav stays inline on desktop. ⌘K remains the search affordance. */}
-        <button className="gs-cmdbtn" onClick={onCommand} title="Command palette (⌘K)" aria-label="Search and commands">
+        <button className="gs-cmdbtn" onClick={onCommand} title="Command palette (⌘K)" aria-label="⌘K Search and commands">
           <Search /><kbd>⌘K</kbd>
         </button>
 

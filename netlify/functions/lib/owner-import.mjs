@@ -8,8 +8,19 @@
 //   mcp-token         registers a portal MCP token from its SHA-256 (GRE-3769, migration 064); never the token itself
 //   mcp-token-revoke  revokes a portal MCP token by id (040's mcp_portal_revoke_token)
 //   approver          registers the one portal approver (039's portal_approvers) from John's card (GRE-3964)
+//   approver-link     links one GSAM person to that approver (067's portal_bridge_approvers) from John's card (GRE-3960)
 //   staging-approver  staging only: a fake signed-in owner, made portal approver and linked to one GSAM person
 //                     (067's portal_bridge_approvers), so the bridge's approve and publish can be proved (GRE-4081)
+//   verify-test-account  staging only: marks the one throwaway audit account verified (staging sends no email), so
+//                     the Next cutover can prove the signed-in pages; it takes an email of a fixed shape and nothing else
+//   staging-test-approver(-off)  staging only: makes that verified audit account an active Greatstone owner and portal
+//                     approver, or switches it off again, for the signed-in approve, accept and receipt check (GRE-2621)
+//   identity-snapshot  staging only: one read-only copy of Better Auth user identity fields and live Greatstone client
+//                     memberships for the GRE-2624 dry run (GRE-7124). Its rows go to one private blob the runner moves
+//                     into run scratch and deletes; the result and the log still carry counts only
+//   test-client-reset  gre3833, and greatstone-home from GRE-7595: puts the labelled Greatstone Test Client back to its
+//                     seed with scripts/reset-test-client.mjs's own checks (GRE-7002). The payload carries a password hash and the
+//                     Stripe test-mode ids the runner found or made; never a password or a key
 //
 // Guards, in order. Until the first three pass it reads nothing and writes nothing:
 //   1. OWNER_IMPORT_UNTIL is set, in the future and at most 60 minutes away
@@ -22,6 +33,7 @@
 // and the log carry counts, status and a hash prefix only, never row values.
 import { createHash, randomUUID } from 'node:crypto';
 import { importUsers, validateImport } from '../../database/migrations/052_better_auth/import-users.mjs';
+import { applyTestClientReset } from '../../../scripts/reset-test-client.mjs';
 
 export const STORE = 'owner-import';
 export const MAX_WINDOW_MS = 60 * 60 * 1000;
@@ -32,11 +44,14 @@ export const OWNER = 'netlifydb_owner';
 // The rehearsal site is a throwaway copy of the cut-over (GRE-1701 rule 3); remove its entry when the site is deleted.
 export const SITES = Object.freeze({
   'gre1795-website-db-staging': { id: '8c1135a6-6f8e-43f4-b9b2-3c4d5b6a36cb', context: 'production', modes: ['identities', 'proof'], identityCount: 8 },
-  'greatstone-home': { id: '3b1e97e6-e184-4251-badd-deed532be3ab', context: 'production', modes: ['tables', 'identities', 'mcp-token', 'mcp-token-revoke', 'approver'], identityCount: 10 },
+  'greatstone-home': { id: '3b1e97e6-e184-4251-badd-deed532be3ab', context: 'production', modes: ['tables', 'identities', 'mcp-token', 'mcp-token-revoke', 'approver', 'approver-link', 'test-client-reset'], identityCount: 10 },
   'gre2567-cutover-rehearsal': { id: '6dce28c9-4b0d-4141-bf95-731dc0c4c843', context: 'production', modes: ['tables', 'identities'], identityCount: 10 },
   // The Next staging site's database starts empty (GRE-4222): the fake GRE-4103 org and test client, and the fake
-  // approver for the bridge's approve and publish check (GRE-4081).
-  'gre3833-next-db-staging': { id: '6689e558-855b-40b1-be45-c530531fed45', context: 'production', modes: ['tables', 'staging-approver'], identityCount: 0 },
+  // approver for the bridge's approve and publish check (GRE-4081), and the signed-in test approver (GRE-2621).
+  // identity-snapshot is the read-only copy for the GRE-2624 dry run (GRE-7124).
+  'gre3833-next-db-staging': { id: '6689e558-855b-40b1-be45-c530531fed45', context: 'production',
+    modes: ['tables', 'staging-approver', 'verify-test-account', 'staging-test-approver', 'staging-test-approver-off',
+      'identity-snapshot', 'test-client-reset'], identityCount: 0 },
 });
 
 // The Supabase tables with rows (cut-over plan, section 1), parents before children. The order is checked against the
@@ -52,7 +67,8 @@ export const TABLES = Object.freeze([
 // Columns a Netlify-only migration added to a TABLES table. Supabase rows never carry them, so the move writes NULL
 // (each is nullable with no default). Any other missing column still refuses. Found by the GRE-2567 rehearsal, 3 Nov.
 export const NEW_ON_TARGET = Object.freeze({
-  service_inquiries: Object.freeze(['size_band', 'customer_id']), // 042_service_inquiry_size_band, 057_enquiry_client_link
+  // 042_service_inquiry_size_band, 057_enquiry_client_link, 075_service_inquiry_contact_role
+  service_inquiries: Object.freeze(['size_band', 'customer_id', 'contact_role']),
 });
 
 // A refusal with a fixed message. Anything else is reported by its Postgres code only, as pg messages carry values.
@@ -420,6 +436,66 @@ export async function registerApprover(pool, data, apply) {
   });
 }
 
+// --- the GSAM link to the portal approver (GRE-3960) ---
+// 067 publishes from GSAM only for a GSAM person (user:<id>) linked in portal_bridge_approvers to the registered
+// approver, and left that row to John in an SQL editor Netlify Database does not give him. This mode writes it on
+// John's card: the GSAM person and a label come from the payload; the approver is the one row the approver mode wrote,
+// and it must be an active owner of the Greatstone org. While any link exists it refuses. Counts only in the result.
+
+export function validateApproverLink(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) refuse('approver-link-shape');
+  if (Object.keys(data).sort().join(',') !== 'gsamActor,label') refuse('approver-link-fields');
+  if (typeof data.gsamActor !== 'string' || !GSAM_PERSON.test(data.gsamActor)) refuse('approver-link-actor');
+  if (typeof data.label !== 'string' || !data.label.trim() || data.label.trim().length > 100) refuse('approver-link-label');
+  return data;
+}
+
+export async function linkApprover(pool, data, apply) {
+  const { gsamActor, label } = validateApproverLink(data);
+  return ownerTransaction(pool, apply, async (client) => {
+    await client.query('LOCK TABLE public.portal_approvers, public.portal_bridge_approvers IN SHARE ROW EXCLUSIVE MODE');
+    const n = async (sql, params) => (await client.query(sql, params)).rows[0].n;
+    if (await n('SELECT count(*)::int AS n FROM public.portal_bridge_approvers')) refuse('approver-link-exists');
+    const { rows } = await client.query('SELECT auth_user_id FROM public.portal_approvers');
+    if (rows.length !== 1) refuse('approver-link-no-approver');
+    const [{ auth_user_id: authUserId }] = rows;
+    if (await n(`SELECT count(*)::int AS n FROM public.users WHERE auth_subject = $1::text AND org_id = $2
+        AND role = 'owner' AND is_active AND deleted_at IS NULL`, [authUserId, GREATSTONE_ORG_ID]) !== 1)
+      refuse('approver-link-not-owner');
+    await client.query('INSERT INTO public.portal_bridge_approvers (gsam_actor, auth_user_id, label) VALUES ($1, $2, $3)',
+      [gsamActor, authUserId, label.trim()]);
+    // the same join bridge_portal_approve_and_publish makes
+    const linked = await n(`SELECT count(*)::int AS n FROM public.portal_bridge_approvers b
+        JOIN public.portal_approvers r ON r.auth_user_id = b.auth_user_id
+       WHERE b.gsam_actor = $1 AND EXISTS (SELECT 1 FROM public.users u WHERE u.auth_subject = b.auth_user_id::text
+         AND u.org_id = $2 AND u.is_active AND u.deleted_at IS NULL)`, [gsamActor, GREATSTONE_ORG_ID]);
+    if (linked !== 1) refuse('approver-link-differs');
+    return { approverLink: { before: 0, inserted: 1, after: 1 } };
+  });
+}
+
+// --- the staging audit account (Next cutover, 7 Nov 2026) ---
+// Staging has no mail sender, so a Better Auth sign-up there can never verify. This mode verifies one throwaway
+// account whose address has the fixed audit shape (STAGING_TEST_EMAIL in .env.example), and nothing else: it refuses
+// any other address and refuses unless exactly one such unverified account exists. Allowed on gre3833 only.
+export const STAGING_AUDIT_EMAIL = /^staging-audit\+\d{1,13}@example\.com$/;
+
+export function validateTestAccount(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data) || Object.keys(data).join(',') !== 'email') refuse('test-account-fields');
+  if (typeof data.email !== 'string' || !STAGING_AUDIT_EMAIL.test(data.email)) refuse('test-account-email');
+  return data;
+}
+
+export async function verifyTestAccount(pool, data, apply) {
+  const { email } = validateTestAccount(data);
+  return ownerTransaction(pool, apply, async (client) => {
+    const { rowCount } = await client.query(
+      'UPDATE better_auth."user" SET "emailVerified" = true, "updatedAt" = now() WHERE email = $1 AND NOT "emailVerified"', [email]);
+    if (rowCount !== 1) refuse('test-account-not-found');
+    return { testAccount: { verified: 1 } };
+  });
+}
+
 // --- the staging bridge approver (GRE-4081) ---
 // A staging database has no real sign-ins, so this mode writes a fixed fake one: an auth.users row, an active owner
 // of the Greatstone org signed in as it, that sign-in as the portal approver, and the 067 link from one GSAM person
@@ -470,6 +546,162 @@ export async function registerStagingApprover(pool, data, apply) {
   });
 }
 
+// --- the staging test approver (GRE-2621) ---
+// The bridge approver above cannot sign in, so a signed-in approve, accept and receipt check needs a real sign-in.
+// This mode takes the one verified staging audit account (STAGING_AUDIT_EMAIL, made by verify-test-account) and makes
+// it an active owner of the Greatstone org and a portal approver. It refuses any other address, an unverified or
+// missing account, an address that was ever Greatstone staff, and any run while an active staging audit address is
+// Greatstone staff: one active test approver at a time. staging-test-approver-off removes its approver row and marks
+// the staff row inactive; nothing else is deleted, so approvals it made keep their history, and a later run needs a
+// new audit address. Allowed on gre3833 only.
+
+export function validateTestApprover(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) refuse('test-approver-shape');
+  if (Object.keys(data).sort().join(',') !== 'email,label') refuse('test-approver-fields');
+  if (typeof data.email !== 'string' || !STAGING_AUDIT_EMAIL.test(data.email)) refuse('test-approver-email');
+  if (typeof data.label !== 'string' || !data.label.trim() || data.label.trim().length > 100) refuse('test-approver-label');
+  return data;
+}
+
+export function validateTestApproverOff(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data) || Object.keys(data).join(',') !== 'email') refuse('test-approver-off-fields');
+  if (typeof data.email !== 'string' || !STAGING_AUDIT_EMAIL.test(data.email)) refuse('test-approver-off-email');
+  return data;
+}
+
+const AUDIT_EMAIL_SQL = '^staging-audit\\+[0-9]{1,13}@example\\.com$';
+
+export async function registerTestApprover(pool, data, apply) {
+  const { email, label } = validateTestApprover(data);
+  return ownerTransaction(pool, apply, async (client) => {
+    await client.query('LOCK TABLE public.portal_approvers, public.users IN SHARE ROW EXCLUSIVE MODE');
+    const n = async (sql, params) => (await client.query(sql, params)).rows[0].n;
+    if (await n('SELECT count(*)::int AS n FROM public.organisations WHERE id = $1', [GREATSTONE_ORG_ID]) !== 1)
+      refuse('test-approver-no-org');
+    if (await n(`SELECT count(*)::int AS n FROM public.users WHERE org_id = $1 AND email ~ $2 AND is_active AND deleted_at IS NULL`,
+      [GREATSTONE_ORG_ID, AUDIT_EMAIL_SQL])) refuse('test-approver-exists');
+    if (await n('SELECT count(*)::int AS n FROM public.users WHERE email = $1', [email])) refuse('test-approver-used');
+    const { rows } = await client.query(`SELECT u."id" AS id FROM better_auth."user" u
+      JOIN auth.users a ON a.id::text = u."id" WHERE u."email" = $1 AND u."emailVerified"`, [email]);
+    if (rows.length !== 1) refuse('test-approver-no-sign-in');
+    const [{ id }] = rows;
+    if (await n('SELECT count(*)::int AS n FROM public.users WHERE auth_subject = $1', [id])) refuse('test-approver-sign-in-in-use');
+    await client.query(`INSERT INTO public.users (org_id, email, full_name, role, auth_subject, is_active)
+      VALUES ($1, $2, $3, 'owner', $4, true)`, [GREATSTONE_ORG_ID, email, `${label.trim()} (staging test approver)`, id]);
+    await client.query('INSERT INTO public.portal_approvers (auth_user_id, label) VALUES ($1, $2)', [id, label.trim()]);
+    // the two checks portal_approve_and_publish makes: a registered approver who is active staff of the org
+    const ready = await n(`SELECT count(*)::int AS n FROM public.portal_approvers r JOIN public.users u
+        ON u.auth_subject = r.auth_user_id::text AND u.org_id = $1 AND u.role = 'owner' AND u.is_active AND u.deleted_at IS NULL
+       WHERE r.auth_user_id = $2`, [GREATSTONE_ORG_ID, id]);
+    if (ready !== 1) refuse('test-approver-differs');
+    return { testApprover: { staff: 1, approvers: 1 } };
+  });
+}
+
+export async function removeTestApprover(pool, data, apply) {
+  const { email } = validateTestApproverOff(data);
+  return ownerTransaction(pool, apply, async (client) => {
+    await client.query('LOCK TABLE public.portal_approvers, public.users IN SHARE ROW EXCLUSIVE MODE');
+    const { rows } = await client.query(`SELECT id, auth_subject, is_active FROM public.users
+      WHERE org_id = $1 AND email = $2 FOR UPDATE`, [GREATSTONE_ORG_ID, email]);
+    if (rows.length !== 1 || !rows[0].auth_subject) refuse('test-approver-not-found');
+    const [user] = rows;
+    const removed = await client.query('DELETE FROM public.portal_approvers WHERE auth_user_id::text = $1', [user.auth_subject]);
+    await client.query('UPDATE public.users SET is_active = false WHERE id = $1', [user.id]);
+    return { testApproverOff: { approvers: removed.rowCount, deactivated: user.is_active ? 1 : 0 } };
+  });
+}
+
+// --- the staging identity snapshot (GRE-7124, for the GRE-2624 dry run) ---
+// The read-only role cannot read better_auth or the client tables (052 forces RLS), so this owner-run mode makes the
+// one copy. It reads, never writes: dry-run only, in a READ ONLY repeatable-read transaction that is always rolled back.
+// Fixed fields (Ridge, GRE-2898): Better Auth user id, email, name; live memberships of live Greatstone clients joined
+// by auth_subject (id, org_id, customer_id, auth_subject, role) with the client's name. Nothing from account, session
+// or verification. The payload names the asking ticket and nothing else. Allowed on gre3833 only.
+export const SNAPSHOT_KEY = (hash) => `snapshot/${hash}`;
+export const SNAPSHOT_FIELDS = Object.freeze({
+  users: Object.freeze(['id', 'email', 'name']),
+  memberships: Object.freeze(['id', 'org_id', 'customer_id', 'auth_subject', 'role', 'customer_name']),
+});
+
+export function validateIdentitySnapshot(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data) || Object.keys(data).join(',') !== 'ticket')
+    refuse('identity-snapshot-fields');
+  if (typeof data.ticket !== 'string' || !/^GRE-[0-9]{1,6}$/.test(data.ticket)) refuse('identity-snapshot-ticket');
+  return data;
+}
+
+export async function snapshotIdentities(pool, data, apply) {
+  validateIdentitySnapshot(data);
+  if (apply) refuse('identity-snapshot-read-only');
+  const client = await pool.connect();
+  await client.query('BEGIN ISOLATION LEVEL REPEATABLE READ READ ONLY');
+  try {
+    const { rows: [who] } = await client.query('SELECT current_user AS role, now() AS at');
+    if (who?.role !== OWNER) refuse('owner-role-required');
+    const users = (await client.query(`SELECT u."id" AS id, u."email" AS email, u."name" AS name
+      FROM better_auth."user" u ORDER BY u."id"`)).rows;
+    const memberships = (await client.query(`SELECT cu.id, cu.org_id, cu.customer_id, cu.auth_subject, cu.role::text AS role,
+        c.name AS customer_name
+      FROM public.customer_users cu
+      JOIN public.customers c ON c.id = cu.customer_id AND c.org_id = cu.org_id AND c.deleted_at IS NULL
+      JOIN better_auth."user" u ON u."id" = cu.auth_subject
+     WHERE cu.org_id = $1 AND cu.deleted_at IS NULL
+     ORDER BY cu.auth_subject, cu.id`, [GREATSTONE_ORG_ID])).rows;
+    const snapshotAt = new Date(who.at).toISOString();
+    return {
+      counts: { identitySnapshot: { users: users.length, memberships: memberships.length, snapshotAt } },
+      snapshot: { source: 'gre3833-next-db-staging', ticket: data.ticket, snapshotAt, fields: SNAPSHOT_FIELDS, users, memberships },
+    };
+  } finally {
+    await client.query('ROLLBACK');
+    client.release();
+  }
+}
+
+// --- the staging test client reset (GRE-7002, for GRE-2651) ---
+// Netlify gives the write role only to a deploy, so the reset's database half (scripts/reset-test-client.mjs) runs
+// here, in one owner transaction, with every check that script makes: the reserved ids and .invalid addresses must
+// belong to the test client alone, and a fingerprint of every other customer's rows must not change. The runner does
+// the Stripe test-mode half first (scripts/reset-test-client-payload.mjs) and sends only its object ids and a Better
+// Auth password hash. Allowed on gre3833 only; live is closed until John's go-live card (GRE-2637).
+const STRIPE_ID = { customer: /^cus_[A-Za-z0-9]{1,64}$/, invoice: /^in_[A-Za-z0-9]{1,64}$/, paymentIntent: /^pi_[A-Za-z0-9]{1,64}$/ };
+const PASSWORD_HASH = /^[0-9a-f]{32}:[0-9a-f]{128}$/; // better-auth/crypto hashPassword: salt:scrypt key, hex
+
+export function validateTestClientReset(data) {
+  if (!data || typeof data !== 'object' || Array.isArray(data)) refuse('test-client-reset-shape');
+  if (Object.keys(data).sort().join(',') !== 'billing,passwordHash') refuse('test-client-reset-fields');
+  if (typeof data.passwordHash !== 'string' || !PASSWORD_HASH.test(data.passwordHash)) refuse('test-client-reset-password-hash');
+  const { billing } = data;
+  if (!billing || typeof billing !== 'object' || Array.isArray(billing)
+    || Object.keys(billing).sort().join(',') !== 'customer,invoice,paymentIntent') refuse('test-client-reset-billing');
+  for (const [key, pattern] of Object.entries(STRIPE_ID))
+    if (typeof billing[key] !== 'string' || !pattern.test(billing[key])) refuse('test-client-reset-billing');
+  return data;
+}
+
+// The script's refusals name ids; the result carries a fixed reason instead.
+const RESET_REFUSALS = [
+  [/site tenant is missing/, 'test-client-no-org'],
+  [/migration 082/, 'test-client-no-marker'],
+  [/changed rows outside the test client/, 'test-client-reached-outside'],
+  [/^Refused:/, 'test-client-clash'],
+];
+
+export async function resetTestClientMode(pool, data, apply) {
+  const { passwordHash, billing } = validateTestClientReset(data);
+  return ownerTransaction(pool, apply, async (client) => {
+    try {
+      const out = await applyTestClientReset(client, { passwordHash, billing });
+      return { testClientReset: { staff: out.staff, clients: out.clients } };
+    } catch (error) {
+      if (error instanceof Refusal || typeof error?.code === 'string') throw error;
+      const match = RESET_REFUSALS.find(([pattern]) => pattern.test(error?.message || ''));
+      throw match ? new Refusal(match[1]) : error;
+    }
+  });
+}
+
 // Counts and fixed reasons only: a pg error's message and detail can carry row values.
 function safeError(error) {
   if (error instanceof Refusal) return { reason: error.message };
@@ -513,9 +745,20 @@ export async function runOwnerImport({ env, context, store, openPool, log = cons
             : mode === 'mcp-token' ? await registerMcpToken(pool, data, action === 'apply')
               : mode === 'mcp-token-revoke' ? await revokeMcpToken(pool, data, action === 'apply')
                 : mode === 'approver' ? await registerApprover(pool, data, action === 'apply')
+                  : mode === 'approver-link' ? await linkApprover(pool, data, action === 'apply')
                   : mode === 'staging-approver' ? await registerStagingApprover(pool, data, action === 'apply')
-                    : await moveTables(pool, data, action === 'apply');
+                    : mode === 'verify-test-account' ? await verifyTestAccount(pool, data, action === 'apply')
+                      : mode === 'staging-test-approver' ? await registerTestApprover(pool, data, action === 'apply')
+                        : mode === 'staging-test-approver-off' ? await removeTestApprover(pool, data, action === 'apply')
+                          : mode === 'identity-snapshot' ? await snapshotIdentities(pool, data, action === 'apply')
+                            : mode === 'test-client-reset' ? await resetTestClientMode(pool, data, action === 'apply')
+                              : await moveTables(pool, data, action === 'apply');
       } finally { await pool.end(); }
+      // the snapshot's rows go only to their own private blob, written before the result the runner waits for
+      if (mode === 'identity-snapshot') {
+        await store.setJSON(SNAPSHOT_KEY(hash), counts.snapshot);
+        counts = counts.counts;
+      }
       const at = new Date(now).toISOString();
       if (action === 'apply') Object.assign(ledger, { appliedAt: at, counts });
       else Object.assign(ledger, { dryRunAt: at, dryRunCounts: counts });

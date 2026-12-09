@@ -115,11 +115,18 @@ export function makeDeepDiveDocumentHandler({ pool = getPool, verify, store = ()
             FROM deep_dive_documents WHERE customer_id=app_customer_id() ORDER BY created_at DESC LIMIT 1000`);
           // Deliverables become client-readable only through the approved portal_documents version.
           const visible = rows.filter((row) => row.kind !== 'deliverable' && allowedDocument(snapshot, row));
-          return id ? visible.find((row) => row.id === id) || null : visible.map(({ blob_key, ...row }) => row);
+          if (!id) return visible.map(({ blob_key, ...row }) => row);
+          const row = visible.find((row) => row.id === id);
+          if (!row) return null;
+          // Opening a file GSAM shared is the hub's item view (GRE-2674): it is recorded only once the bytes are
+          // in hand, and in this transaction, so a failed read or commit records nothing.
+          const bytes = await store().get(row.blob_key, { type: 'arrayBuffer' });
+          if (bytes && row.kind === 'collected') await client.query('SELECT deep_dive_shared_item_viewed($1)', [row.id]);
+          return { ...row, bytes };
         });
         if (id) {
           if (!UUID.test(id) || !result) return json({ error: 'Document not found.' }, 404);
-          const bytes = await store().get(result.blob_key, { type: 'arrayBuffer' });
+          const { bytes } = result;
           if (!bytes) return json({ error: 'Document unavailable. Try again.' }, 503);
           return new Response(bytes, { headers: { ...HEADERS, 'content-type': 'application/octet-stream',
             'content-disposition': `attachment; filename="${downloadName(result.file_name)}"` } });
