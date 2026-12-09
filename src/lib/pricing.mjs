@@ -115,9 +115,34 @@ export function usdToGbpMinor(usdMinor, displayRate) {
   return Math.round((usdMinor / 100) / r) * 100;                     // whole-pound, back to minor units
 }
 
-// ---- formatting (GBP; minor units) ----
-export const fmtMoney = (minor, currency = 'GBP') =>
+/** The shop's currency setting (org_settings.shop_currency, 074): 'USD' sells the stored dollar prices as they are.
+ * Anything else, a missing or unreadable setting included, is 'GBP': today's behaviour, so nothing changes by accident. */
+export const shopCurrencyOf = (value) => (value === 'USD' ? 'USD' : 'GBP');
+
+/** A stored USD price in the shop's currency, minor units: USD as stored (no rate, no rounding), or GBP at the
+ * display rate (usdToGbpMinor). null for POA, a bad price, or a GBP shop without a usable rate. */
+export function toShopMinor(usdMinor, rate, currency = 'GBP') {
+  if (shopCurrencyOf(currency) === 'GBP') return usdToGbpMinor(usdMinor, rate);
+  if (usdMinor == null || usdMinor === '') return null;
+  const n = Number(usdMinor);
+  return Number.isSafeInteger(n) ? n : null;
+}
+
+// ---- formatting (GBP by default; minor units) ----
+export const fmtMoney = (minor, currency) =>
   minor == null ? 'POA'
-    : new Intl.NumberFormat('en-GB', { style: 'currency', currency }).format(minor / 100);
-export const fmtFrom = (minor, currency = 'GBP') =>
+    : new Intl.NumberFormat('en-GB', { style: 'currency', currency: currency || 'GBP' }).format(minor / 100);
+export const fmtFrom = (minor, currency) =>
   minor == null ? 'Price on application' : 'from ' + fmtMoney(minor, currency);
+// The invoice states the 20% rate only when VAT was charged; "VAT (20%) £0.00" is a false statement (GRE-7593).
+export const vatLabel = (vatMinor) => (vatMinor > 0 ? 'VAT (20%)' : 'VAT');
+
+/** schema.org Offer for a priced offering: the currency the shop shows (not the stored USD), and the from price
+ * when there is one. A POA offering keeps currency and availability only. */
+export function productOffer(item, url) {
+  const from = item?.from?.final != null ? item.from : item?.pricing;
+  const offer = { '@type': 'Offer', priceCurrency: from?.currency || item?.pricing?.currency || 'GBP', availability: 'https://schema.org/InStock' };
+  if (from?.final != null) offer.price = (from.final / 100).toFixed(2);
+  if (url) offer.url = url;
+  return offer;
+}

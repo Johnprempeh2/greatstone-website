@@ -3,6 +3,7 @@ import { getPool } from './lib/db.mjs';
 import { asStaff } from './lib/staff-store.mjs';
 import { buildLicenceEmail } from '../../src/lib/licence-email.mjs';
 import { activationInstructionsFor } from '../../src/lib/activation-match.mjs';
+import { SKIPPED_TEST_RECIPIENT, isTestRecipient } from './lib/shared/test-recipients.mjs';
 
 const HEADERS = { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' };
 const json = (body, status = 200) => new Response(JSON.stringify(body), { status, headers: HEADERS });
@@ -32,6 +33,7 @@ export function makeNotifyLicenceIssuedHandler({ env = process.env, pool = getPo
       if (result.missing) return json({ error: 'Order not found.' }, 404);
       if (!result.order.customer_email) return json({ sent: false, skipped: 'no customer email on the order' });
       if (!env.RESEND_API_KEY) return json({ sent: false, skipped: 'RESEND_API_KEY not set' });
+      if (isTestRecipient(result.order.customer_email)) return json({ sent: false, skipped: SKIPPED_TEST_RECIPIENT });
       const message = buildLicenceEmail({ items: result.items, orderRef: result.order.reference || '',
         accountUrl: String(env.APP_SITE_ORIGIN || 'https://greatstoneint.com').replace(/\/+$/, '') + '/#account' });
       const response = await fetchImpl('https://api.resend.com/emails', {

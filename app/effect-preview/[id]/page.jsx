@@ -2,7 +2,7 @@ import { notFound } from 'next/navigation';
 import { MOTION_EFFECTS } from '../../../next-proof/motion-contract.mjs';
 import EffectPreview from './EffectPreview.jsx';
 
-export const metadata = { robots: { index: false, follow: false } };
+export const metadata = { title: 'Effect preview | Greatstone Studio', robots: { index: false, follow: false } };
 
 export default async function EffectPreviewPage({ params }) {
   const { id } = await params;

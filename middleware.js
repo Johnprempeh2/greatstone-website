@@ -29,7 +29,8 @@ export function middleware(request) {
   } else {
     response.headers.set('Content-Security-Policy', publicFrameAncestors(process.env.GSAM_EDITOR_ORIGINS || undefined));
     response.headers.delete('X-Frame-Options');
-    for (const [name, value] of Object.entries(publicHeaders({ method: request.method, pathname, search: request.nextUrl.search })))
+    for (const [name, value] of Object.entries(publicHeaders({ method: request.method, pathname, search: request.nextUrl.search,
+      noindex: process.env.GSAM_SITE_NOINDEX === '1' })))
       response.headers.set(name, value);
   }
   return response;

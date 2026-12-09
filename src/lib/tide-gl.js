@@ -85,6 +85,14 @@ export function mountGreatstoneTide(container, opts) {
     return o;
   }
 
+  function softwareRenderer(gl) {
+    try {
+      const info = gl.getExtension('WEBGL_debug_renderer_info');
+      const name = String(info ? gl.getParameter(info.UNMASKED_RENDERER_WEBGL) : gl.getParameter(gl.RENDERER));
+      return /swiftshader|llvmpipe|softpipe|software/i.test(name);
+    } catch { return false; }
+  }
+
   function mount(container, opts) {
     const o = Object.assign({ prominence: 1, lime: 1, touchTarget: null, dpr: 2, speed: 1, rows: null, view: 'hero', swell: 1 }, opts || {});
     const val = v => Math.min(1, Math.max(0, typeof v === 'function' ? v() : v));
@@ -96,6 +104,9 @@ export function mountGreatstoneTide(container, opts) {
     canvas.style.cssText = 'position:absolute;inset:0;display:block;width:100%;height:100%;';
     const gl = canvas.getContext('webgl', { alpha: true, premultipliedAlpha: true, antialias: false, depth: true, powerPreference: 'low-power' });
     if (!gl || !gl.getExtension('OES_standard_derivatives')) return null;   /* the caller keeps the static rings */
+    /* Speed (3 Dec 2026): with no graphics chip the browser draws WebGL on the CPU (SwiftShader, llvmpipe), and the
+       tide then froze the page for seconds on every frame. Those devices keep the static rings too. */
+    if (softwareRenderer(gl)) { gl.getExtension('WEBGL_lose_context')?.loseContext(); return null; }
 
     function shader(type, src) {
       const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);

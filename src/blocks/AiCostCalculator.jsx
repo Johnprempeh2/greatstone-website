@@ -20,19 +20,19 @@ const COPY = LEAD_TOOL_COPY.calculator;
 const clampNum = (v, lo, hi) => { const n = Number(v); return Number.isFinite(n) ? Math.min(hi, Math.max(lo, n)) : lo; };
 const fmtInt = (n) => Math.round(n).toLocaleString('en-GB');
 
-// Module scope so its identity is stable across renders (an inline component remounts each keystroke and
-// the number input loses focus).
-function Field({ id, label, value, set, suffix, min, max, disabled }) {
+// Module scope so its identity is stable across renders. A slider (John, 30 Nov): the current value shows beside
+// the label and is read out with its unit; arrow keys, Page Up/Down, Home and End work natively.
+function Field({ id, label, value, set, suffix, min, max, step = 1, disabled }) {
+  const v = clampNum(value, min, max);
+  const shown = `${suffix?.before || ''}${fmtInt(v)}${suffix?.after ? ' ' + suffix.after : ''}`;
   return (
-    <label className="b-acc-field" htmlFor={id}>
-      <span className="b-acc-flabel">{label}</span>
-      <span className="b-acc-fwrap">
-        {suffix && suffix.before ? <span className="b-acc-affix" aria-hidden="true">{suffix.before}</span> : null}
-        <input id={id} className="b-acc-input" type="number" inputMode="numeric" min={min} max={max} disabled={disabled}
-          value={value} onChange={(e) => set(e.target.value)} onBlur={() => set(String(clampNum(value, min, max)))} />
-        {suffix && suffix.after ? <span className="b-acc-affix" aria-hidden="true">{suffix.after}</span> : null}
-      </span>
-    </label>
+    <div className="b-acc-field">
+      <label className="b-acc-flabel" htmlFor={id}>{label}</label>
+      <output className="b-acc-fval" htmlFor={id} aria-hidden="true">{shown}</output>
+      <input id={id} className="b-acc-range" type="range" min={min} max={max} step={step} disabled={disabled}
+        value={v} aria-valuetext={shown} onChange={(e) => set(Number(e.target.value))}
+        style={{ '--p': `${((v - min) / (max - min)) * 100}%` }} />
+    </div>
   );
 }
 
@@ -41,6 +41,7 @@ export function AiCostCalculator({
   defaultTeam = 12, defaultHours = 6, defaultCost = 32, weeksPerYear = 46, currency = '£',
   recoveryPct = 55, onTheTableLead, savingsLead, gateHeading, gateBody, nameLabel, companyLabel, emailLabel,
   dataNotice, submitLabel, sentNote, failNote, csvFooter, ctaLabel, ctaHref, footnote, formFields,
+  requestLabel, requestHref,
 }) {
   const ref = useReveal();
   const uid = useId();
@@ -121,9 +122,9 @@ export function AiCostCalculator({
         </div>
         <div className="b-acc-grid" data-reveal>
           <div className="b-acc-inputs">
-            <Field id={uid + 't'} label={teamLabel} value={team} set={setTeam} min={1} max={100000} disabled={unlocked || sendState === 'sending'} suffix={{ after: COPY.people }} />
-            <Field id={uid + 'h'} label={hoursLabel} value={hours} set={setHours} min={0} max={80} disabled={unlocked || sendState === 'sending'} suffix={{ after: COPY.hoursSuffix }} />
-            <Field id={uid + 'c'} label={costLabel} value={cost} set={setCost} min={0} max={100000} disabled={unlocked || sendState === 'sending'} suffix={{ before: currency, after: COPY.costSuffix }} />
+            <Field id={uid + 't'} label={teamLabel} value={team} set={setTeam} min={1} max={250} disabled={unlocked || sendState === 'sending'} suffix={{ after: COPY.people }} />
+            <Field id={uid + 'h'} label={hoursLabel} value={hours} set={setHours} min={0} max={40} disabled={unlocked || sendState === 'sending'} suffix={{ after: COPY.hoursSuffix }} />
+            <Field id={uid + 'c'} label={costLabel} value={cost} set={setCost} min={10} max={150} disabled={unlocked || sendState === 'sending'} suffix={{ before: currency, after: COPY.costSuffix }} />
           </div>
 
           <div className="b-acc-result">
@@ -132,7 +133,10 @@ export function AiCostCalculator({
             <div className="b-acc-rbig" aria-hidden="true"><b>{currency}{fmtInt(costYr)}</b> <span>{COPY.onTable}</span></div>
             <p className="gs-sr-only" role="status" aria-live="polite">{onTheTableLead} {currency}{fmtInt(costYr)} {COPY.year}, about {fmtInt(hoursYr)} {COPY.manualWork}</p>
 
-            {unlocked ? (
+            {requestLabel && !unlocked ? (
+              // John, 30 Nov: the calculator hands over to the section after it, which asks for the email.
+              <div className="b-acc-actions"><a className="b-cta b-acc-cta b-acc-request" {...resolveLink(requestHref)}>{requestLabel}<Arrow /></a></div>
+            ) : unlocked ? (
               <div className="b-acc-reveal">
                 <p className="b-acc-send-state" role="status" ref={resultStatusRef} tabIndex={-1}>{sendState === 'sent' ? sentNote : failNote.replace('{contact}', LEAD_TOOL_COPY.contactEmail)}</p>
                 <div className="b-acc-saving">
@@ -176,10 +180,24 @@ export const css = `
 .b-acc-grid{display:grid;grid-template-columns:1fr 1fr;gap:clamp(20px,3.4vw,44px);align-items:stretch}
 @media(max-width:760px){.b-acc-grid{grid-template-columns:1fr}}
 .b-acc-inputs{display:flex;flex-direction:column;gap:18px;justify-content:center}
-.b-acc-field{display:flex;flex-direction:column;gap:8px}
+.b-acc-field{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:4px 12px}
+.b-acc-field .b-acc-range{grid-column:1/-1}
 .b-acc-flabel{font-size:.78rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--gs-text-muted)}
 .b-acc-fwrap{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.03);border:1px solid var(--gs-border-soft);border-radius:12px;padding:4px 14px;transition:border-color .2s var(--gs-ease,ease)}
 .b-acc-fwrap:focus-within{border-color:var(--gs-accent-mid,rgba(200,255,0,.4));box-shadow:0 0 0 3px var(--gs-accent-dim,rgba(200,255,0,.12))}
+.b-acc-fval{font-size:1.3rem;font-weight:800;color:var(--gs-text);font-variant-numeric:tabular-nums}
+.b-acc-range{-webkit-appearance:none;appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;touch-action:pan-y}
+.b-acc-range::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:linear-gradient(90deg,var(--gs-accent) var(--p,50%),var(--gs-border-soft,rgba(255,255,255,.14)) var(--p,50%))}
+.b-acc-range::-moz-range-track{height:6px;border-radius:3px;background:var(--gs-border-soft,rgba(255,255,255,.14))}
+.b-acc-range::-moz-range-progress{height:6px;border-radius:3px;background:var(--gs-accent)}
+.b-acc-range::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-11px;border-radius:50%;background:var(--gs-accent);border:3px solid #0e1611;box-shadow:0 0 0 1px var(--gs-accent)}
+.b-acc-range::-moz-range-thumb{width:28px;height:28px;border-radius:50%;background:var(--gs-accent);border:3px solid #0e1611}
+.b-acc-range:focus-visible{outline:none}
+.b-acc-range:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 4px var(--gs-accent-mid,rgba(200,255,0,.4))}
+.b-acc-range:focus-visible::-moz-range-thumb{box-shadow:0 0 0 4px var(--gs-accent-mid,rgba(200,255,0,.4))}
+.b-acc-range:disabled{opacity:.55;cursor:default}
+.b-acc-request{width:100%;justify-content:center;text-align:center;white-space:normal;line-height:1.3;min-height:48px}
+@media(max-width:600px){.b-acc-range::-webkit-slider-thumb{width:32px;height:32px;margin-top:-13px}.b-acc-range::-moz-range-thumb{width:32px;height:32px}}
 .b-acc-input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--gs-text);font-family:'Montserrat',sans-serif;font-size:1.3rem;font-weight:800;padding:12px 0;font-variant-numeric:tabular-nums}
 .b-acc-input::-webkit-outer-spin-button,.b-acc-input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 .b-acc-input[type=number]{-moz-appearance:textfield}
@@ -252,12 +270,14 @@ export const puck = {
     ctaLabel: { type: 'text', label: 'CTA label' },
     ctaHref: { type: 'text', label: 'CTA link' },
     footnote: { type: 'textarea', label: 'Footnote', contentEditable: true },
+    requestLabel: { type: 'text', label: 'Request button (replaces the email gate)' },
+    requestHref: { type: 'text', label: 'Request button link' },
   },
   defaultProps: {
     anchorId: '',
     kicker: 'The money on the table',
     heading: 'How much could AI save you?',
-    intro: 'A rough, honest estimate. Set the numbers for your team, see what the manual work costs in a year, then how much of it AI could take back.',
+    intro: 'Enter three numbers for your team. See what manual work costs you each year, and a rough share AI could give back. A minute’s work to know if it is worth a closer look.',
     teamLabel: 'People affected',
     hoursLabel: 'Hours lost per person, per week',
     costLabel: 'Average hourly cost',

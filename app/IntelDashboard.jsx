@@ -5,10 +5,11 @@
 // a two-model compare and the news. It reads only the public snapshot (next-proof/intelligence-public.mjs).
 import { useId, useRef, useState } from 'react';
 import { vendorLogo } from '../next-proof/intelligence-public.mjs';
+import { CHECKS, byCapability, byReadiness, gaps, modelFor, specLine, sortNews, valuePick, fastestPick } from '../next-proof/intelligence-view.mjs';
 
 const TABS = [['overview', 'Overview'], ['leaderboards', 'Leaderboards'], ['compare', 'Compare'], ['news', 'News']];
 const BOARD_LABEL = { ai_systems: 'AI assistants', frontier_models: 'Frontier models', tools_agents: 'Tools and agents' };
-const SCORE_LABEL = { ai_systems: 'Score out of 100', frontier_models: 'Intelligence Index', tools_agents: 'Score out of 100' };
+const SCORE_LABEL = { frontier_models: 'Intelligence Index from Artificial Analysis, independent benchmark results' };
 const SPEC_LABEL = { speed: 'Speed (tokens a second)', context: 'Context window', priceIn: 'Input, $ per million tokens', priceOut: 'Output, $ per million tokens' };
 
 const day = (value, year = false) => {
@@ -94,8 +95,8 @@ function Podium({ view }) {
     <li className={`gi-step gi-step-${place}`} key={entry.name}>
       <Mark name={entry.maker || entry.name} domain={entry.domain} />
       <span className="gi-step-name">{entry.name}</span>
-      <span className="gi-step-maker">{entry.maker}</span>
       <span className="gi-step-score">{entry.score ?? 'n/a'}</span>
+      {entry.flagship ? <span className="gi-step-maker">{entry.flagship}</span> : null}
       <span className="gi-step-place" aria-label={`Place ${entry.rank}`}>#{entry.rank}</span>
     </li>
   ) : null;
@@ -123,10 +124,63 @@ function Board({ view, limit }) {
             <span className="gi-bar" aria-hidden="true"><span style={{ width: `${Math.max(2, ((entry.score ?? 0) / max) * 100)}%` }} /></span>
             <span className="gi-score">{entry.score ?? 'n/a'}</span>
             <Movement movement={entry.movement} />
-            {!limit && entry.verdict ? <p className="gi-row-note">{entry.verdict}</p> : null}
+            {!limit && (entry.summary || specLine(entry.specs)) ? <p className="gi-row-note">{[entry.summary, specLine(entry.specs) && `${specLine(entry.specs)}.`].filter(Boolean).join(' ')}</p> : null}
           </li>
         ))}
       </ol>
+    </section>
+  );
+}
+
+// The AI assistant and tool boards: a business readiness checklist. Five checks, each met, partly met or not met, so
+// they show as a checklist, never as a ranking out of 100 (equal totals made "100" look like first place, 6 Dec).
+function Dot({ level, label }) {
+  const word = ['Not met', 'Partly met', 'Met'][level];
+  return <span className={`gi-check is-${level}`} title={`${label}: ${word}`}><span aria-hidden="true" /><span className="gi-sr">{label}: {word}</span></span>;
+}
+
+function Readiness({ view, models, limit, compact }) {
+  const assistants = view.board === 'ai_systems';
+  const sorted = (assistants ? byCapability(view.entries, models) : byReadiness(view.entries)).filter((entry) => entry.checks || entry.review);
+  const rows = limit ? sorted.slice(0, limit) : sorted;
+  if (!rows.length) return null;
+  return (
+    <section className={`gi-card gi-ready${compact ? ' is-compact' : ''}`} aria-label={`${BOARD_LABEL[view.board]}, business readiness`}>
+      <div className="gi-board-head">
+        <h3>{BOARD_LABEL[view.board]}{compact ? ' for business' : ''}</h3>
+        <p>{assistants ? 'In order of the model each runs on, with five business readiness checks' : 'Five business readiness checks from each maker’s own documentation. Not a quality ranking'}</p>
+      </div>
+      <div className="gi-ready-key" aria-hidden="true"><span /><span />{CHECKS.map((check) => <span key={check.key}>{check.short}</span>)}</div>
+      <ol className="gi-ready-rows">
+        {rows.map((entry) => {
+          const model = assistants ? modelFor(entry, models) : null;
+          const missing = entry.checks ? gaps(entry.checks) : [];
+          return (
+            <li key={entry.name} className="gi-ready-row">
+              <Mark name={entry.maker || entry.name} domain={entry.domain} />
+              <span className="gi-row-name">
+                <Out href={entry.url}>{entry.name}</Out>
+                <small>{assistants ? (model ? `${model.flagship || model.name}, Index ${model.score}` : 'Runs on several makers’ models') : entry.maker}</small>
+              </span>
+              {entry.checks
+                ? <span className="gi-checks">{CHECKS.map((check, i) => <Dot key={check.key} level={entry.checks[i]} label={check.label} />)}</span>
+                : <span className="gi-checks gi-review">Being re-checked</span>}
+              {!compact ? <p className="gi-row-note">{entry.checks ? (entry.summary || (missing.length ? `${missing.join('. ')}.` : 'Meets all five checks.')) : 'Our last check relied on the wrong source, so its results are held back until it is checked again.'}</p> : null}
+            </li>
+          );
+        })}
+      </ol>
+    </section>
+  );
+}
+
+function HowWeScore() {
+  return (
+    <section className="gi-card gi-method" aria-label="How we score">
+      <h3>How we score</h3>
+      <p><b>Frontier models</b> are ranked on the Artificial Analysis Intelligence Index, an independent set of benchmark tests run on each maker’s strongest setting. Prices are list prices in US dollars per million tokens, and speed is measured output in tokens a second.</p>
+      <p><b>AI assistants and tools</b> are not ranked on quality. From each maker’s own documentation we check five things a business needs: {CHECKS.map((check) => check.question).join('; ')}. A full dot means met and a half dot means partly met. Assistants are listed in order of the model they run on.</p>
+      <p>Updated every morning from our analyst’s review of maker announcements, independent benchmarks and the news.</p>
     </section>
   );
 }
@@ -177,14 +231,16 @@ function NewsList({ items }) {
 
 function Overview({ data, open }) {
   const by = (board) => data.boards.find((view) => view.board === board);
-  const systems = by('ai_systems'); const models = by('frontier_models'); const tools = by('tools_agents');
+  const systems = by('ai_systems'); const models = by('frontier_models'); 
   const lead = data.news.find((item) => item.lead) ?? data.news[0];
-  const trending = data.news.filter((item) => item !== lead).slice(0, 5);
+  const trending = sortNews(data.news).filter((item) => item !== lead).slice(0, 5);
+  const value = models ? valuePick(models.entries) : null;
+  const fastest = models ? fastestPick(models.entries) : null;
   const stats = [
-    systems && { label: 'Top AI assistant', value: systems.entries[0].score ?? 'n/a', sub: systems.entries[0].name },
-    models && { label: 'Top model, Index', value: models.entries[0].score ?? 'n/a', sub: models.entries[0].flagship || models.entries[0].name },
-    tools && { label: 'Tools tracked', value: tools.entries.length, sub: 'Agents and builders' },
-    { label: 'Updates today', value: data.news.length, sub: 'In the briefing' },
+    models && { label: 'Strongest model, Index', value: models.entries[0].score ?? 'n/a', sub: models.entries[0].flagship || models.entries[0].name },
+    value && { label: 'Best value in the top five', value: `US$${value.specs.priceOut}`, sub: `${value.flagship || value.name}, output per million tokens` },
+    fastest && { label: 'Fastest in the top five', value: fastest.specs.speed, sub: `${fastest.flagship || fastest.name}, tokens a second` },
+    { label: 'In this briefing', value: data.news.length, sub: 'Stories from the last few days' },
   ].filter(Boolean);
   return (
     <div className="gi-stack">
@@ -211,17 +267,17 @@ function Overview({ data, open }) {
         </section>
       ) : null}
       <div className="gi-stats">{stats.map((stat) => <Stat key={stat.label} {...stat} />)}</div>
-      {systems ? (
+      {models && models.entries.length >= 3 ? (
         <section aria-label="The podium">
-          <SectionHead title={`Podium, ${BOARD_LABEL.ai_systems}`} action="Full leaderboards" onAction={() => open('leaderboards')} />
-          <Podium view={systems} />
+          <SectionHead title={`Podium, ${BOARD_LABEL.frontier_models}`} action="Full leaderboards" onAction={() => open('leaderboards')} />
+          <Podium view={models} />
         </section>
       ) : null}
       <div className="gi-two">
-        {models ? <Board view={models} limit={5} /> : null}
+        {systems ? <Readiness view={systems} models={models} limit={6} compact /> : null}
         {data.movers.length ? (
           <section className="gi-card gi-movers" aria-label="Movers">
-            <div className="gi-board-head"><h3>Movers</h3><p>What changed on the benchmarks</p></div>
+            <div className="gi-board-head"><h3>Movers</h3><p>Market moves behind this week’s news</p></div>
             <ul>{data.movers.map((item) => (
               <li key={item.name}>
                 <Mark name={item.name} domain={item.domain} />
@@ -231,6 +287,19 @@ function Overview({ data, open }) {
           </section>
         ) : null}
       </div>
+    </div>
+  );
+}
+
+function Leaderboards({ data }) {
+  const by = (board) => data.boards.find((view) => view.board === board);
+  const models = by('frontier_models'); const systems = by('ai_systems'); const tools = by('tools_agents');
+  return (
+    <div className="gi-boards">
+      {models ? <Board view={models} /> : null}
+      {systems ? <Readiness view={systems} models={models} /> : null}
+      {tools ? <Readiness view={tools} /> : null}
+      <HowWeScore />
     </div>
   );
 }
@@ -264,9 +333,9 @@ export default function IntelDashboard({ data, tab: initial = 'overview' }) {
       </div>
       <div role="tabpanel" id={`${base}-${tab}-panel`} aria-labelledby={`${base}-${tab}`} className="gi-panel">
         {tab === 'overview' ? <Overview data={data} open={open} /> : null}
-        {tab === 'leaderboards' ? <div className="gi-boards">{data.boards.map((view) => <Board key={view.board} view={view} />)}</div> : null}
+        {tab === 'leaderboards' ? <Leaderboards data={data} /> : null}
         {tab === 'compare' ? <Compare view={data.boards.find((view) => view.board === 'frontier_models')} /> : null}
-        {tab === 'news' ? <NewsList items={data.news} /> : null}
+        {tab === 'news' ? <NewsList items={sortNews(data.news)} /> : null}
       </div>
     </div>
   );
@@ -334,7 +403,7 @@ const css = `
 .gi-board-head h3{margin:0;font-size:20px;font-weight:800}
 .gi-board-head p{margin:4px 0 16px;color:var(--gi-mute);font-size:13px}
 .gi-rows{list-style:none;margin:0;padding:0}
-.gi-row{display:grid;grid-template-columns:24px 32px minmax(0,1.3fr) minmax(60px,1fr) 40px 52px;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--gi-line)}
+.gi-row{display:grid;grid-template-columns:30px 32px minmax(0,1.3fr) minmax(60px,1fr) 40px 52px;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--gi-line)}
 .gi-rank{color:var(--gi-mute);font-size:13px;font-weight:800;font-variant-numeric:tabular-nums}
 .gi-row-name{display:grid;min-width:0;font-weight:700}
 .gi-row-name small{color:var(--gi-mute);font-weight:500;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -371,13 +440,32 @@ const css = `
 .gi-news-body{display:grid;align-content:start;gap:10px;padding:20px 24px 24px}
 .gi-news-card h4{margin:0;font-size:18px;font-weight:800;line-height:1.3}
 .gi-news-card p:not(.gi-meta){margin:0;color:#c4c8c1;line-height:1.55;font-size:15px}
+.gi-ready{padding:24px}
+.gi-ready-key,.gi-ready-row{display:grid;grid-template-columns:32px minmax(0,1fr) repeat(5,64px);align-items:center;gap:12px}
+.gi-ready-key{padding:0 0 8px;color:var(--gi-mute);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;text-align:center}
+.gi-ready-rows{list-style:none;margin:0;padding:0}
+.gi-ready-row{padding:10px 0;border-top:1px solid var(--gi-line)}
+.gi-checks{display:contents}
+.gi-check{display:grid;place-items:center}
+.gi-check>span[aria-hidden]{width:14px;height:14px;border-radius:50%;border:2px solid rgba(255,255,255,.28)}
+.gi-check.is-2>span[aria-hidden]{background:var(--gi-lime);border-color:var(--gi-lime)}
+.gi-check.is-1>span[aria-hidden]{border-color:var(--gi-lime);background:linear-gradient(90deg,var(--gi-lime) 50%,transparent 50%)}
+.gi-review{display:block;grid-column:3/-1;color:#ffcf7a;font-size:13px;font-weight:700;text-align:center}
+.gi-ready-row .gi-row-note{grid-column:2/-1}
+.gi-ready.is-compact .gi-ready-key,.gi-ready.is-compact .gi-ready-row{grid-template-columns:32px minmax(0,1fr) repeat(5,46px);gap:6px}
+.gi-ready.is-compact .gi-ready-key{font-size:9px;letter-spacing:0}
+.gi-method{padding:24px 28px;display:grid;gap:10px}
+.gi-method h3{margin:0;font-size:20px;font-weight:800}
+.gi-method p{margin:0;color:#c4c8c1;line-height:1.6;font-size:15px;max-width:90ch}
+.gi-method b{color:var(--gi-ink)}
 .gi-empty{margin:0;padding:32px;color:var(--gi-mute)}
 @media (max-width:960px){.gi-lead-grid,.gi-two{grid-template-columns:1fr}.gi-stats{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:600px){
+  .gi-ready{padding:18px}.gi-ready-key,.gi-ready-row,.gi-ready.is-compact .gi-ready-key,.gi-ready.is-compact .gi-ready-row{grid-template-columns:28px minmax(0,1fr) repeat(5,26px);gap:6px}.gi-ready-key{font-size:8px;letter-spacing:0}.gi-check>span[aria-hidden]{width:12px;height:12px}
   .gi-bar-top{margin-bottom:20px}.gi-tabs{display:grid;grid-template-columns:repeat(4,auto);width:100%}.gi .gi-tab{padding:0 6px;font-size:13px}.gi-lead-body{padding:20px 22px 24px}.gi-lead-img{aspect-ratio:16/9}.gi-trend{grid-template-columns:60px minmax(0,1fr)}.gi-trend-img{width:60px;height:60px}.gi-stat{padding:16px}.gi-stat-value{font-size:28px}
   .gi-podium{gap:8px}.gi-step{padding:18px 8px}.gi-step-name{font-size:15px}.gi-step-score{font-size:28px}
   .gi-step-1{min-height:210px}.gi-step-2{min-height:180px}.gi-step-3{min-height:160px}
-  .gi-row{grid-template-columns:20px 28px minmax(0,1fr) 36px 40px;gap:8px}.gi-row .gi-bar{display:none}.gi-row .gi-mark{width:28px;height:28px}
+  .gi-row{grid-template-columns:26px 28px minmax(0,1fr) 36px 40px;gap:8px}.gi-row .gi-bar{display:none}.gi-row .gi-mark{width:28px;height:28px}
   .gi-row-note{grid-column:1/-1}
   .gi-pickers{grid-template-columns:1fr 1fr}.gi-table th,.gi-table td{padding:12px}
   .gi-news{grid-template-columns:1fr}

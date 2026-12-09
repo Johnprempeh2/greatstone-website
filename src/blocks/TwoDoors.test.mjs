@@ -95,7 +95,7 @@ test('tablet doors use tap to open rather than hover or focus', async () => {
   }
 });
 
-test('tools carousel scrolls to a card and follows trackpad position', async () => {
+test('tools carousel is the looping site carousel', async () => {
   const dom = new Window({ url: 'http://localhost/' });
   const previous = { window: globalThis.window, document: globalThis.document, navigator: globalThis.navigator, act: globalThis.IS_REACT_ACT_ENVIRONMENT };
   globalThis.window = dom;
@@ -112,17 +112,19 @@ test('tools carousel scrolls to a card and follows trackpad position', async () 
         React.createElement(TwoDoorsTools, { toolsKicker: 'Tools', tools: [{ name: 'One' }, { name: 'Two' }, { name: 'Three' }] }),
         React.createElement(TwoDoorsClose, { closeHeading: 'Talk' }),
         React.createElement(TwoDoorsBottom, { bottomHeading: 'Choose' }))));
+      // The cards are the site carousel (app/html-behaviours.test.mjs proves the loop): three real slides,
+      // with inert copies either side of them so it never meets an end.
       const slide = document.querySelector('.td-slide');
-      const cards = [...slide.children];
-      assert.equal(cards.length, 3);
-      cards.forEach((card, i) => Object.defineProperty(card, 'offsetLeft', { value: i * 500 }));
-      let scrollRequest;
-      slide.scrollTo = (request) => { scrollRequest = request; };
+      assert.equal(slide.closest('[data-behaviour="carousel"]').getAttribute('aria-label'), 'Tools');
+      assert.equal(slide.querySelectorAll('[role="group"]:not([data-carousel-clone])').length, 3);
+      const copies = [...slide.querySelectorAll('[data-carousel-clone]')];
+      assert.equal(copies.length, 4);
+      assert.ok(copies.every((copy) => copy.hasAttribute('inert') && copy.getAttribute('aria-hidden') === 'true'));
+      assert.equal(document.querySelector('[aria-label="Show Tools 1"]').getAttribute('aria-current'), 'true');
       await act(async () => document.querySelector('[aria-label="Next Tools"]').click());
-      assert.deepEqual(scrollRequest, { left: 500, behavior: 'smooth' });
-      slide.scrollLeft = 500;
-      await act(async () => slide.dispatchEvent(new dom.Event('scroll', { bubbles: true })));
       assert.equal(document.querySelector('[aria-label="Show Tools 2"]').getAttribute('aria-current'), 'true');
+      await act(async () => { document.querySelector('[aria-label="Previous Tools"]').click(); document.querySelector('[aria-label="Previous Tools"]').click(); });
+      assert.equal(document.querySelector('[aria-label="Show Tools 3"]').getAttribute('aria-current'), 'true', 'previous from the first wraps to the last');
       assert.equal(document.querySelectorAll('.td-segment').length, 3);
     } finally {
       await act(async () => root.unmount());
@@ -136,7 +138,8 @@ test('tools carousel scrolls to a card and follows trackpad position', async () 
   }
 });
 
-test('placeholder case studies stay hidden without the review flag', async () => {
+// GRE-6331 (John, 26 Nov): placeholders show to visitors, badged, until verified cases exist; showPlaceholders turns them off.
+test('placeholder case studies show, marked, until verified cases exist; showPlaceholders false hides them', async () => {
   const dom = new Window({ url: 'http://localhost/' });
   const previous = { window: globalThis.window, document: globalThis.document, navigator: globalThis.navigator, act: globalThis.IS_REACT_ACT_ENVIRONMENT };
   globalThis.window = dom;
@@ -149,10 +152,16 @@ test('placeholder case studies stay hidden without the review flag', async () =>
     const { TwoDoorsProof } = await vite.ssrLoadModule('/src/blocks/TwoDoors.jsx');
     const root = createRoot(document.body.appendChild(document.createElement('div')));
     try {
-      await act(async () => root.render(React.createElement(TwoDoorsProof, {
+      const props = {
         proofKicker: 'Case studies', proofHeading: 'Work we will show here', draftBadge: 'PLACEHOLDER',
         draftCaseLine: 'No result is claimed here.', draftItems: [{ headline: 'Case study placeholder 01' }, { headline: 'Case study placeholder 02' }],
-      })));
+      };
+      await act(async () => root.render(React.createElement(TwoDoorsProof, props)));
+      assert.equal(document.querySelectorAll(':not([data-carousel-clone]) > .td-case-draft').length, 2, 'two placeholders, besides the loop\'s inert copies');
+      assert.equal(document.querySelectorAll('.td-draft-badge')[0].textContent, 'PLACEHOLDER');
+      assert.equal(document.querySelectorAll('.td-proof-pending').length, 0);
+      assert.equal(document.querySelectorAll('.td-carousel [aria-roledescription="slide"]:not([data-carousel-clone])').length, 2);
+      await act(async () => root.render(React.createElement(TwoDoorsProof, { ...props, showPlaceholders: false })));
       assert.equal(document.querySelectorAll('.td-case-draft').length, 0);
       assert.equal(document.querySelectorAll('.td-proof-pending').length, 1);
       assert.equal(document.querySelectorAll('.td-carousel').length, 0);
@@ -166,26 +175,28 @@ test('placeholder case studies stay hidden without the review flag', async () =>
   }
 });
 
-test('story: client logos are the site carousel, four dark tiles to a slide', async () => {
+test('story: client logos are one row of dark tiles that flows without end (GRE-5823)', async () => {
   const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
   try {
-    const { TwoDoorsStory } = await vite.ssrLoadModule('/src/blocks/TwoDoors.jsx');
+    const { TwoDoorsStory, publicClientMarks } = await vite.ssrLoadModule('/src/blocks/TwoDoors.jsx');
     const { renderToStaticMarkup } = await import('react-dom/server');
     const dom = new Window();
     dom.document.body.innerHTML = renderToStaticMarkup(React.createElement(TwoDoorsStory, { tide: false }));
-    const carousel = dom.document.querySelector('[data-behaviour="carousel"]');
-    assert.equal(carousel.getAttribute('data-autoplay'), '6000');
-    assert.equal(carousel.getAttribute('aria-roledescription'), 'carousel');
-    assert.equal(carousel.getAttribute('aria-label'), 'Clients');
-    const slides = [...carousel.querySelectorAll('[data-carousel-track] > [role="group"]')];
-    assert.equal(carousel.querySelectorAll('[role="group"] li').length, 0, 'a group slide holds no orphan list items (axe listitem)');
-    assert.deepEqual(slides.map((slide) => slide.querySelectorAll('img').length), [4, 4, 3]);
-    assert.ok([...carousel.querySelectorAll('img')].every((img) => img.getAttribute('src').startsWith('/assets/two-doors/clients/light/') && img.getAttribute('alt')));
-    assert.equal(carousel.querySelectorAll('[data-carousel-dot]').length, 3);
-    assert.ok(carousel.querySelector('[data-carousel-prev]').getAttribute('aria-label'));
-    assert.ok(carousel.querySelector('[data-carousel-next]').getAttribute('aria-label'));
-    assert.equal(carousel.querySelector('[data-carousel-pause]').getAttribute('aria-pressed'), 'false');
-    assert.equal(dom.document.querySelector('.td-public-clients-grid'), null, 'the old grid is gone');
+    const marquee = dom.document.querySelector('[data-behaviour="marquee"]');
+    assert.equal(marquee.getAttribute('aria-label'), 'Clients');
+    assert.equal(dom.document.querySelector('.td-public-clients [data-behaviour="carousel"], .td-public-clients[data-behaviour="carousel"]'), null, 'no slides of four any more');
+    const rows = [...marquee.querySelectorAll('[data-marquee-track] > .td-clients-row')];
+    assert.equal(rows.length, 2, 'the marks once, then one copy so the loop has no seam');
+    assert.deepEqual(rows.map((row) => row.querySelectorAll('img').length), [publicClientMarks.length, publicClientMarks.length]);
+    assert.equal(rows[0].hasAttribute('aria-hidden'), false);
+    assert.equal(rows[1].getAttribute('aria-hidden'), 'true', 'a screen reader meets each client once');
+    assert.ok([...rows[0].querySelectorAll('img')].every((img) => img.getAttribute('src').startsWith('/assets/two-doors/clients/light/') && img.getAttribute('alt')));
+    assert.ok([...rows[1].querySelectorAll('img')].every((img) => img.getAttribute('alt') === ''), 'the copy is decorative');
+    assert.equal(marquee.querySelectorAll('li').length, 0, 'no orphan list items (axe listitem)');
+    assert.equal(marquee.querySelectorAll('[data-carousel-dot],[data-carousel-prev],[data-carousel-next]').length, 0, 'no stepping controls: the row flows');
+    assert.equal(marquee.querySelector('[data-carousel-pause]').getAttribute('aria-pressed'), 'false');
+    assert.equal(marquee.querySelector('.td-clients-viewport').getAttribute('tabindex'), '0', 'focus holds the row for keyboard visitors');
+    assert.equal(dom.document.querySelector('.td-clients-slide'), null, 'the old slides are gone');
   } finally {
     await vite.close();
   }

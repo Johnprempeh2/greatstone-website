@@ -75,6 +75,31 @@ async function interviewPage({ db, sys, ctx, caller, args, env }) {
 }
 
 /**
+ * GRE-2618: the client hub home's interview card. Read only: it claims no invitation and redirects nowhere; the
+ * card's link goes to #portal/interview, whose loader claims and routes. Shown only for an open round (ctx is
+ * resolved on active rounds only, and an unclaimed invitation counts only on an active round). A declined person
+ * sees no card. The same typed interview runs whether voice is on or off, so the card never mentions voice.
+ */
+async function hubCard({ db, sys, ctx, caller }) {
+  if (!ctx) {
+    if (!caller?.email || !sys) return { state: null };
+    const { data: open } = await db.from('employee').select('engagement_id').is('user_id', null)
+      .ilike('email', escapeIlike(caller.email)).limit(2);
+    if (!open || open.length !== 1) return { state: null };
+    const { data: eng } = await sys.from('engagement').select('status').eq('id', open[0].engagement_id).maybeSingle();
+    return { state: eng?.status === 'active' ? 'start' : null };
+  }
+  if (ctx.employee.status === 'declined') return { state: null };
+  if (ctx.employee.status === 'completed') return { state: 'done' };
+  if (ctx.employee.status === 'started') {
+    const { data: open } = await db.from('session').select('id').eq('employee_id', ctx.employee.id)
+      .is('ended_at', null).eq('resumable', true).limit(1);
+    if (open && open.length > 0) return { state: 'resume' };
+  }
+  return { state: 'start' };
+}
+
+/**
  * GRE-4303: the round's values for the full privacy notice (#privacy/interviews). Read only: unlike the welcome
  * screen it claims no invitation and redirects nowhere, so the notice opens from any screen. No round → no values.
  */
@@ -390,6 +415,7 @@ async function submitCorrection({ db, sys, ctx, args, log }) {
 
 export const OPS = {
   'interview-page': interviewPage,
+  'hub-card': hubCard,
   'notice-page': noticePage,
   'session-page': sessionPage,
   'signoff-page': signOffPage,

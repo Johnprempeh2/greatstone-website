@@ -5,7 +5,8 @@
 //                                          snapshot the database, set OWNER_IMPORT_SITE and OWNER_IMPORT_UNTIL
 //                                          (at most 60 minutes). Netlify bakes env values into a deploy, so deploy
 //                                          and publish the site next.
-//   submit --site <name> --mode identities|tables|proof|mcp-token|mcp-token-revoke|approver|staging-approver|verify-test-account|staging-test-approver|staging-test-approver-off --action dry-run|apply --input <file.json>
+//   submit --site <name> --mode identities|tables|proof|mcp-token|mcp-token-revoke|approver|staging-approver|verify-test-account|staging-test-approver|staging-test-approver-off|identity-snapshot|test-client-reset --action dry-run|apply --input <file.json>
+//          [--out <path in GSAM_RUN_SCRATCH_DIR>]
 //                                          write the payload, then wait for the scheduled tick's result (every
 //                                          five minutes; Netlify picks the minute) until the window ends. If no tick
 //                                          ran, it removes the payload: nothing was applied. A table apply is
@@ -18,10 +19,16 @@
 // staging-approver takes { "gsamActor": "user:<GSAM user id>", "label": "John" } on a staging site (GRE-4081).
 // verify-test-account and staging-test-approver-off take { "email": "staging-audit+<n>@example.com" };
 // staging-test-approver takes that email and a label (GRE-2621). All three run on gre3833 only.
+// identity-snapshot takes { "ticket": "GRE-<n>" } with --action dry-run and --out (GRE-7124, gre3833 only): the
+// function's rows are written to --out (mode 0600, never overwritten) and their blob is deleted at once.
+// test-client-reset (GRE-7002, gre3833; greatstone-home from GRE-7595): run `npm run test-client:reset -- --target staging`
+// (GRE-7594), which makes the payload and runs prepare, deploy, dry run, apply and clear in order. On live, John's Deploy
+// sits between `--target live --phase prepare` and `--target live --phase apply` (scripts/reset-test-client-run.mjs).
 //
 // Order: prepare, deploy, submit dry-run, submit apply, clear. A window that ends unused leaves the function inert;
 // run clear, then prepare and deploy again.
-import { readFileSync } from 'node:fs';
+import { readFileSync, realpathSync, writeFileSync } from 'node:fs';
+import { resolve, sep } from 'node:path';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { parseArgs } from 'node:util';
 import { getStore } from '@netlify/blobs';
@@ -31,7 +38,8 @@ import { claimProofHash, clearProofRecords } from './owner-proof-state.mjs';
 import {
   SITES, STORE, MAX_WINDOW_MS, TABLES, buildTablesData, payloadHash, recountTables, targetColumns, validateProof,
   validateMcpToken, validateMcpTokenRevoke, validateApprover, validateStagingApprover,
-  validateTestAccount, validateTestApprover, validateTestApproverOff,
+  validateTestAccount, validateTestApprover, validateTestApproverOff, validateIdentitySnapshot, validateTestClientReset,
+  SNAPSHOT_KEY,
 } from '../netlify/functions/lib/owner-import.mjs';
 
 const API = 'https://api.netlify.com/api/v1';
@@ -41,7 +49,17 @@ const VALIDATORS = Object.freeze({
   'mcp-token': validateMcpToken, 'mcp-token-revoke': validateMcpTokenRevoke, approver: validateApprover,
   'staging-approver': validateStagingApprover, 'verify-test-account': validateTestAccount,
   'staging-test-approver': validateTestApprover, 'staging-test-approver-off': validateTestApproverOff,
+  'identity-snapshot': validateIdentitySnapshot, 'test-client-reset': validateTestClientReset,
 });
+
+// The snapshot file goes only into run scratch, so GSAM removes it with the run if nothing else does.
+function scratchOut(value) {
+  if (!process.env.GSAM_RUN_SCRATCH_DIR) throw new Error('GSAM_RUN_SCRATCH_DIR is required for identity-snapshot');
+  const root = realpathSync(process.env.GSAM_RUN_SCRATCH_DIR);
+  const path = resolve(value || '');
+  if (!path.startsWith(root + sep)) throw new Error('--out must be inside run scratch');
+  return path;
+}
 
 async function netlify(method, path, body) {
   const response = await fetch(`${API}${path}`, {
@@ -96,7 +114,7 @@ async function readonlyColumns(site) {
   return { client, columns: await targetColumns(client) };
 }
 
-async function submit(site, mode, action, input) {
+async function submit(site, mode, action, input, out) {
   const state = await site.store.get('runner/state', { type: 'json' });
   if (!state?.until || Date.parse(state.until) <= Date.now()) throw new Error('No open window; run prepare and deploy first');
   if (state.proofHash && mode !== 'proof') throw new Error('This window is reserved for its prepared proof payload');
@@ -123,6 +141,8 @@ async function submit(site, mode, action, input) {
     catch (error) { throw new Error(`Payload refused: ${error.message}`); } // fixed reasons only, never a value
   } else throw new Error(`--mode must be identities, tables, proof or ${Object.keys(VALIDATORS).join(', ')}`);
   if (action !== 'dry-run' && action !== 'apply') throw new Error('--action must be dry-run or apply');
+  const outPath = mode === 'identity-snapshot' ? scratchOut(out) : undefined;
+  if (outPath && action !== 'dry-run') throw new Error('identity-snapshot is read-only: use --action dry-run');
 
   try {
     const hash = payloadHash(mode, data);
@@ -145,6 +165,15 @@ async function submit(site, mode, action, input) {
       return;
     }
     if (mode === 'proof') await site.store.delete(`results/${hash}/${action}`);
+    if (outPath) {
+      const snapshot = await site.store.get(SNAPSHOT_KEY(hash), { type: 'json' });
+      await site.store.delete(SNAPSHOT_KEY(hash));
+      if (result.status === 'dry-run-ok') {
+        if (!snapshot) throw new Error('The snapshot blob is missing');
+        writeFileSync(outPath, JSON.stringify(snapshot, null, 1), { mode: 0o600, flag: 'wx' });
+        console.log('Snapshot written to --out; its blob is deleted.');
+      }
+    }
     console.log(JSON.stringify({ status: result.status, reason: result.reason, code: result.code, counts: result.counts }, null, 1));
     if (result.status === 'failed') process.exitCode = 1;
     // A no-op wrote nothing now; its counts are the earlier apply's. Never report it as a success (GRE-2567 H6).
@@ -168,6 +197,8 @@ async function clear(site) {
   await site.store.delete('payload');
   const latest = await site.store.get('results/latest', { type: 'json' });
   await clearProofRecords(site.store, state);
+  const { blobs = [] } = await site.store.list({ prefix: 'snapshot/' });
+  for (const { key } of blobs) await site.store.delete(key);
   await site.store.delete('runner/state');
   console.log('Settings, payload and run state removed. The last deploy keeps the old window value, which has ended or will.');
   if (latest) console.log(`Last result: ${latest.status} ${latest.reason || ''} at ${latest.at}`);
@@ -176,11 +207,11 @@ async function clear(site) {
 const { positionals: [command], values } = parseArgs({
   allowPositionals: true,
   options: { site: { type: 'string' }, minutes: { type: 'string', default: '45' }, mode: { type: 'string' },
-    action: { type: 'string' }, input: { type: 'string' } },
+    action: { type: 'string' }, input: { type: 'string' }, out: { type: 'string' } },
 });
 if (!process.env.NETLIFY_AUTH_TOKEN) throw new Error('NETLIFY_AUTH_TOKEN is required');
 const site = await target(values.site);
 if (command === 'prepare') await prepare(site, Number(values.minutes), values.mode, values.input);
-else if (command === 'submit') await submit(site, values.mode, values.action, values.input);
+else if (command === 'submit') await submit(site, values.mode, values.action, values.input, values.out);
 else if (command === 'clear') await clear(site);
 else throw new Error('Usage: prepare | submit | clear (see the header of this file)');

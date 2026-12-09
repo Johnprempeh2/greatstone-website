@@ -20,7 +20,7 @@ test('GSAM header pages nest under their tab; Transformation Services is its own
   assert.deepEqual(nav[0].children.map((item) => item.label), ['DX Consultancy', 'How we help', 'Industries']);
   const ts = nav[1];
   assert.equal(ts.children.length, 9);
-  assert.deepEqual(ts.children[0], { id: 'ts-overview', label: 'The full transformation', visible: true, subtext: 'Every step, planned together', target: { kind: 'page', pageId: 'ts' } });
+  assert.deepEqual(ts.children[0], { id: 'ts-overview', label: 'All transformation services', visible: true, subtext: 'See every category', target: { kind: 'page', pageId: 'ts' } });
   assert.equal(ts.children[1].target.href, '/consultancy/transformation-services#websites');
   assert.equal(nav[3].children, undefined);
 });

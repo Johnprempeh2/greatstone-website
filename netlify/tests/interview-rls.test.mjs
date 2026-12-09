@@ -651,11 +651,22 @@ test('an invited person who opens the portal directly claims the one open invita
       ('${E2}', 'Jo', 'jo@a.test'), ('${E3}', 'Jo', 'jo@a.test');`);
   const page = (caller) => runPortalOp('interview-page', { db: interviewDb(caller, { pool }), sys: interviewDb('system', { pool }), caller,
     env: { voice: false } });
+  const card = (caller) => runPortalOp('hub-card', { db: interviewDb(caller, { pool }), sys: interviewDb('system', { pool }), caller });
   const ivy = { id: 'ba-user-ivy', email: 'ivy@a.test', name: 'Ivy' };
+  // GRE-2618: the hub card sees the open invitation without claiming it
+  assert.deepEqual(await card(ivy), { state: 'start' });
+  assert.equal(sql(`SELECT count(*) FROM interview.employee WHERE engagement_id = '${E1}' AND user_id IS NOT NULL`), '0');
   assert.equal((await page(ivy)).screen, 'welcome');
+  assert.deepEqual(await card(ivy), { state: 'start' });
   assert.equal(sql(`SELECT user_id FROM interview.employee WHERE engagement_id = '${E1}'`), ivy.id);
   const jo = { id: 'ba-user-jo', email: 'jo@a.test', name: 'Jo' };
+  assert.deepEqual(await card(jo), { state: null });
   assert.equal((await page(jo)).screen, 'no-match');
+  const E4 = id('e1', 11);
+  sql(`SET search_path TO interview, public;
+    INSERT INTO engagement (id, customer_id, org_id, client_name, seat_total, status) VALUES ('${E4}', '${CB}', '${ORG}', 'Closed round', 5, 'closed');
+    INSERT INTO employee (engagement_id, name, email) VALUES ('${E4}', 'Kit', 'kit@a.test');`);
+  assert.deepEqual(await card({ id: 'ba-user-kit', email: 'kit@a.test', name: 'Kit' }), { state: null }, 'no card for a closed round');
   assert.equal(sql(`SELECT count(*) FROM interview.employee WHERE email = 'jo@a.test' AND user_id IS NOT NULL`), '0');
 });
 

@@ -2,10 +2,17 @@ import { spawnSync, spawn } from 'node:child_process';
 import { mkdir, mkdtemp, readFile, writeFile, rm } from 'node:fs/promises';
 import { hostname, tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
 import { createHash, randomUUID } from 'node:crypto';
 import { SITE_CONTRACT } from '../next-proof/site-contract.mjs';
 import { readGsamRelease } from '../next-proof/gsam-release.mjs';
 import provenRelease from '../next-proof/data/release.json' with { type: 'json' };
+import { expectRunAction, verifyTicket } from './deploy-ticket.mjs';
+import { STAGING_ROBOTS_TAG } from '../next-proof/public-headers.mjs';
+import { insightsAge } from './insights-age.mjs';
+
+// The build flag that keeps a staging upload out of search engines (GRE-7227).
+export const NOINDEX_FLAG = 'GSAM_SITE_NOINDEX';
 
 const sites = new Map([
   ['greatstone-home', '3b1e97e6-e184-4251-badd-deed532be3ab'],
@@ -16,8 +23,10 @@ const sites = new Map([
 // staging site since GRE-4202. Staging holds the edits (John, 7 Nov): every merge to main goes there with no
 // card (deploy:staging) on its own Netlify Database. Since the Next cutover decision (7 Nov) it holds the Next
 // build, the site greatstoneint.com moves to, so its upload is the prepared Next copy of the commit.
-// "Deploy these changes" promotes its commit.
-const stagingSites = new Set(['gre1795-website-db-staging', 'gre3833-next-db-staging']);
+// John's Deploy in GSAM promotes its commit (deploy-production.yml, with a GSAM ticket).
+// gre1795 is retired (GRE-4202) and out of the train (12 Nov), so it is no longer a staging site. It stays in
+// `sites` only as the card-gated upload the tests exercise; any upload to it still needs John's card.
+const stagingSites = new Set(['gre3833-next-db-staging']);
 const stagingSite = 'gre3833-next-db-staging';
 // The public site runs the same Next build as staging (Next cutover step 4, through John's Deploy card).
 const nextSites = new Set([stagingSite, 'greatstone-home']);
@@ -36,7 +45,7 @@ const johnId = 'UGJwnXKO0P0yBvVh4krv4LH3EThDwrRP';
 const [mode, site, prNumber] = process.argv.slice(2);
 // A config refresh re-uploads to production, so it shares production's marker and lock.
 // A rehearsal runs the public promote on staging, so it shares staging's marker and lock.
-const channel = mode === 'refresh' ? 'prod' : mode === 'rehearse' ? 'staging' : mode;
+const channel = mode === 'refresh' || mode === 'rollback' ? 'prod' : mode === 'rehearse' ? 'staging' : mode;
 const issueId = process.env.GSAM_TASK_ID;
 const token = process.env.NETLIFY_AUTH_TOKEN;
 const base = process.env.GSAM_API_URL?.replace(/\/?api\/?$/, '').replace(/\/$/, '');
@@ -63,7 +72,7 @@ function onlyNonSiteFiles(files) {
 // A later main still counts as approved when nothing between the two commits touches
 // migrations, functions, server routes, auth, secrets, dependencies, build config or
 // these scripts. Anything that matches here needs a card for the exact commit.
-function protectedFile(file) {
+export function protectedFile(file) {
   return /^(?:netlify|supabase|scripts|\.github)\//.test(file) || /(?:^|\/)netlify[^/]*\.toml$/.test(file) ||
     /^(?:middleware\.[cm]?[jt]s|package(?:-lock)?\.json|next\.config\.[cm]?[jt]s|vite\.config\.[cm]?js|public\/_headers)$/.test(file) ||
     /(?:^|\/)\.env/.test(file) || /\.sql$/.test(file) ||
@@ -80,20 +89,18 @@ async function comments() {
   return json(`${base}/api/issues/${issueId}/comments`, process.env.GSAM_API_KEY);
 }
 
-// The weekly release card (GRE-2641) uses the `weekly-release` key. It covers staging like a
-// staging card does, and it is the only card that can authorise the public site, for its exact SHA.
-async function stagingCardApproved(sha, exact = false, mustName = null) {
+// Staging cards (and the old weekly release card, GRE-2641) cover a staging site's prod-mode upload and a config
+// refresh. No card reaches the public site any more: it moves only with a GSAM deploy ticket (11 Nov).
+async function stagingCardApproved(sha, exact = false) {
   if (!base || !process.env.GSAM_API_KEY || !issueId) throw new Error('GSAM task credentials are required');
   const cards = await json(`${base}/api/issues/${issueId}/interactions`, process.env.GSAM_API_KEY);
-  const kinds = site === 'greatstone-home' ? 'weekly-release' : 'staging-deploy|weekly-release';
-  const key = new RegExp(`^confirmation:GRE-\\d+:(?:${kinds}):([0-9a-f]{40})(?::v[1-9]\\d*)?$`);
+  const key = new RegExp(`^confirmation:GRE-\\d+:(?:staging-deploy|weekly-release):([0-9a-f]{40})(?::v[1-9]\\d*)?$`);
   for (const card of cards) {
     const approvedSha = key.exec(card.idempotencyKey || '')?.[1];
     if (card.kind !== 'request_confirmation' || card.status !== 'accepted' ||
         card.requestedResolverPolicy !== 'human_only' || card.effectiveResolverPolicy !== 'human_only' ||
         !card.resolvedByUserId || card.resolvedByAgentId || !approvedSha ||
-        !card.payload?.detailsMarkdown?.includes(`Approve production deploy: ${site} ${approvedSha}`) ||
-        (mustName && !card.payload.detailsMarkdown.includes(mustName))) continue;
+        !card.payload?.detailsMarkdown?.includes(`Approve production deploy: ${site} ${approvedSha}`)) continue;
     if (approvedSha === sha) return true;
     if (exact) continue;
     const ancestor = spawnSync('git', ['merge-base', '--is-ancestor', approvedSha, sha]);
@@ -118,33 +125,15 @@ function onMain(sha) {
   return command('git', ['ls-remote', 'origin', 'refs/heads/main']).split(/\s/)[0] === sha;
 }
 
-// John's single cut-over card on GRE-2567 (plan step J) also covers the switch (step 6): the public site only, and
-// only its exact SHA. It is the same card carrier-deploy.mjs publish checks, so the cut-over needs one approval.
-async function cutoverCardApproved(sha) {
-  if (site !== 'greatstone-home') return false;
-  const cards = await json(`${base}/api/issues/${issueId}/interactions`, process.env.GSAM_API_KEY);
-  const key = new RegExp(`^confirmation:GRE-2567:cutover:${sha}(?::v[1-9]\\d*)?$`);
-  return cards.some((card) => card.kind === 'request_confirmation' && card.status === 'accepted' &&
-    card.requestedResolverPolicy === 'human_only' && card.effectiveResolverPolicy === 'human_only' &&
-    card.resolvedByUserId && !card.resolvedByAgentId && key.test(card.idempotencyKey || '') &&
-    card.payload?.detailsMarkdown?.includes(`Approve cut-over: greatstone-home ${sha}`));
-}
-
-async function gate(sha, content = null) {
+async function gate(sha) {
   if (mode === 'prod') {
-    // The public site takes main, or the exact commit staging holds (a promote while main moved on).
-    if (!onMain(sha) && !(site === 'greatstone-home' && await stagedCommit() === sha))
-      throw new Error('production requires main (or a detached HEAD at origin main), or the commit on staging');
-    // A content release rides with the commit only when the person's approval names it.
-    const named = content ? contentLine(content) : null;
-    const approval = `Approve production deploy: ${site} ${sha}${named ? ` with ${named}` : ''}`;
+    // Belt and braces: main() sends the public site through ticketGate, never here.
+    if (site === 'greatstone-home') throw new Error('production refused: greatstone-home moves only with a GSAM deploy ticket');
+    if (!onMain(sha)) throw new Error('production requires main (or a detached HEAD at origin main)');
+    const approval = `Approve production deploy: ${site} ${sha}`;
     const exactComment = (await comments()).some((c) => c.authorType === 'user' && c.body.trim() === approval);
-    const stagingCard = !exactComment && (await stagingCardApproved(sha, site === 'greatstone-home', named) ||
-      (!named && await cutoverCardApproved(sha)));
-    if (!exactComment && !stagingCard)
-      throw new Error(stagingSites.has(site)
-        ? `production refused: this task needs an accepted human-only staging card for ${site} and ${sha}, or the exact approval comment`
-        : `production refused: this task needs an accepted human-only weekly release card for ${site} and ${sha}${named ? ` naming "${named}"` : ''}, or a person must comment exactly "${approval}" on this task`);
+    if (!exactComment && !await stagingCardApproved(sha))
+      throw new Error(`production refused: this task needs an accepted human-only staging card for ${site} and ${sha}, or the exact approval comment`);
     return null;
   }
   if (!/^\d+$/.test(prNumber || '')) throw new Error('preview requires a PR number');
@@ -176,6 +165,62 @@ function stagedCommit() {
   return lastDeployedCommit(stagingSite, 'staging');
 }
 
+// greatstoneint.com moves only on John's Deploy or Roll back in GSAM (11 Nov). GSAM signs a ticket for the exact
+// commit and content release staging serves; it lives 15 minutes and works once. No card, comment or tag reaches it.
+const ticketRefused = (why) => new Error(`deploy ticket refused: ${why}. Nothing changed on greatstone-home.`);
+
+/** The Deploy ticket, checked and bound to this run's action (deploy or direct, GSAM_DEPLOY_ACTION in the workflow). */
+function deployTicket() {
+  const ticket = expectRunAction(verifyTicket(process.env.GSAM_DEPLOY_TICKET, process.env.GSAM_DEPLOY_PUBLIC_KEY), process.env.GSAM_DEPLOY_ACTION);
+  if (ticket.action !== 'deploy' || ticket.site !== 'greatstone-home') throw ticketRefused('it is not a Deploy of greatstone-home');
+  return ticket;
+}
+
+async function ticketGate(sha, staged, ticket) {
+  if (ticket.mode !== 'staging') throw ticketRefused('it is not a Deploy from staging');
+  if (ticket.sha !== sha) throw ticketRefused(`it names commit ${ticket.sha}, not ${sha}`);
+  if (await stagedCommit() !== sha) throw ticketRefused(`staging no longer serves ${sha}; open Deploy in GSAM again`);
+  if (!staged || ticket.release !== staged.release || ticket.sha256 !== staged.sha256)
+    throw ticketRefused(`staging's content release changed since GSAM signed it; open Deploy in GSAM again`);
+  await claimTicket(ticket);
+  console.log(`Deploy ticket ${ticket.id} accepted (signed by GSAM for ${ticket.by || 'a person'})`);
+}
+
+// Deploy straight to live (John, 13 Nov): the ticket names a commit on main and a content release GSAM uploaded to
+// staging's store as `releases/<n>.json` without moving staging's `current`. Staging's commit and pointer are not
+// read: nothing was checked on staging, by John's choice. The release file must match the signed sha256, and the
+// live check and the put-back on failure still run.
+function onMainLine(sha) {
+  const ref = spawnSync('git', ['rev-parse', '--verify', '-q', 'origin/main']).status === 0 ? 'origin/main' : 'main';
+  return spawnSync('git', ['merge-base', '--is-ancestor', sha, ref]).status === 0;
+}
+
+async function directGate(sha, ticket) {
+  if (ticket.mode !== 'direct') throw ticketRefused('it is not a Deploy straight to live');
+  if (ticket.sha !== sha) throw ticketRefused(`it names commit ${ticket.sha}, not ${sha}`);
+  if (!onMainLine(sha)) throw ticketRefused(`commit ${sha} is not on main`);
+  if (!Number.isSafeInteger(ticket.release) || ticket.release < 1 || !/^[0-9a-f]{64}$/.test(ticket.sha256 || ''))
+    throw ticketRefused('it names no content release');
+  // The build's validateCurrent (next-proof/gsam-release.mjs) needs a positive fence; without it the direct pointer
+  // was refused as "Current release pointer is invalid" (22 and 27 Nov). It goes one past the public pointer's.
+  const live = await contentRelease(site);
+  const fence = (Number.isSafeInteger(live?.fence) && live.fence > 0 ? live.fence : 0) + 1;
+  const release = { schema: 1, release: ticket.release, key: `releases/${ticket.release}.json`, sha256: ticket.sha256, switchedAt: new Date().toISOString(), fence };
+  const file = await (await contentStore(stagingSite)).get(release.key);
+  if (!file || createHash('sha256').update(file).digest('hex') !== ticket.sha256)
+    throw ticketRefused(`${contentLine(release)} is missing or does not match the ticket`);
+  await claimTicket(ticket);
+  console.log(`Deploy straight to live: ticket ${ticket.id} accepted (signed by GSAM for ${ticket.by || 'a person'}); staging was not checked`);
+  return release;
+}
+
+/** One use per ticket: its id is created once in greatstone-home's lock store, and never removed. */
+async function claimTicket(ticket) {
+  const store = await sharedLockStore();
+  if (!await store.create(`ticket-${ticket.id}`, { own: ticket.id, action: ticket.action, at: new Date().toISOString() }))
+    throw ticketRefused('it has been used already');
+}
+
 async function netlifyApi(path, method = 'GET') {
   const api = process.env.NODE_ENV === 'test' && token === 'test-token' ? process.env.NETLIFY_TEST_API_URL : 'https://api.netlify.com';
   const response = await fetch(`${api}/api/v1${path}`, { method, headers: { Authorization: `Bearer ${token}` } });
@@ -192,7 +237,7 @@ async function status(url) {
 // published, found in the 7 Nov rehearsal), so the upload goes live at once and is checked there: the key pages
 // and the APIs that need the database. If any fails, the deploy that was live before is put back at once. That
 // earlier deploy stays on Netlify, so a person can also restore it by hand: its id is printed first.
-async function checkLive({ deploy_id: deployId, deploy_url: deployUrl }, before, samples = []) {
+async function checkLive({ deploy_id: deployId, deploy_url: deployUrl }, before, samples = [], insights) {
   const siteId = sites.get(site);
   const live = process.env.NODE_ENV === 'test' ? deployUrl : site === 'greatstone-home' ? 'https://greatstoneint.com' : `https://${site}.netlify.app`;
   const failures = [];
@@ -207,7 +252,35 @@ async function checkLive({ deploy_id: deployId, deploy_url: deployUrl }, before,
     if (before) await netlifyApi(`/sites/${siteId}/deploys/${before}/restore`, 'POST');
     throw new Error(`${failures.join(', ')} failed after publishing ${deployId}; restored ${before}`);
   }
-  console.log(`Published ${deployId}: ${pages.length} pages and ${API_CHECKS.length} APIs answered 200`);
+  console.log(`Published ${deployId}: ${pages.length} pages and ${API_CHECKS.length} APIs answered 200; ${insights}`);
+}
+
+// The staging check (GRE-6350). On 26 Nov two staging uploads of ad0a4f8 published with 42 functions and no Next
+// server handler, so every page answered 404, and the script still said success. After a staging upload the new
+// deploy must list the handler and staging must answer 200 on the same pages and APIs the live promote checks
+// (GRE-7162), so a break shows on staging, not when John presses Deploy; if not, the deploy live before is put back.
+export const SERVER_HANDLER = '___netlify-server-handler';
+
+async function checkStaging({ deploy_id: deployId, deploy_url: deployUrl }, before, insights) {
+  const live = process.env.NODE_ENV === 'test' ? deployUrl : `https://${site}.netlify.app`;
+  const failures = [];
+  const functions = (await netlifyApi(`/deploys/${deployId}`)).available_functions || [];
+  if (!functions.some((fn) => (fn.n || fn.name) === SERVER_HANDLER)) failures.push(`${SERVER_HANDLER} missing (${functions.length} functions)`);
+  for (const path of [...PAGE_CHECKS, ...API_CHECKS]) {
+    const code = await status(live + path);
+    if (code !== 200) failures.push(`${path} answered ${code || 'no response'}`);
+  }
+  // Staging must stay out of search engines (GRE-7227): the home page sends the noindex header and robots.txt
+  // shuts every crawler out, so the Published line also proves staging is noindexed.
+  const tag = (await page(`${live}/`)).headers.get('x-robots-tag');
+  if (!tag?.includes('noindex')) failures.push(`/ sent X-Robots-Tag ${tag ?? 'none'}, not ${STAGING_ROBOTS_TAG}`);
+  if (!/^Disallow: \/\s*$/m.test((await page(`${live}/robots.txt`)).body)) failures.push('/robots.txt does not say Disallow: /');
+  if (failures.length) {
+    if (before) await netlifyApi(`/sites/${sites.get(site)}/deploys/${before}/restore`, 'POST');
+    throw new Error(`${failures.join(', ')} after publishing ${deployId} to ${site}; ${before ? `restored ${before}` : 'no earlier deploy to restore'}`);
+  }
+  console.log(`Published ${deployId}: ${SERVER_HANDLER} present (${functions.length} functions), noindex (X-Robots-Tag ${tag}, robots.txt Disallow: /), ` +
+    `${PAGE_CHECKS.length} pages and ${API_CHECKS.length} APIs answered 200; ${insights}`);
 }
 
 /** A page fetched with redirects followed (a 308 to a 200 passes), with its body. */
@@ -238,7 +311,7 @@ export function releaseCatalogue(release) {
 // categories and vendors, and staging (which serves that release) must answer 200 on the key pages, one product
 // page and one vendor page. It only reads; any problem refuses the Deploy with greatstone-home untouched.
 // Returns the product and vendor pages, which the live check repeats after the upload.
-async function checkStagedRelease(staged) {
+async function checkStagedRelease(staged, direct = false) {
   const refuse = (problems) => new Error(`Deploy refused before upload: ${problems.join('; ')}. Nothing changed on greatstone-home.`);
   if (!staged) throw refuse(["staging's store has no content release"]);
   const file = await (await contentStore(stagingSite)).get(staged.key);
@@ -256,6 +329,13 @@ async function checkStagedRelease(staged) {
     catalogue.product ? `/product/${encodeURIComponent(catalogue.product)}` : null,
     catalogue.vendor ? `/shop/${encodeURIComponent(catalogue.vendor)}` : null,
   ].filter(Boolean);
+  if (direct) {
+    // Straight to live: the release must still carry a catalogue; the live check repeats these pages after upload.
+    if (problems.length) throw refuse(problems);
+    console.log(`Release check passed: ${contentLine(staged)} has ${catalogue.products} products, ${catalogue.categories} categories, ` +
+      `${catalogue.vendors} vendors (not checked on staging)`);
+    return samples;
+  }
   const host = process.env.NODE_ENV === 'test' ? `${process.env.NETLIFY_TEST_API_URL}/staging` : `https://${stagingSite}.netlify.app`;
   const served = (await page(`${host}/_release`)).headers.get('x-gsam-release');
   if (served !== String(staged.release)) problems.push(`${stagingSite} serves content release ${served ?? 'unknown'}, not ${staged.release}`);
@@ -419,7 +499,8 @@ async function lockAndDeploy(sha, cwd, content = null, samples = []) {
     releaseShared = await takeSharedLock(own);
     const args = ['deploy', '--site', sites.get(site), '--message', `gsam-source:${channel}:${channel === 'preview' ? `${prNumber}:` : ''}${sha}`];
     // The public site (and a rehearsal) is checked live straight after a production upload, and restored on failure.
-    const checked = (channel === 'prod' && site === 'greatstone-home') || mode === 'rehearse';
+    // A staging upload gets the lighter staging check (GRE-6350).
+    const checked = (channel === 'prod' && site === 'greatstone-home') || mode === 'rehearse' || mode === 'staging';
     // Staging's own production URL is the staging site, so it is a --prod upload to that site.
     if (channel === 'prod' || channel === 'staging') args.push('--prod');
     if (checked) args.push('--json');
@@ -427,6 +508,11 @@ async function lockAndDeploy(sha, cwd, content = null, samples = []) {
     if (checked) {
       before = (await netlifyApi(`/sites/${sites.get(site)}`)).published_deploy?.id;
       console.log(`Fallback: the deploy live before this one is ${before}. Restore it with: netlify api restoreSiteDeploy --data '{"site_id":"${sites.get(site)}","deploy_id":"${before}"}'`);
+      // Roll back in GSAM puts that deploy back with the content pointer it was serving, recorded here.
+      if (before && channel === 'prod') {
+        const store = await contentStore(site);
+        await store.set(`live-history/${before}.json`, (await store.get('current')) ?? Buffer.from('null'));
+      }
     }
     console.log(`Deploying ${site} ${mode} at ${sha}${content ? ` with ${contentLine(content)}` : ''}`);
     // The public build bakes the content release from its own store, so the pointer moves first.
@@ -436,7 +522,11 @@ async function lockAndDeploy(sha, cwd, content = null, samples = []) {
     child.stdout?.on('data', (part) => { out += part; });
     const code = await new Promise((resolve, reject) => { child.on('exit', resolve); child.on('error', reject); });
     if (code !== 0) throw new Error(`netlify deploy exited ${code}`);
-    if (checked) await checkLive(JSON.parse(out.slice(out.indexOf('{'))), before, samples);
+    if (checked) {
+      const result = JSON.parse(out.slice(out.indexOf('{')));
+      const insights = insightsAge(sha);
+      if (mode === 'staging') await checkStaging(result, before, insights); else await checkLive(result, before, samples, insights);
+    }
     promoted = true;
     if (JSON.parse(await readFile(file, 'utf8')).own !== own) throw new Error('newer run superseded this deploy');
   } finally {
@@ -498,19 +588,29 @@ async function prepareNext(tree, target) {
   const config = join(target, 'netlify.toml');
   const toml = await readFile(config, 'utf8');
   if (!toml.includes('NEXT_CATALOGUE_REQUIRED = "1"')) throw new Error('next-proof/netlify.toml has no NEXT_CATALOGUE_REQUIRED line to extend');
-  await writeFile(config, toml.replace('NEXT_CATALOGUE_REQUIRED = "1"', `NEXT_CATALOGUE_REQUIRED = "1"\n  NEXT_CATALOGUE_API = "${catalogueApi}"`));
+  // Staging carries drafts John has not approved, so its build is kept out of search engines (GRE-7227): the flag
+  // makes the middleware send X-Robots-Tag and robots.txt say Disallow: /, and the header rule covers static files.
+  // The public site's upload never gets either, so greatstoneint.com stays indexable.
+  const noindex = stagingSites.has(site);
+  let prepared = toml.replace('NEXT_CATALOGUE_REQUIRED = "1"',
+    `NEXT_CATALOGUE_REQUIRED = "1"\n  NEXT_CATALOGUE_API = "${catalogueApi}"${noindex ? `\n  ${NOINDEX_FLAG} = "1"` : ''}`);
+  if (noindex) prepared += `\n[[headers]]\n  for = "/*"\n  [headers.values]\n    X-Robots-Tag = "${STAGING_ROBOTS_TAG}"\n`;
+  await writeFile(config, prepared);
   return target;
 }
 
 // GSAM's editor overlays its draft on the release it is built with. That was the checked-in proof release (1),
 // so the alias showed old words under the draft (8 Nov). It now bakes staging's current content release in,
 // checked against its sha256, so the editor shows what staging serves. Media still come from greatstone-home's store.
-async function bakeStagingContent(target) {
-  const staged = await contentRelease(stagingSite);
-  if (!staged) { console.log('Editor alias: staging has no content release, keeping the checked-in proof release'); return; }
-  const file = await (await contentStore(stagingSite)).get(staged.key);
+// 6 Dec: staging now runs on GSAM's PC, so staging's Netlify store is no longer kept current. The editor job that
+// follows a Deploy (mode `editor`) bakes the content release the public site has just taken instead.
+async function bakeStagingContent(target, from = stagingSite) {
+  const who = from === stagingSite ? 'staging' : 'live';
+  const staged = await contentRelease(from);
+  if (!staged) { console.log(`Editor alias: ${who} has no content release, keeping the checked-in proof release`); return; }
+  const file = await (await contentStore(from)).get(staged.key);
   if (!file || createHash('sha256').update(file).digest('hex') !== staged.sha256)
-    throw new Error(`editor alias: staging's ${contentLine(staged)} is missing or does not match its sha256`);
+    throw new Error(`editor alias: ${who}'s ${contentLine(staged)} is missing or does not match its sha256`);
   // The engine bakes only schema 1 or a parsed snapshot: the raw schema 2 file failed the editor build
   // with "Invalid baked release: R2 Unsupported schema 2" (GRE-4720), so it is parsed as staging reads it.
   const published = JSON.parse(file.toString('utf8'));
@@ -519,10 +619,10 @@ async function bakeStagingContent(target) {
   if (parsed.refused) throw new Error(`editor alias: staging's ${contentLine(staged)} is refused: ${parsed.refused.message}`);
   await mkdir(join(target, 'next-proof/data'), { recursive: true });
   await writeFile(join(target, 'next-proof/data/release.json'), JSON.stringify(parsed.release));
-  console.log(`Editor alias bakes staging's ${contentLine(staged)}`);
+  console.log(`Editor alias bakes ${who}'s ${contentLine(staged)}`);
 }
 
-async function deployEditorAlias(sha) {
+async function deployEditorAlias(sha, bakeFrom = stagingSite) {
   const dir = await mkdtemp(join(tmpdir(), 'gsam-editor-'));
   const home = sites.get('greatstone-home');
   const env = { ...process.env, GSAM_ENGINE_COMMIT: sha, NETLIFY_SITE_ID: home };
@@ -535,18 +635,52 @@ async function deployEditorAlias(sha) {
   try {
     for (const [name, bin, args, cwd] of steps) {
       console.log(`Editor alias step "${name}" at ${sha}`);
-      if (name === 'install') await bakeStagingContent(join(dir, 'editor'));
+      if (name === 'install') await bakeStagingContent(join(dir, 'editor'), bakeFrom);
       const result = spawnSync(bin, args, { stdio: 'inherit', cwd, env });
       if (result.error || result.status !== 0)
-        throw new Error(`train failed at editor alias step "${name}" (${result.error?.message || `exit ${result.status}`}); ` +
-          `the ${site} production step before it already ran`);
+        throw new Error(`${site} production is live; only the editor alias failed, at step "${name}" ` +
+          `(${result.error?.message || `exit ${result.status}`}). Do not roll back; run the Deploy again to rebuild the alias`);
     }
   } finally {
     await rm(dir, { recursive: true, force: true });
   }
 }
 
+// Roll back (John, 11 Nov): put an earlier greatstone-home production deploy back, with the content pointer it was
+// serving when the next Deploy replaced it, then check the live site. No build; Netlify keeps that deploy.
+async function rollback() {
+  if (site !== 'greatstone-home') throw new Error('rollback is only for greatstone-home');
+  const ticket = expectRunAction(verifyTicket(process.env.GSAM_DEPLOY_TICKET, process.env.GSAM_DEPLOY_PUBLIC_KEY), process.env.GSAM_DEPLOY_ACTION);
+  if (ticket.action !== 'rollback' || ticket.site !== 'greatstone-home' || !/^[0-9a-f]{24}$/.test(ticket.deployId || ''))
+    throw ticketRefused('it is not a Roll back of greatstone-home');
+  const siteId = sites.get(site);
+  const target = await netlifyApi(`/sites/${siteId}/deploys/${ticket.deployId}`);
+  if (target.state !== 'ready' || target.context !== 'production' || target.site_id !== siteId)
+    throw ticketRefused(`deploy ${ticket.deployId} is not a ready production deploy of greatstone-home`);
+  const live = (await netlifyApi(`/sites/${siteId}`)).published_deploy?.id;
+  if (live === target.id) throw ticketRefused(`deploy ${target.id} is already live`);
+  await claimTicket(ticket);
+  const releaseShared = await takeSharedLock(randomUUID());
+  try {
+    console.log(`Rolling back greatstone-home from ${live} to ${target.id} (${target.title || 'untitled'}). To undo by hand: netlify api restoreSiteDeploy --data '{"site_id":"${siteId}","deploy_id":"${live}"}'`);
+    await netlifyApi(`/sites/${siteId}/deploys/${target.id}/restore`, 'POST');
+    const store = await contentStore(site);
+    const pointer = await store.get(`live-history/${target.id}.json`);
+    if (!pointer) console.log('No content pointer was recorded for that deploy; the content pointer is left as it is');
+    else if (pointer.toString('utf8') === 'null') { await store.remove('current'); console.log('Content pointer removed, as it was then'); }
+    else { await store.set('current', pointer); console.log(`Content pointer put back to ${contentLine(JSON.parse(pointer.toString('utf8')))}`); }
+    const host = process.env.NODE_ENV === 'test' ? `${process.env.NETLIFY_TEST_API_URL}/draft` : 'https://greatstoneint.com';
+    const failures = [];
+    for (const path of [...PAGE_CHECKS, ...API_CHECKS]) if (await status(host + path) !== 200) failures.push(path);
+    if (failures.length) throw new Error(`Rolled back to ${target.id}, but ${failures.join(', ')} failed on the live site; check it now`);
+    console.log(`Rolled back to ${target.id}: ${PAGE_CHECKS.length} pages and ${API_CHECKS.length} APIs answered 200`);
+  } finally {
+    await releaseShared().catch(() => { /* an expired lock is passed over after an hour */ });
+  }
+}
+
 async function main() {
+  if (mode === 'rollback') return rollback();
   if (mode === 'inspect' && sites.has(site)) return inspectSite();
   if (mode === 'content') {
     for (const name of [stagingSite, 'greatstone-home']) {
@@ -560,12 +694,18 @@ async function main() {
     await checkStagedRelease(await contentRelease(stagingSite));
     return;
   }
-  if (!['preview', 'prod', 'refresh', 'staging', 'rehearse'].includes(mode) || !sites.has(site)) throw new Error('usage: npm run deploy:preview|deploy:prod|deploy:staging|deploy:rehearse -- <allowed site> [PR number], or deploy-site.mjs content, or deploy-site.mjs check greatstone-home');
+  if (!['preview', 'prod', 'refresh', 'staging', 'rehearse', 'editor'].includes(mode) || !sites.has(site)) throw new Error('usage: npm run deploy:preview|deploy:prod|deploy:staging|deploy:rehearse -- <allowed site> [PR number], or deploy-site.mjs content, or deploy-site.mjs check greatstone-home');
   if ((mode === 'staging' || mode === 'rehearse') && site !== stagingSite) throw new Error(`${mode} deploys only ${stagingSite}`);
   command('node', ['contracts/check.mjs', '--site-speaks', String(SITE_CONTRACT)]);
   if (command('git', ['status', '--porcelain'])) throw new Error('deploy requires a clean checkout');
   const sha = command('git', ['rev-parse', 'HEAD']);
   if (mode === 'refresh') return refreshStaging(sha);
+  // The editor job of deploy-production.yml (6 Dec): runs after the live job, apart from it, so a failed editor
+  // rebuild is a warning on a Deploy that worked, not a failed Deploy. It changes only the gsam-editor alias.
+  if (mode === 'editor') {
+    if (site !== 'greatstone-home') throw new Error('editor builds only the greatstone-home editor alias');
+    return deployEditorAlias(sha, 'greatstone-home');
+  }
   // Staging takes main with no card; it never touches the public site or its database.
   if ((mode === 'staging' || mode === 'rehearse') && !onMain(sha)) throw new Error(`${mode} requires main (or a detached HEAD at origin main)`);
   // Content waiting: the staging watch's task names the release GSAM published (GSAM_CONTENT_RELEASE), and the
@@ -580,14 +720,20 @@ async function main() {
       throw new Error(`staging's store holds content release ${staged?.release ?? 'none'}, not ${process.env.GSAM_CONTENT_RELEASE}`);
     contentChanged = true;
   }
-  if (mode === 'prod' && site === 'greatstone-home') {
-    const staged = promoting = await contentRelease(stagingSite);
+  const publicPromote = mode === 'prod' && site === 'greatstone-home';
+  let direct = false;
+  if (publicPromote) {
+    const ticket = deployTicket();
+    direct = ticket.mode === 'direct';
+    if (direct) promoting = await directGate(sha, ticket);
+    else await ticketGate(sha, promoting = await contentRelease(stagingSite), ticket);
     const live = await contentRelease(site);
-    if (staged && (staged.release !== live?.release || staged.sha256 !== live?.sha256)) { content = staged; contentChanged = true; }
+    if (promoting && (promoting.release !== live?.release || promoting.sha256 !== live?.sha256)) { content = promoting; contentChanged = true; }
   }
-  const fallback = mode === 'staging' || mode === 'rehearse' ? null : await gate(sha, content);
-  // Before any upload or the content pointer moves, staging's release must be fit to go live (GRE-4707).
-  if (mode === 'prod' && site === 'greatstone-home') samples = await checkStagedRelease(promoting);
+  const fallback = mode === 'staging' || mode === 'rehearse' || publicPromote ? null : await gate(sha);
+  // Before any upload or the content pointer moves, the release must be fit to go live (GRE-4707); a Deploy from
+  // staging also needs staging to serve it.
+  if (publicPromote) samples = await checkStagedRelease(promoting, direct);
   const baseline = await lastDeployedCommit() || fallback;
   let files = null;
   if (baseline) {
@@ -599,8 +745,10 @@ async function main() {
     console.log(`Skipped ${site}: ${files.length ? 'docs, tests or CI only' : 'no changes'} since ${baseline}`);
   else await deployInstalled(sha, content, samples);
   // The alias keeps its own deploy history, so it ships even when the public upload was skipped.
-  // The editor shows what staging holds, so the alias follows every staging upload (and the public site).
-  if ((mode === 'prod' && site === 'greatstone-home') || mode === 'staging') await deployEditorAlias(sha);
+  // Only the public deploy (the weekly train and John's Deploy) rebuilds it, baking staging's release then. It used to
+  // follow every staging upload too: 112 rebuilds on 8 Nov, a full Next build each (John, 12 Nov: cut the waste).
+  // EDITOR_ALIAS_JOB=1: deploy-production.yml rebuilds the alias in its own job after this one.
+  if (mode === 'prod' && site === 'greatstone-home' && process.env.EDITOR_ALIAS_JOB !== '1') await deployEditorAlias(sha);
 }
 
-main().catch((error) => { console.error(error.message); process.exitCode = 1; });
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) main().catch((error) => { console.error(error.message); process.exitCode = 1; });

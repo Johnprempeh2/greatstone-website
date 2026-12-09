@@ -16,7 +16,7 @@ test('editor hello-ack advertises editor contract 2 and live content only in edi
   assert.match(editor, /envelope\('hello-ack', helloAckPayload\(/);
   const base = { protocol: 1, nonce: bound.nonce, siteId: 'site', engine: { version: '1.0.0', commit: 'a'.repeat(40) },
     liveData: { content: [{ type: 'Hero' }] }, editorMessages: [], motion: { blocks: [] } };
-  assert.deepEqual(helloAckPayload({ ...base, mode: 'preview' }).siteContract, 1);
+  assert.deepEqual(helloAckPayload({ ...base, mode: 'preview' }).siteContract, 3);
   assert.equal(helloAckPayload({ ...base, mode: 'preview' }).editorContract, undefined);
   assert.equal(helloAckPayload({ ...base, mode: 'editor' }).editorContract, 2);
   assert.deepEqual(helloAckPayload({ ...base, mode: 'editor' }).liveContent, { blocks: 1 });

@@ -13,7 +13,7 @@ const editText = (props, field, value, as = 'span', className, arrayField, index
 const REVIEW_CONTENT = import.meta.env?.VITE_TWO_DOORS_DRAFT_CONTENT === 'true';
 const copyFields = (keys) => Object.fromEntries(keys.map((key) => [key, { type: 'text', label: key.replace(/([A-Z])/g, ' $1') }]));
 const textDefaults = (keys) => Object.fromEntries(keys.map((key) => [key, '']));
-const homeFields = 'headlineSuffix cueText cueSubtext consultancyName toolsName chooseLabel consultancyTag toolsTag moreClosed moreOpen logoLabel logoDraft consultancyPoint1 consultancyPoint1Text consultancyPoint2 consultancyPoint2Text consultancyPoint3 consultancyPoint3Text consultancyCta proofLink toolsCta chooserHeading chooserLine consultancyChooserLine toolsChooserLine orLabel swipeHint toolsPoint1 toolsPoint1Text toolsPoint2 toolsPoint2Text toolsPoint3 toolsPoint3Text chooseHref contactHref proofHref toolsHref'.split(' ');
+const homeFields = 'headlineSuffix heroCta cueText cueSubtext consultancyName toolsName chooseLabel consultancyTag toolsTag moreClosed moreOpen logoLabel logoDraft consultancyPoint1 consultancyPoint1Text consultancyPoint2 consultancyPoint2Text consultancyPoint3 consultancyPoint3Text consultancyCta proofLink toolsCta chooserHeading chooserLine consultancyChooserLine toolsChooserLine orLabel swipeHint toolsPoint1 toolsPoint1Text toolsPoint2 toolsPoint2Text toolsPoint3 toolsPoint3Text chooseHref contactHref proofHref toolsHref'.split(' ');
 const storyFields = 'storyKicker clientsKicker clientsHeading numbersLabel draftNumbersHeading draftNumbersLine rangeLabel'.split(' ');
 const proofFields = 'proofKicker proofHeading draftBadge draftCaseLine pendingLine pendingLink proofHref'.split(' ');
 const devFields = 'devKicker shopCta brandHeading brandCta helpLine helpEmail shopHref'.split(' ');
@@ -23,75 +23,75 @@ const doorSides = ['consultancy', 'choose', 'tools'], touchLayoutQuery = '(max-w
 // image: one light tone on transparent, for the dark home page (scripts/client-logos-light.mjs).
 // colour: the original mark, for the logo wall's white tiles.
 const publicClientMarks = [
-  { name: 'Allen & Overy', image: '/assets/two-doors/clients/light/allen-overy.png', colour: '/assets/two-doors/clients/06.png' },
-  { name: 'LCP', image: '/assets/two-doors/clients/light/lcp.png', colour: '/assets/two-doors/clients/lcp.svg' },
-  { name: 'London Business School', image: '/assets/two-doors/clients/light/london-business-school.png', colour: '/assets/two-doors/clients/04.png' },
-  { name: 'University Hospitals Bristol and Weston NHS Foundation Trust', image: '/assets/two-doors/clients/light/uhbw-nhs.png', colour: '/assets/two-doors/clients/02.png' },
-  { name: 'Bank of Ireland UK', image: '/assets/two-doors/clients/light/bank-of-ireland.png', colour: '/assets/two-doors/clients/bank-of-ireland.svg' },
-  { name: 'Welsh Government', image: '/assets/two-doors/clients/light/welsh-government.png', colour: '/assets/two-doors/clients/05.png' },
-  { name: 'Phillips 66', image: '/assets/two-doors/clients/light/phillips-66.png', colour: '/assets/two-doors/clients/phillips-66.svg' },
-  { name: 'Lloyds Bank', image: '/assets/two-doors/clients/light/lloyds-bank.png', colour: '/assets/two-doors/clients/03.png' },
-  { name: 'Civica', image: '/assets/two-doors/clients/light/civica.png', colour: '/assets/two-doors/clients/civica.svg' },
-  { name: 'D.', image: '/assets/two-doors/clients/light/d.png', colour: '/assets/two-doors/clients/01.png' },
-  { name: 'Shawbrook Bank', image: '/assets/two-doors/clients/light/shawbrook.png', colour: '/assets/two-doors/clients/shawbrook.svg' },
+  { name: 'Allen & Overy', image: '/assets/two-doors/clients/light/allen-overy.png', width: 720, height: 52, colour: '/assets/two-doors/clients/06.png' },
+  { name: 'LCP', image: '/assets/two-doors/clients/light/lcp.png', width: 720, height: 234, colour: '/assets/two-doors/clients/lcp.svg' },
+  { name: 'London Business School', image: '/assets/two-doors/clients/light/london-business-school.png', width: 315, height: 240, colour: '/assets/two-doors/clients/04.png' },
+  { name: 'University Hospitals Bristol and Weston NHS Foundation Trust', image: '/assets/two-doors/clients/light/uhbw-nhs.png', width: 504, height: 240, colour: '/assets/two-doors/clients/02.png' },
+  { name: 'Bank of Ireland UK', image: '/assets/two-doors/clients/light/bank-of-ireland.png', width: 306, height: 240, colour: '/assets/two-doors/clients/bank-of-ireland.svg' },
+  { name: 'Welsh Government', image: '/assets/two-doors/clients/light/welsh-government.png', width: 253, height: 240, colour: '/assets/two-doors/clients/05.png' },
+  { name: 'Phillips 66', image: '/assets/two-doors/clients/light/phillips-66.png', width: 241, height: 240, colour: '/assets/two-doors/clients/phillips-66.svg' },
+  { name: 'Lloyds Bank', image: '/assets/two-doors/clients/light/lloyds-bank.png', width: 720, height: 167, colour: '/assets/two-doors/clients/03.png' },
+  { name: 'Civica', image: '/assets/two-doors/clients/light/civica.png', width: 720, height: 155, colour: '/assets/two-doors/clients/civica.svg' },
+  { name: 'D.', image: '/assets/two-doors/clients/light/d.png', width: 279, height: 240, colour: '/assets/two-doors/clients/01.png' },
+  { name: 'Shawbrook Bank', image: '/assets/two-doors/clients/light/shawbrook.png', width: 720, height: 167, colour: '/assets/two-doors/clients/shawbrook.svg' },
 ];
-// GRE-4310: the client marks as the site carousel (app/html-behaviours.mjs), four tiles to a slide.
-const clientSlides = publicClientMarks.reduce((slides, mark, i) => (i % 4 ? slides[slides.length - 1].push(mark) : slides.push([mark]), slides), []);
-
+// GRE-5823 (John, 28 Nov): the client marks as one row that flows without end, not slides of four
+// (GRE-4310). The row holds every mark once and then an aria-hidden copy; the page CSS slides the pair
+// by half, so the loop has no seam. Hover, focus, the pause button (app/html-behaviours.mjs `marquee`)
+// and reduced motion hold it; with reduced motion the single row scrolls by hand instead.
 function ClientCarousel({ props }) {
   const root = useRef(null);
   useEffect(() => attachBehaviour(root.current, window), []);
-  return <section ref={root} className="td-public-clients" data-behaviour="carousel" data-autoplay="6000" aria-roledescription="carousel" aria-label="Clients">
+  return <section ref={root} className="td-public-clients" data-behaviour="marquee" aria-label="Clients">
     <div className="td-public-clients-heading">{props.clientsKicker && editText(props, 'clientsKicker', props.clientsKicker, 'p', 'td-kicker')}<h2>{editText(props, 'clientsHeading', props.clientsHeading || "Organisations we've delivered for")}</h2></div>
-    <div className="td-clients-track" data-carousel-track tabIndex={0} aria-label="Client logos">{clientSlides.map((slide, i) => <div className="td-clients-slide" key={i} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${clientSlides.length}`}>
-      {slide.map(({ name, image }) => <div key={name}><img src={image} alt={name} loading="lazy" width="240" height="120" /></div>)}
-    </div>)}</div>
+    <div className="td-clients-viewport" tabIndex={0} role="group" aria-label="Client logos. Focus holds the row still.">
+      <div className="td-clients-mask"><div className="td-clients-track" data-marquee-track>{[0, 1].map((copy) => <div className="td-clients-row" key={copy} aria-hidden={copy ? 'true' : undefined} data-marquee-copy={copy ? '' : undefined}>
+        {publicClientMarks.map(({ name, image, width, height }) => <div key={name}><img src={image} alt={copy ? '' : name} loading="lazy" width={width} height={height} /></div>)}
+      </div>)}</div></div>
+    </div>
     <div className="td-clients-controls">
       <button type="button" data-carousel-pause aria-pressed="false" aria-label="Pause clients"><span aria-hidden="true" /></button>
-      <span className="td-dots">{clientSlides.map((slide, i) => <button key={i} type="button" data-carousel-dot={i} aria-label={`Show clients ${i + 1} of ${clientSlides.length}`} />)}</span>
-      <button type="button" data-carousel-prev aria-label="Previous clients">←</button>
-      <button type="button" data-carousel-next aria-label="Next clients">→</button>
     </div>
   </section>;
 }
 const doorPanels =(node) => doorSides.map((side) => node.querySelector(side === 'choose' ? '.td-chooser' : `.td-${side}`));
 const panelPosition = (node, panel) => Math.max(0, Math.min(node.scrollWidth - node.clientWidth, panel.offsetLeft - (node.clientWidth - panel.offsetWidth) / 2));
 
+// The case-study and tool cards are the site carousel too (app/html-behaviours.mjs), so they loop for ever
+// like the client marks: the script adds inert copies of the end slides and steps on to them. The first
+// slide and dot are marked here so the page reads correctly before the script runs.
+// One card needs no carousel: no controls, no loop.
+//
+// Mind the length of this file: next-proof/frame-protocol.mjs points at the line of each Puck definition
+// below, and its test fails when they move.
 function Carousel({ items, label, render, enabled = true }) {
-  const [index, setIndex] = useState(0);
+  const root = useRef(null);
   const count = items.length;
-  const track = useRef(null);
-  const position = (next) => {
-    const node = track.current;
-    if (!node) return;
-    const cards = [...node.children];
-    const target = cards[(next + count) % count];
-    node.scrollTo({ left: target.offsetLeft - cards[0].offsetLeft,
-      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' });
-  };
-  const move = (step) => position(index + step);
-  const onScroll = () => {
-    const node = track.current;
-    if (!node) return;
-    const cards = [...node.children];
-    const first = cards[0].offsetLeft;
-    setIndex(cards.reduce((nearest, card, i) =>
-      Math.abs(card.offsetLeft - first - node.scrollLeft) < Math.abs(cards[nearest].offsetLeft - first - node.scrollLeft) ? i : nearest, 0));
-  };
+  const moving = enabled && count > 1;
+  // Attach again when the number of cards changes (an editor adding one), so the copies match.
+  useEffect(() => (moving ? attachBehaviour(root.current, window) : undefined), [moving, count]);
   if (!count) return null;
-  if (!enabled) return <div className="td-carousel td-carousel-still">{render(items[0], 0)}</div>;
-  return <div className="td-carousel" role="region" aria-roledescription="carousel" aria-label={label}>
-    <div className="td-slide" ref={track} tabIndex="0" onScroll={onScroll}
-      onKeyDown={(e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); move(e.key === 'ArrowRight' ? 1 : -1); } }}>
-      {items.map((item, i) => <div className={'td-carousel-card' + (index === i ? ' is-active' : '')} key={i}>{render(item, i)}</div>)}
+  if (!moving) return <div className="td-carousel td-carousel-still">{render(items[0], 0)}</div>;
+  return <div ref={root} className="td-carousel" data-behaviour="carousel" role="region" aria-roledescription="carousel" aria-label={label}>
+    <div className="td-slide" data-carousel-track tabIndex="0">
+      {items.map((item, i) => (
+        <div className={'td-carousel-card' + (i ? '' : ' is-active')} key={i} role="group" aria-roledescription="slide" aria-label={`${i + 1} of ${count}`}>
+          {render(item, i)}
+        </div>
+      ))}
     </div>
     <div className="td-carousel-controls">
-      <span className="td-dots" aria-label={`${index + 1} of ${count}`}>{items.map((item, i) => <button key={i} type="button" className={index === i ? 'active' : ''} aria-label={`Show ${label} ${i + 1}`} aria-current={index === i ? 'true' : undefined} onClick={() => position(i)} />)}</span>
-      <button type="button" aria-label={`Previous ${label}`} onClick={() => move(-1)}>←</button>
-      <button type="button" aria-label={`Next ${label}`} onClick={() => move(1)}>→</button>
+      <span className="td-dots">
+        {items.map((item, i) => (
+          <button key={i} type="button" data-carousel-dot={i} aria-label={`Show ${label} ${i + 1}`} aria-current={i ? undefined : 'true'} />
+        ))}
+      </span>
+      <button type="button" data-carousel-prev aria-label={`Previous ${label}`}>←</button>
+      <button type="button" data-carousel-next aria-label={`Next ${label}`}>→</button>
     </div>
   </div>;
 }
+
 
 export function TwoDoors(props) {
   const { kicker, heading, intro, consultancyLine, toolsLine, clientLogos = [], toolBrands = [], tide = true, consultancyImage, toolsImage } = props;
@@ -146,9 +146,10 @@ export function TwoDoors(props) {
   return <div className="td-home" id="top">
     <section className="td-intro" aria-labelledby="td-heading">
       <TideField enabled={tide} />
-      {editText(props, 'kicker', kicker, 'p', 'td-kicker')}
+      {/* 2 Dec (John, Hallmark review): no eyebrow above the headline; the hero ends on its action instead. */}
       <h1 id="td-heading">{editText(props, 'heading', heading)} {editText(props, 'headlineSuffix', copy.headlineSuffix, 'span', 'td-heading-suffix')}</h1>
       {editText(props, 'intro', intro, 'p', 'td-lede')}
+      <div className="td-hero-actions"><a className="td-pill" href={safeHref(copy.contactHref || '/contact')}>{editText(props, 'heroCta', copy.heroCta || 'Begin transformation')}</a></div>
       {copy.showCue !== false && <a className="td-cue" data-gs-toggle="showCue" href={safeHref(copy.chooseHref)}>↓ &nbsp; {editText(props, 'cueText', copy.cueText)} <small>· {editText(props, 'cueSubtext', copy.cueSubtext)}</small></a>}
     </section>
 
@@ -187,6 +188,12 @@ export function TwoDoors(props) {
   </div>;
 }
 
+// John, 3 Dec (option B): each door tile carries a lime line icon, a compass for DX Consultancy and code brackets for DX Dev Tools.
+const RANGE_ICONS = [
+  <svg key="compass" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="9" /><path d="M15.5 8.5l-2 5-5 2 2-5z" /></svg>,
+  <svg key="code" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M8.5 7L3.5 12l5 5" /><path d="M15.5 7l5 5-5 5" /><path d="M13.5 5l-3 14" /></svg>,
+];
+
 export function TwoDoorsStory(props) {
   const { storyHeading, storyBody, storyBody2, numbers = [], tide = true, range = [] } = props;
   const copy = { ...props };
@@ -194,19 +201,22 @@ export function TwoDoorsStory(props) {
   return <div className="td-segment td-story-segment">
     <TideTail enabled={tide} />
     <ClientCarousel props={props} />
-    <section className="td-story" id="about"><div>{(REVIEW_CONTENT || !copy.storyKicker?.startsWith('Copy placeholder')) && editText(props, 'storyKicker', copy.storyKicker, 'p', 'td-kicker')}<h2>{editText(props, 'storyHeading', storyHeading)}</h2></div><div>{editText(props, 'storyBody', storyBody, 'p')}{editText(props, 'storyBody2', storyBody2, 'p')}</div></section>
+    <section className="td-story" id="about"><div>{(REVIEW_CONTENT || !copy.storyKicker?.startsWith('Copy placeholder')) && editText(props, 'storyKicker', copy.storyKicker, 'p', 'td-kicker')}<h2>{editText(props, 'storyHeading', storyHeading)}</h2></div><StoryBody>{storyCopy(props, 'storyBody', storyBody)}{storyCopy(props, 'storyBody2', storyBody2)}</StoryBody></section>
     {approvedNumbers.length ? <div className="td-review-strip td-numbers" aria-label={copy.numbersLabel}>{approvedNumbers.map((item, i) => <div key={i}><b>{item.value}</b><span>{item.label}</span></div>)}</div> : REVIEW_CONTENT && <div className="td-review-strip" role="note"><b>{copy.draftNumbersHeading}</b><span>{copy.draftNumbersLine}</span></div>}
-    <section className="td-range" aria-label={copy.rangeLabel}>{range.map((item, i) => <div key={i}><b>{item.title}</b><p>{item.line}</p>{item.href && <a href={safeHref(item.href)}>{item.linkLabel || `Explore ${item.title} →`}</a>}</div>)}</section>
+    <section className="td-range" aria-label={copy.rangeLabel}>{range.map((item, i) => <div key={i}><span className="td-range-ic" aria-hidden="true">{RANGE_ICONS[i % RANGE_ICONS.length]}</span><h3>{item.title}</h3><p>{item.line}</p>{item.href && <a href={safeHref(item.href)}>{(item.linkLabel || `Explore ${item.title}`).replace(/\s*→$/, '')}<span className="td-arrow" aria-hidden="true">→</span></a>}</div>)}</section>
   </div>;
 }
 
 export function TwoDoorsProof(props) {
-  const { cases = [], draftItems = [], carousel = true } = props;
+  const { cases = [], draftItems = [], carousel = true, showPlaceholders = true } = props;
   const copy = { ...props };
   const approvedCases = cases.filter((study) => study?.headline && study?.result && study?.verified);
+  // 26 Nov (John, GRE-6327 part 2): the placeholders show to visitors until Ben's case studies arrive. Each one is
+  // badged with the draft badge and claims nothing; GSAM turns them off with showPlaceholders (landing data-copy).
+  const placeholders = showPlaceholders ? draftItems : [];
   return <div className="td-segment td-proof-segment">
-    <section className={'td-section td-proof-section' + (!approvedCases.length && !(REVIEW_CONTENT && draftItems.length) ? ' td-proof-awaiting' : '')} id="cases"><div className="td-proof-heading">{editText(props, 'proofKicker', copy.proofKicker, 'p', 'td-kicker')}<h2>{editText(props, 'proofHeading', copy.proofHeading)}</h2></div>
-      {approvedCases.length ? <Carousel enabled={carousel} label={copy.proofKicker} items={approvedCases} render={(study) => <div className="td-case">{study.image && <img className="td-case-image" src={study.image} alt={study.imageAlt || ''} loading="lazy" />}<div className="td-case-copy"><strong>{editText(props, 'headline', study.headline, 'span', undefined, 'cases', cases.indexOf(study))}</strong><p>{study.problem}</p><p>{study.work}</p><p>{study.result}</p></div></div>} /> : REVIEW_CONTENT && draftItems.length ? <Carousel enabled={carousel} label={copy.proofKicker} items={draftItems} render={(item) => <div className="td-case td-case-draft"><div className="td-case-placeholder" aria-hidden="true">{String(draftItems.indexOf(item) + 1).padStart(2, '0')}</div><div className="td-case-copy"><span className="td-draft-badge">{copy.draftBadge}</span><strong>{item.headline}</strong><p>{copy.draftCaseLine}</p></div></div>} /> : <div className="td-proof-pending"><span className="td-proof-motif" aria-hidden="true" /><p className="td-pending">{editText(props, 'pendingLine', copy.pendingLine)} <a href={safeHref(copy.proofHref)}>{editText(props, 'pendingLink', copy.pendingLink)}</a>.</p></div>}
+    <section className={'td-section td-proof-section' + (!approvedCases.length && !placeholders.length ? ' td-proof-awaiting' : '')} id="cases"><div className="td-proof-heading">{editText(props, 'proofKicker', copy.proofKicker, 'p', 'td-kicker')}<h2>{editText(props, 'proofHeading', copy.proofHeading)}</h2></div>
+      {approvedCases.length ? <Carousel enabled={carousel} label={copy.proofKicker} items={approvedCases} render={(study) => <div className="td-case">{study.image && <img className="td-case-image" src={study.image} alt={study.imageAlt || ''} loading="lazy" />}<div className="td-case-copy"><strong>{editText(props, 'headline', study.headline, 'span', undefined, 'cases', cases.indexOf(study))}</strong><p>{study.problem}</p><p>{study.work}</p><p>{study.result}</p></div></div>} /> : placeholders.length ? <Carousel enabled={carousel} label={copy.proofKicker} items={placeholders} render={(item, i) => <div className="td-case td-case-draft"><div className="td-case-placeholder" aria-hidden="true">{String(i + 1).padStart(2, '0')}</div><div className="td-case-copy"><span className="td-draft-badge">{copy.draftBadge}</span><strong>{item.headline}</strong><p>{copy.draftCaseLine}</p></div></div>} /> : <div className="td-proof-pending"><span className="td-proof-motif" aria-hidden="true" /><p className="td-pending">{editText(props, 'pendingLine', copy.pendingLine)} <a href={safeHref(copy.proofHref)}>{editText(props, 'pendingLink', copy.pendingLink)}</a>.</p></div>}
     </section>
   </div>;
 }
@@ -216,7 +226,7 @@ export function TwoDoorsTools(props) {
   const copy = { ...props };
   return <div className="td-segment">
     <section className="td-section" id="tools">{editText(props, 'toolsKicker', copy.toolsKicker, 'p', 'td-kicker td-teal')}<h2>{editText(props, 'toolsHeading', copy.toolsHeading)}</h2>{editText(props, 'toolsIntro', copy.toolsIntro, 'p')}
-      <Carousel enabled={carousel} label={copy.toolsKicker} items={tools} render={(tool) => <article className="td-tool-card">{tool.image && <img className="td-tool-image" src={tool.image} alt="" loading="lazy" />}<h3>{tool.name}</h3><p>{tool.line}</p><a href={safeHref(tool.href || copy.toolsHref)}>{copy.toolLinkPrefix} {tool.name} {copy.toolLinkSuffix}</a></article>} />
+      <Carousel enabled={carousel} label={copy.toolsKicker} items={tools} render={(tool) => <article className="td-tool-card">{tool.image && <img className="td-tool-image" src={tool.image} alt="" loading="lazy" decoding="async" width="400" height="90" />}<h3>{tool.name}</h3><p>{tool.line}</p><a href={safeHref(tool.href || copy.toolsHref)}>{copy.toolLinkPrefix} {tool.name} {copy.toolLinkSuffix}</a></article>} />
     </section>
     {copy.closeHeading && <TwoDoorsClose {...props} />}
     {copy.bottomHeading && <TwoDoorsBottom {...props} />}
@@ -236,7 +246,7 @@ export function TwoDoorsBottom(props) {
 export function DevTools(props) {
   const { heading, intro, tools = [] } = props;
   const copy = { ...props };
-  return <div className="td-home td-dev-page"><section className="td-intro">{editText(props, 'devKicker', copy.devKicker, 'p', 'td-kicker td-teal')}<h1>{editText(props, 'heading', heading)}</h1>{editText(props, 'intro', intro, 'p', 'td-lede')}<a className="td-pill td-pill-teal" href={safeHref(copy.shopHref)}>{editText(props, 'shopCta', copy.shopCta)}</a></section><section className="td-section"><h2>{editText(props, 'brandHeading', copy.brandHeading)}</h2><div className="td-brand-grid">{tools.map((tool) => <article className="td-tool-card" key={tool.name}>{tool.image && <img className="td-tool-image" src={tool.image} alt="" loading="lazy" />}<h3>{tool.name}</h3><p>{tool.line}</p><a href={safeHref(tool.href || copy.shopHref)}>{editText(props, 'brandCta', copy.brandCta)}</a></article>)}</div><p className="td-mail">{editText(props, 'helpLine', copy.helpLine)} <a href={safeMailto(copy.helpEmail)}>{editText(props, 'helpEmail', copy.helpEmail)}</a></p></section></div>;
+  return <div className="td-home td-dev-page"><section className="td-intro">{editText(props, 'devKicker', copy.devKicker, 'p', 'td-kicker td-teal')}<h1>{editText(props, 'heading', heading)}</h1>{editText(props, 'intro', intro, 'p', 'td-lede')}<a className="td-pill td-pill-teal" href={safeHref(copy.shopHref)}>{editText(props, 'shopCta', copy.shopCta)}</a></section><section className="td-section"><h2>{editText(props, 'brandHeading', copy.brandHeading)}</h2><div className="td-brand-grid">{tools.map((tool) => <article className="td-tool-card" key={tool.name}>{tool.image && <img className="td-tool-image" src={tool.image} alt="" loading="lazy" decoding="async" width="400" height="90" />}<h3>{tool.name}</h3><p>{tool.line}</p><a href={safeHref(tool.href || copy.shopHref)}>{editText(props, 'brandCta', copy.brandCta)}</a></article>)}</div><p className="td-mail">{editText(props, 'helpLine', copy.helpLine)} <a href={safeMailto(copy.helpEmail)}>{editText(props, 'helpEmail', copy.helpEmail)}</a></p></section></div>;
 }
 
 export const css = '';
@@ -277,10 +287,11 @@ export const proofPuck = {
   fields: {
     ...copyFields(proofFields),
     carousel: { type: 'radio', label: 'Carousel', options: [{ label: 'On', value: true }, { label: 'Still', value: false }] },
+    showPlaceholders: { type: 'radio', label: 'Show placeholders until verified cases exist', options: [{ label: 'On', value: true }, { label: 'Off', value: false }] },
     draftItems: { type: 'array', label: 'Draft case placeholders', arrayFields: { headline: { type: 'text', label: 'Placeholder label' }, image: { type: 'custom', label: 'Generic image', render: (props) => <MediaField {...props} /> } }, defaultItemProps: { headline: '', image: '' }, getItemSummary: (item) => item.headline || 'Draft' },
     cases: { type: 'array', label: 'Verified case studies', arrayFields: { headline: { type: 'text', label: 'Outcome headline' }, problem: { type: 'textarea', label: 'Problem and baseline' }, work: { type: 'textarea', label: 'What we did and duration' }, result: { type: 'textarea', label: 'Measured result and period' }, image: { type: 'custom', label: 'Image', render: (props) => <MediaField {...props} /> }, imageAlt: { type: 'text', label: 'Image description' }, verified: { type: 'radio', label: 'Facts and naming permission confirmed', options: [{ label: 'No', value: false }, { label: 'Yes', value: true }] } }, defaultItemProps: { headline: '', problem: '', work: '', result: '', image: '', imageAlt: '', verified: false }, getItemSummary: (item) => item.headline || 'Case study' },
   },
-  defaultProps: { ...textDefaults(proofFields), cases: [], draftItems: [], carousel: true },
+  defaultProps: { ...textDefaults(proofFields), cases: [], draftItems: [], carousel: true, showPlaceholders: true },
   render: (props) => <TwoDoorsProof {...props} />,
 };
 
@@ -295,3 +306,28 @@ export const devToolsPuck = {
   render: (props) => <DevTools {...props} />,
 };
 export { publicClientMarks };
+
+// John, 6 Dec: Our story reads in short steps. Outside the editor each sentence is its own line, and the lines light
+// up in turn as the reader scrolls: a line brightens once it rises past two thirds of the screen (two-doors.css,
+// .td-story-line). Rendered bright; only after hydration are lines below that point dimmed, so nothing hides without
+// script. Reduced motion keeps every line bright. The editor and GSAM's field marks keep the editable paragraph.
+function storyCopy(props, field, value) {
+  if (props.puck?.isEditing || props.gsMarkFields === true || !value) return editText(props, field, value, 'p');
+  const lines = String(value).split(/(?<=[.!?])\s+(?=[A-Z0-9"“‘(])/).filter(Boolean);
+  return <p>{lines.map((line, i) => <span className="td-story-line" key={i}>{line}{i < lines.length - 1 ? ' ' : ''}</span>)}</p>;
+}
+
+function StoryBody({ children }) {
+  const root = useRef(null);
+  useEffect(() => {
+    const lines = [...(root.current?.querySelectorAll('.td-story-line') ?? [])];
+    if (!lines.length || typeof IntersectionObserver === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) entry.target.classList.toggle('is-read', entry.isIntersecting || entry.boundingClientRect.top < 0);
+    }, { rootMargin: '0px 0px -34% 0px' });
+    root.current.classList.add('td-story-steps');
+    for (const line of lines) observer.observe(line);
+    return () => { observer.disconnect(); root.current?.classList.remove('td-story-steps'); };
+  }, []);
+  return <div className="td-story-body" ref={root}>{children}</div>;
+}

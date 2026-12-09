@@ -16,6 +16,9 @@ test('GRE-3777: each new island renders from its tag with only allow-listed attr
     ['<gs-island name="product-list" data-vendor="aspose" data-category="pdf" data-limit="12" data-sort="price-desc"></gs-island>',
       { vendor: 'aspose', category: 'pdf', limit: '12', sort: 'price-desc' }],
     ['<gs-island name="stone-3d" data-size="accent"></gs-island>', { size: 'accent' }],
+    ['<gs-island name="dx-hero-ecosystem"></gs-island>', {}],
+    ['<gs-island name="time-cost" data-label="on this page"></gs-island>', { clockLabel: 'on this page' }],
+    ['<gs-island name="tide-backdrop"></gs-island>', {}],
     ['<gs-island name="animation" data-effect="meridian" data-intensity="full" data-speed="normal" data-colour="teal"></gs-island>',
       { effect: 'meridian', intensity: 'full', speed: 'normal', colour: 'teal' }],
   ];
@@ -38,6 +41,15 @@ test('GRE-3777: island attributes outside their allow-list or pattern are droppe
     'gs-island[product-list] @data-limit', 'gs-island[product-list] @data-sort', 'gs-island[product-list] @data-vendor',
     'gs-island[animation] @data-effect', 'gs-island[animation] @data-intensity', 'gs-island[animation] @data-colour',
     'gs-island[stone-3d] @data-size', 'gs-island[stone-3d] @style', 'gs-island[account-entry] @data-href']);
+});
+
+test('GRE-6737: the time-cost label takes short plain words only; the tide backdrop takes no attributes', () => {
+  const { nodes, removed } = island('<gs-island name="time-cost" data-label="<b>x</b>"></gs-island>'
+    + '<gs-island name="time-cost" data-label="this label is far too long to sit beside the clock"></gs-island>'
+    + '<gs-island name="tide-backdrop" data-arcs="900" style="position:fixed"></gs-island>');
+  assert.deepEqual(nodes.map((node) => node.props), [{}, {}, {}]);
+  assert.deepEqual(removed, ['gs-island[time-cost] @data-label', 'gs-island[time-cost] @data-label',
+    'gs-island[tide-backdrop] @data-arcs', 'gs-island[tide-backdrop] @style']);
 });
 
 test('GRE-3777: every animation effect value names a background effect with a renderer', async () => {
@@ -105,4 +117,13 @@ test('GRE-1861: the intelligence dashboard island takes only a known starting ta
   const bad = island('<gs-island name="intel-dashboard" data-tab="admin" data-feed="https://x.example"></gs-island>');
   assert.deepEqual(bad.nodes[0].props, {});
   assert.deepEqual(bad.removed, ['gs-island[intel-dashboard] @data-tab', 'gs-island[intel-dashboard] @data-feed']);
+});
+
+test('GRE-6446: service-basket takes one of the eight Transformation Services categories, nothing else', () => {
+  const ok = island('<gs-island name="service-basket" data-category="websites"></gs-island>');
+  assert.deepEqual(ok.nodes[0].props, { category: 'websites' });
+  const bad = island('<gs-island name="service-basket" data-category="Websites &amp; Web Apps" data-x="1"></gs-island>');
+  assert.deepEqual(bad.nodes[0].props, {});
+  assert.equal(bad.removed.length, 2);
+  assert.equal(ISLANDS['service-basket'].component, 'ServiceBasket');
 });

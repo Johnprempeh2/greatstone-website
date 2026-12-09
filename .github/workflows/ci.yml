@@ -4,6 +4,8 @@ on:
   push:
     branches: [main]
   pull_request:
+  # The daily Insights refresh pushes with the built-in token, which starts no push run, so it starts this one (GRE-7600).
+  workflow_dispatch: {}
 
 jobs:
   build-test:
@@ -12,7 +14,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
       - run: npm ci
       - name: Shared site contract
@@ -50,6 +52,49 @@ jobs:
       - name: Org scoping and no duplicate client credentials (netlify/database/migrations — the live website DB)
         run: npm run org-scope:check:netlify
 
+  a11y-warn:
+    # Warn-only accessibility check (GRE-7228): axe-core on the top 10 pages at 1440 and 390 wide, on this commit's own
+    # Next build with the sample catalogue (GRE-7329). Staging is the fallback only for a push to main whose build did
+    # not start. It reports and never fails the job; making it blocking on serious/critical is John's separate decision.
+    name: Accessibility (axe-core, warn only)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+      - run: npm ci
+      - name: Chromium for Playwright
+        run: npx playwright install --with-deps chromium || true
+      - name: Build and start this commit (Next, sample catalogue)
+        env:
+          NEXT_CATALOGUE_FIXTURE: next-proof/fixtures/public-catalogue-2026-10-22.json
+        run: |
+          npm run build:next || exit 0
+          nohup npx next start --port 5181 > next-start.log 2>&1 &
+          for attempt in $(seq 1 30); do
+            if curl -fsS -o /dev/null http://localhost:5181/; then
+              echo "A11Y_LOCAL_BASE=http://localhost:5181" >> "$GITHUB_ENV"
+              echo "This commit's build is up on http://localhost:5181"
+              exit 0
+            fi
+            sleep 1
+          done
+          echo "This commit's build did not start"; cat next-start.log || true
+      - name: axe-core on the top 10 pages (warn only)
+        run: |
+          node scripts/a11y-check.mjs || true
+          [ -f a11y-report/summary.md ] && cat a11y-report/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - name: Upload the full report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: a11y-report
+          path: a11y-report/
+          if-no-files-found: ignore
+
   netlify-db-rls:
     # The Netlify Database migrations and their RLS suites (GRE-1795) on Postgres 18, the version Netlify Database
     # runs. The build-test job's npm test runs the same suites on the runner's own Postgres.
@@ -59,7 +104,7 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
           cache: 'npm'
       - run: npm ci
       - name: Postgres 18 server binaries

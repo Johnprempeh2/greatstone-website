@@ -5,6 +5,7 @@
 // GRE-3777: every island also has a label and a placeholder, which GSAM live design shows where the
 // island cannot run (see islandPlaceholderCss and the /_islands answer).
 import { BACKGROUND_EFFECTS, COLOURS } from './motion-contract.mjs';
+import { transformationServices } from '../src/data/transformation-services.mjs';
 
 export const ISLAND_CONTRACT = 1;
 
@@ -31,6 +32,9 @@ export const ISLANDS = {
       'data-service': { prop: 'service', pattern: slug },
       'data-service-name': { prop: 'serviceName', pattern: /^[A-Za-z0-9][A-Za-z0-9 &,.'()+/-]{0,79}$/ },
     } },
+  // GRE-6446: one Transformation Services category's services with Add to basket; the basket sends one enquiry.
+  'service-basket': { component: 'ServiceBasket', label: 'Service basket', placeholder: "A category's services, each with Add to basket. The basket sends one enquiry.", height: 64,
+    attributes: { 'data-category': enumRule('category', transformationServices.map((item) => item.id)) } },
   // GRE-3862: `header` is the studio header's account button.
   'account-entry': { component: 'AccountEntry', label: 'Account entry', placeholder: 'Sign in, or My account when signed in.', height: 48, inline: true,
     attributes: { 'data-style': enumRule('look', ['button', 'link', 'header']) } },
@@ -45,6 +49,15 @@ export const ISLANDS = {
     } },
   'stone-3d': { component: 'StoneIsland', label: '3D stone', placeholder: 'The 3D Greatstone stone. A still image on phones and with reduced motion.', height: 420,
     attributes: { 'data-size': enumRule('size', ['hero', 'accent']) } },
+  // GRE-6664: the /consultancy "Gravity" hero (GRE-6635): tools pulled in onto the rings around the stone. Its motion
+  // and pointer reaction need script, which page HTML cannot carry; the markup is the end frame without it.
+  'dx-hero-ecosystem': { component: 'DxHeroIsland', label: 'Consultancy hero', placeholder: 'AI and business tools pulled in onto rings around the stone: one ecosystem. Still with reduced motion.', height: 660,
+    attributes: {} },
+  // GRE-6737: the booking page hero (John, 30 Nov): the live time-on-page chip and the tide arcs behind it.
+  'time-cost': { component: 'TimeCostIsland', label: 'Time on page', placeholder: 'A live clock of the time the visitor has spent on this page. Still with reduced motion.', height: 120,
+    attributes: { 'data-label': { prop: 'clockLabel', pattern: /^[A-Za-z0-9][A-Za-z0-9 ,.'’-]{0,39}$/ } } },
+  'tide-backdrop': { component: 'TideBackdropIsland', label: 'Tide backdrop', placeholder: 'Arcs of the tide of time, filling the section behind its words. Still with reduced motion.', height: 80,
+    attributes: {} },
   animation: { component: 'AnimationIsland', label: 'Animation', placeholder: 'A decorative background animation. Still with reduced motion.', height: 320,
     attributes: {
       'data-effect': enumRule('effect', ANIMATION_EFFECTS),
@@ -61,6 +74,11 @@ export const ISLANDS = {
   // GRE-3778: the frozen landing (Two Doors, v15) renders its published blocks unchanged.
   'two-doors-landing': { component: 'TwoDoorsLanding', label: 'Two Doors landing', placeholder: 'The frozen Two Doors landing: doors and hero.', height: 900,
     // Its words, from GSAM's Website module: a JSON object of text fields and showCue (app/TwoDoorsLanding.jsx filters it).
+    attributes: { 'data-copy': { prop: 'copy', pattern: /^\{[\s\S]{0,20000}\}$/ } } },
+  // GRE-6331: the case-study carousel on any page (the Case Studies page first). Verified cases come from the release's
+  // Case Studies page, one <article class="gs-case-study" data-verified="true"> each (next-proof/case-studies.mjs);
+  // until there are any, the marked placeholders show. data-copy takes the landing's text fields and showPlaceholders.
+  'case-studies': { component: 'CaseStudies', label: 'Case studies', placeholder: 'The case-study carousel: verified cases from this release, or marked placeholders.', height: 560,
     attributes: { 'data-copy': { prop: 'copy', pattern: /^\{[\s\S]{0,20000}\}$/ } } },
 };
 

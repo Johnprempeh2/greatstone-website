@@ -102,10 +102,12 @@ const QUOTE = 'a5000000-0000-4000-8000-000000000001';
 const PAID = 'a6000000-0000-4000-8000-000000000001';
 const CUSTOMER = 'a7000000-0000-4000-8000-000000000001';
 const OTHER_CUSTOMER = 'a7000000-0000-4000-8000-000000000002';
+const TEST_CUSTOMER = '050a4d9d-ecb2-4e61-ad24-8b35cf8cbbc2';
 let db;
 let pool;
 let handler;
 const logs = [];
+const placed = []; // PO orders whose email and Pipedrive deal followed an issue (GRE-6336)
 
 before(async () => {
   if (skip) return;
@@ -140,7 +142,8 @@ before(async () => {
     ('${CUSTOMER}', '${ORG}', 'billing-a', 'Billing A'),
     ('${OTHER_CUSTOMER}', '${OTHER}', 'billing-b', 'Billing B');`);
   pool = new pg.Pool({ connectionString: db.url, max: 4 });
-  handler = makeAdminBridgeHandler({ pool: () => pool, keys: KEYS, allowedIps: new Set(), log: (m) => logs.push(m), stripe: () => 'test' });
+  handler = makeAdminBridgeHandler({ pool: () => pool, keys: KEYS, allowedIps: new Set(), log: (m) => logs.push(m), stripe: () => 'test',
+    followUp: { poPlaced: async (_db, id) => { placed.push(id); return { email: 'sent', crm: 'synced' }; } } });
 });
 
 after(async () => { await pool?.end(); db?.stop(); });
@@ -194,6 +197,32 @@ test('the payment report comes from the site database only: a boolean for Stripe
   assert.equal((await call(signed('/api/admin/v1/orders/a6000000-0000-4000-8000-000000000003'))).body.item.reference, null);
   assert.equal((await call(signed('/api/admin/v1/payments?from=yesterday'))).status, 400);
   assert.equal((await call(signed('/api/admin/v1/payments?customer=x'))).status, 400);
+});
+
+test('a marked test client order never enters payment rows, totals or refund totals', { skip }, async () => {
+  const order = 'a6000000-0000-4000-8000-000000000004';
+  const before = (await call(signed('/api/admin/v1/payments'))).body;
+  sql(`INSERT INTO customers (id, org_id, slug, name, is_test_client)
+      VALUES ('${TEST_CUSTOMER}', '${ORG}', 'fixture-test', 'Fixture Test', true);
+    INSERT INTO orders (id, org_id, reference, customer_id, status, total_minor, refunded_minor, stripe_payment_intent, currency)
+      VALUES ('${order}', '${ORG}', 'O-TEST', '${TEST_CUSTOMER}', 'confirmed', 9000, 200, 'pi_test', 'GBP');
+    INSERT INTO refund_requests (org_id, order_id, amount_minor, currency, reason, requested_by)
+      VALUES ('${ORG}', '${order}', 100, 'GBP', 'Fixture', 'system:fixture');`);
+  try {
+    const customers = await call(signed('/api/admin/v1/customers'));
+    assert.equal(customers.body.items.find((c) => c.id === TEST_CUSTOMER).is_test_client, true);
+    assert.equal(customers.body.items.find((c) => c.id === CUSTOMER).is_test_client, false);
+    const report = (await call(signed('/api/admin/v1/payments'))).body;
+    assert.deepEqual([report.totals, report.refundRequests, report.items.map((o) => o.id)],
+      [before.totals, before.refundRequests, before.items.map((o) => o.id)]);
+    assert.equal(report.items.some((o) => o.id === order), false);
+    const refusal = db.psql(`UPDATE customers SET is_test_client = false WHERE id = '${TEST_CUSTOMER}';`);
+    assert.notEqual(refusal.status, 0, 'reserved customer cannot lose its marker');
+    assert.match(refusal.stderr, /customers_reserved_test_client_marked/);
+  } finally {
+    sql(`DELETE FROM refund_requests WHERE order_id = '${order}'; DELETE FROM orders WHERE id = '${order}';
+      DELETE FROM customers WHERE id = '${TEST_CUSTOMER}';`);
+  }
 });
 
 test('billing lines list by customer, page, get, create, update, end and soft delete with audit', { skip }, async () => {
@@ -364,6 +393,9 @@ test('quote to invoice: an agent converts and edits the draft, a person issues i
   const issued = await call(write(`/api/admin/v1/invoices/${order}/issue`, { expectedRowVersion: 2 }, { actor: JOHN }));
   assert.equal(issued.body.item.status, 'confirmed');
   assert.match(issued.body.item.invoice_number, /^INV-\d{4}-\d{5}$/);
+  // only the issue that committed places the order; the refused and stale calls did not (GRE-6336)
+  assert.deepEqual(issued.body.followUp, { email: 'sent', crm: 'synced' });
+  assert.deepEqual(placed, [order]);
 });
 
 test('an import: an agent makes the dry run, a person applies it', { skip }, async () => {
@@ -391,6 +423,29 @@ test('FX: a person sets the rate at its row version; the change log names them',
     WHERE a.nonce = '${nonce}' AND c.table_name = 'org_settings';`), JOHN);
   assert.equal((await call(patch('/api/admin/v1/fx', { usdToGbpDisplayRate: '1.33', expectedRowVersion: 1 }, { actor: JOHN }))).status, 409);
   assert.equal((await call(patch('/api/admin/v1/fx', { usdToGbpDisplayRate: '500', expectedRowVersion: 2 }, { actor: JOHN }))).status, 400);
+});
+
+test('shop currency: only a person switches it, at the row version, and it joins the rate history', { skip }, async () => {
+  const fx = (await call(signed('/api/admin/v1/fx'))).body.item;
+  assert.equal(fx.shop_currency, 'GBP');
+  const version = sql('SELECT row_version FROM org_settings;');
+  // an agent is refused, by the route and again by the database function
+  const refused = await call(patch('/api/admin/v1/fx', { shopCurrency: 'USD', expectedRowVersion: Number(version) }));
+  assert.deepEqual([refused.status, refused.body.error.code], [403, 'denied']);
+  assert.equal(sql('SELECT shop_currency FROM org_settings;'), 'GBP');
+  // one change at a time, and only GBP or USD
+  assert.equal((await call(patch('/api/admin/v1/fx', { shopCurrency: 'USD', usdToGbpDisplayRate: '1.40', expectedRowVersion: Number(version) }, { actor: JOHN }))).status, 400);
+  assert.equal((await call(patch('/api/admin/v1/fx', { shopCurrency: 'EUR', expectedRowVersion: Number(version) }, { actor: JOHN }))).status, 400);
+  const res = await call(patch('/api/admin/v1/fx', { shopCurrency: 'USD', expectedRowVersion: Number(version) }, { actor: JOHN }));
+  assert.equal(res.status, 200, JSON.stringify(res.body));
+  assert.equal(res.body.item.shop_currency, 'USD');
+  assert.deepEqual([res.body.item.history[0].old_currency, res.body.item.history[0].new_currency, res.body.item.history[0].new_rate],
+    ['GBP', 'USD', res.body.item.usd_to_gbp_display_rate]);
+  assert.equal((await call(patch('/api/admin/v1/fx', { shopCurrency: 'GBP', expectedRowVersion: Number(version) }, { actor: JOHN }))).status, 409);
+  const back = await call(patch('/api/admin/v1/fx', { shopCurrency: 'GBP', expectedRowVersion: res.body.item.row_version }, { actor: JOHN }));
+  assert.deepEqual([back.status, back.body.item.shop_currency, back.body.item.history[0].new_currency], [200, 'GBP', 'GBP']);
+  // the database refuses an agent too
+  assert.match(db.psql(`SELECT bridge_set_shop_currency('USD', 1);`).stderr, /bridge|denied|permission/i);
 });
 
 test('refund requests go through the refund key; a person decides; no Stripe call is made', { skip }, async () => {

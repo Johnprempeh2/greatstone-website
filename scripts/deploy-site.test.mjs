@@ -4,8 +4,11 @@ import { mkdtemp, mkdir, writeFile, readFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { spawnSync, spawn } from 'node:child_process';
+import { generateKeyPairSync, sign, randomUUID } from 'node:crypto';
 import { createServer } from 'node:http';
 import htmlSample from '../next-proof/fixtures/html-release-sample.json' with { type: 'json' };
+import { SITE_CONTRACT } from '../next-proof/site-contract.mjs';
+import { protectedFile } from './deploy-site.mjs';
 
 const script = new URL('./deploy-site.mjs', import.meta.url).pathname;
 const site = 'gre1795-website-db-staging';
@@ -14,6 +17,16 @@ function git(cwd, ...args) {
   const result = spawnSync('git', args, { cwd, encoding: 'utf8' });
   assert.equal(result.status, 0, result.stderr);
   return result.stdout.trim();
+}
+
+// GSAM's deploy signing key, as GSAM makes it: Ed25519, the public half shown as the raw key in base64url.
+const signer = generateKeyPairSync('ed25519');
+const publicKey = signer.publicKey.export({ format: 'jwk' }).x;
+/** A ticket as GSAM signs it; `key` signs with another key (a forger's). */
+function ticket(fields = {}, key = signer.privateKey) {
+  const body = Buffer.from(JSON.stringify({ v: 1, action: 'deploy', mode: 'staging', site: 'greatstone-home', id: randomUUID(),
+    exp: Date.now() + 10 * 60 * 1000, by: 'UGJwnXKO0P0yBvVh4krv4LH3EThDwrRP', ...fields })).toString('base64url');
+  return `${body}.${sign(null, Buffer.from(body), key).toString('base64url')}`;
 }
 
 async function fixture(t) {
@@ -28,7 +41,7 @@ async function fixture(t) {
   git(cwd, 'config', 'user.email', 'test@example.invalid');
   git(cwd, 'config', 'user.name', 'Test');
   await writeFile(join(cwd, 'src', 'app.js'), 'original');
-  await writeFile(join(cwd, 'contracts', 'check.mjs'), `if (process.argv[2] !== '--site-speaks' || process.argv[3] !== '1' || process.env.CONTRACT_CHECK_FAIL === '1') process.exitCode = 1;\n`);
+  await writeFile(join(cwd, 'contracts', 'check.mjs'), `if (process.argv[2] !== '--site-speaks' || process.argv[3] !== '${SITE_CONTRACT}' || process.env.CONTRACT_CHECK_FAIL === '1') process.exitCode = 1;\n`);
   // Stand-ins for the editor alias step (GRE-2804): the prepared copy carries src and scripts
   // from this checkout, and the alias upload logs its site and the engine commit it must report.
   await mkdir(join(cwd, 'next-proof', 'scripts'), { recursive: true });
@@ -60,8 +73,14 @@ if (process.env.ALIAS_FAIL === '1') process.exitCode = 1;
   const served = [site];
   const restores = [];
   const failing = new Set();
+  // The functions the new deploy lists (GRE-6350): Next's server handler unless a test drops it.
+  const functions = [{ n: '___netlify-server-handler' }, { n: 'catalogue' }];
+  // Public site deploys a Roll back can name (GET /sites/<id>/deploys/<id>).
+  const publicDeploys = new Map([['aaaaaaaaaaaaaaaaaaaaaaaa', { state: 'ready', context: 'production' }]]);
   // Staging as the pre-Deploy gate sees it (GRE-4707): the pages it answers, the release it serves, its shop.
   const staging = { failing: new Map(), redirects: new Set(), release: '4', emptyShop: false };
+  // What the new deploy answers for the noindex check (GRE-7227): a staging build sends both.
+  const noindex = { tag: 'noindex, nofollow', robots: 'User-agent: *\nDisallow: /\n' };
   const shopPage = (empty) => empty ? '<h3>Catalogue unavailable</h3>' : '<a class="st-card" href="/product/sample-product">';
   const server = createServer((req, res) => {
     res.setHeader('Content-Type', 'application/json');
@@ -69,7 +88,8 @@ if (process.env.ALIAS_FAIL === '1') process.exitCode = 1;
     if (req.url.startsWith('/draft')) {
       const path = req.url.slice('/draft'.length);
       res.statusCode = failing.has(path) ? 500 : 200;
-      res.end(path === '/shop' ? shopPage(failing.has('/shop (empty)')) : '{}');
+      if (noindex.tag) res.setHeader('X-Robots-Tag', noindex.tag);
+      res.end(path === '/shop' ? shopPage(failing.has('/shop (empty)')) : path === '/robots.txt' ? noindex.robots : '{}');
       return;
     }
     if (req.url.startsWith('/staging/')) {
@@ -80,10 +100,21 @@ if (process.env.ALIAS_FAIL === '1') process.exitCode = 1;
       res.end(path === '/shop' ? shopPage(staging.emptyShop) : '{}');
       return;
     }
+    if (/^\/api\/v1\/deploys\/[^/]+$/.test(req.url)) {
+      res.end(JSON.stringify({ available_functions: functions }));
+      return;
+    }
     const restore = /^\/api\/v1\/sites\/[^/]+\/deploys\/([^/]+)\/restore$/.exec(req.url);
     if (restore && req.method === 'POST') {
       restores.push(restore[1]);
       res.end('{}');
+      return;
+    }
+    const one = /^\/api\/v1\/sites\/(3b1e97e6-e184-4251-badd-deed532be3ab)\/deploys\/([^/]+)$/.exec(req.url);
+    if (one) {
+      const found = publicDeploys.get(one[2]);
+      res.statusCode = found ? 200 : 404;
+      res.end(JSON.stringify(found ? { id: one[2], site_id: one[1], title: `gsam-source:prod:${'b'.repeat(40)}`, ...found } : {}));
       return;
     }
     if (/^\/api\/v1\/sites\/(?:3b1e97e6-e184-4251-badd-deed532be3ab|6689e558-855b-40b1-be45-c530531fed45)$/.test(req.url)) {
@@ -106,6 +137,7 @@ if (process.env.ALIAS_FAIL === '1') process.exitCode = 1;
     NODE_ENV: 'test', NETLIFY_AUTH_TOKEN: 'test-token', NETLIFY_TEST_API_URL: url,
     GSAM_API_URL: url, GSAM_API_KEY: 'test-key', GSAM_TASK_ID: 'test-task', DEPLOY_LOG: log,
     SHARED_LOCK_FILE: join(cwd, 'bin', 'shared-lock.json'),
+    GSAM_DEPLOY_PUBLIC_KEY: publicKey,
   };
   function commit(path, content) {
     return mkdir(dirname(join(cwd, path)), { recursive: true })
@@ -123,10 +155,10 @@ if (process.env.ALIAS_FAIL === '1') process.exitCode = 1;
     const status = await new Promise((resolve) => child.on('exit', resolve));
     return { status, stdout, stderr };
   }
-  return { cwd, base, env, log, commit, run,
+  return { cwd, base, env, log, commit, run, ticket, publicDeploys,
     setComments: (value) => { comments = value; }, setInteractions: (value) => { interactions = value; },
     setDeploys: (value) => { deploys = value; }, servePublicSite: () => { served.push('greatstone-home'); },
-    serve: (name) => { served.push(name); }, restores, failing, staging };
+    serve: (name) => { served.push(name); }, restores, failing, staging, functions, noindex };
 }
 
 function stagingCard(sha, changes = {}, cardSite = site) {
@@ -220,48 +252,33 @@ test('staging card covers a later main with front-end-only drift', async (t) => 
   assert.match(await readFile(f.log, 'utf8'), /--prod/);
 });
 
-test('staging card never covers drift into migrations, functions, auth or build config', async (t) => {
-  const protectedPaths = [
-    'netlify/database/migrations/054_x/migration.sql', 'netlify/functions/auth.mjs',
-    'netlify/edge-functions/gate.mjs', 'supabase/migrations/1_x.sql', 'db/seed.sql',
-    'app/media/[file]/route.js', 'app/api/hook.js', 'middleware.js', 'netlify.toml',
-    'package.json', 'package-lock.json', 'next.config.mjs', 'vite.config.js', '.env.production',
-    'public/_headers', 'scripts/list-edge-secrets.mjs', 'src/cms/auth.js', 'src/store/adminAuth.mjs',
-    'src/store/PasswordInput.jsx', 'src/lib/login.js',
-  ];
-  for (const path of protectedPaths) {
-    const f = await fixture(t);
-    git(f.cwd, 'checkout', '-q', 'main');
-    f.setInteractions([stagingCard(f.base)]);
-    await f.commit('src/app.js', 'front-end');
-    await f.commit(path, 'protected');
-    const result = await f.run('prod');
-    assert.equal(result.status, 1, path);
-    assert.match(result.stderr, /production refused/, path);
-  }
+// Every path a staging card must not carry across main drift (GRE-7818: one table, no git fixture per path).
+const PROTECTED_PATHS = [
+  'netlify/database/migrations/054_x/migration.sql', 'netlify/functions/auth.mjs',
+  'netlify/edge-functions/gate.mjs', 'supabase/migrations/1_x.sql', 'db/seed.sql',
+  'app/media/[file]/route.js', 'app/api/hook.js', 'middleware.js', 'netlify.toml',
+  'package.json', 'package-lock.json', 'next.config.mjs', 'vite.config.js', '.env.production',
+  'public/_headers', 'scripts/list-edge-secrets.mjs', 'src/cms/auth.js', 'src/store/adminAuth.mjs',
+  'src/store/PasswordInput.jsx', 'src/lib/login.js', '.github/workflows/ci.yml', 'next.config.ts',
+  'next-proof/netlify.editor.toml',
+];
+
+test('staging card never covers drift into migrations, functions, auth, CI or build config', () => {
+  assert.equal(PROTECTED_PATHS.length, 23);
+  for (const path of PROTECTED_PATHS) assert.equal(protectedFile(path), true, path);
+  for (const path of ['src/app.js', 'app/ProofBlocks.jsx', 'public/_redirects', 'docs/screenshots/GRE-1/home.png'])
+    assert.equal(protectedFile(path), false, path);
 });
 
-async function assertProtectedDriftRefused(t, path) {
+test('staging card refuses production end to end when main drifts into a protected path', async (t) => {
   const f = await fixture(t);
   git(f.cwd, 'checkout', '-q', 'main');
   f.setInteractions([stagingCard(f.base)]);
   await f.commit('src/app.js', 'front-end');
-  await f.commit(path, 'protected');
+  await f.commit('supabase/migrations/1_x.sql', 'protected');
   const result = await f.run('prod');
-  assert.equal(result.status, 1, path);
-  assert.match(result.stderr, /production refused/, path);
-}
-
-test('staging card never covers drift into CI config', async (t) => {
-  await assertProtectedDriftRefused(t, '.github/workflows/ci.yml');
-});
-
-test('staging card never covers drift into a TypeScript Next config', async (t) => {
-  await assertProtectedDriftRefused(t, 'next.config.ts');
-});
-
-test('staging card never covers drift into a nested Netlify config', async (t) => {
-  await assertProtectedDriftRefused(t, 'next-proof/netlify.editor.toml');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /production refused/);
 });
 
 test('front-end drift never lets a staging card reach the public site', async (t) => {
@@ -271,7 +288,7 @@ test('front-end drift never lets a staging card reach the public site', async (t
   await f.commit('src/app.js', 'front-end');
   const result = await f.run('prod', 'greatstone-home');
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /production refused/);
+  assert.match(result.stderr, /deploy ticket refused: no ticket/);
 });
 
 test('a staging card never authorises the public site', async (t) => {
@@ -280,7 +297,7 @@ test('a staging card never authorises the public site', async (t) => {
   f.setInteractions([stagingCard(f.base)]);
   const result = await f.run('prod', 'greatstone-home');
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /production refused/);
+  assert.match(result.stderr, /deploy ticket refused: no ticket/);
 });
 
 function weeklyCard(sha, changes = {}) {
@@ -289,98 +306,162 @@ function weeklyCard(sha, changes = {}) {
     ...changes });
 }
 
-test('a weekly release card authorises both sites for its exact SHA', async (t) => {
+test('a weekly release card still covers a staging site, never the public site', async (t) => {
   const f = await fixture(t);
   git(f.cwd, 'checkout', '-q', 'main');
   f.setInteractions([weeklyCard(f.base)]);
   await stageContent(f, 4, { live: true });
-  // The fake Netlify API only serves the staging site, so the public run passes the gate
-  // and then stops at the deploy lookup.
   let result = await f.run('prod', 'greatstone-home');
-  assert.doesNotMatch(result.stderr, /production refused/);
-  assert.match(result.stderr, /greatstone-home\.netlify\.app\/deploys: 404/);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /deploy ticket refused: no ticket/);
   result = await f.run('prod');
   assert.equal(result.status, 0, result.stderr);
 });
 
-test('a weekly release card never covers public-site drift, other sites or agent resolution', async (t) => {
-  const f = await fixture(t);
-  git(f.cwd, 'checkout', '-q', 'main');
-  const cases = [
-    weeklyCard(f.base, { status: 'pending' }),
-    weeklyCard(f.base, { resolvedByUserId: null, resolvedByAgentId: 'agent-id' }),
-    weeklyCard(f.base, { payload: { detailsMarkdown: `Approve production deploy: ${site} ${f.base}` } }),
-    weeklyCard('a'.repeat(40)),
-  ];
-  for (const card of cases) {
-    f.setInteractions([card]);
-    const result = await f.run('prod', 'greatstone-home');
-    assert.equal(result.status, 1, JSON.stringify(card));
-    assert.match(result.stderr, /production refused/);
-  }
-  f.setInteractions([weeklyCard(f.base)]);
-  await f.commit('src/app.js', 'front-end');
+test('the old cut-over card and approval comment no longer reach the public site', async (t) => {
+  const f = await publicTrain(t, { withTicket: false });
+  f.setInteractions([stagingCard(f.base, { idempotencyKey: `confirmation:GRE-2567:cutover:${f.base}`,
+    payload: { detailsMarkdown: `Approve cut-over: greatstone-home ${f.base}` } })]);
+  f.setComments([{ authorType: 'user', body: `Approve production deploy: greatstone-home ${f.base}` }]);
   const result = await f.run('prod', 'greatstone-home');
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /production refused/);
+  assert.match(result.stderr, /deploy ticket refused: no ticket/);
+  await assert.rejects(readFile(f.log));
 });
 
-function cutoverCard(sha, changes = {}) {
-  return stagingCard(sha, { idempotencyKey: `confirmation:GRE-2567:cutover:${sha}`,
-    payload: { detailsMarkdown: `Approve cut-over: greatstone-home ${sha}` }, ...changes });
-}
-
-test('the GRE-2567 cut-over card authorises the public site for its exact SHA', async (t) => {
+// The lean Deploy (11 Nov): the public site takes only a ticket GSAM signed for staging's exact commit and release.
+async function publicTrain(t, { withTicket = true } = {}) {
   const f = await fixture(t);
   git(f.cwd, 'checkout', '-q', 'main');
   f.servePublicSite();
-  f.setInteractions([cutoverCard(f.base)]);
-  await stageContent(f, 4, { live: true });
+  f.serve('gre3833-next-db-staging');
+  f.setDeploys([{ state: 'ready', title: `gsam-source:staging:${f.base}` }]);
   f.env.TREE_LOG = join(f.cwd, 'bin', 'tree.txt');
-  const result = await f.run('prod', 'greatstone-home');
+  const { current } = await stageContent(f, 4, { live: true });
+  f.staged = current;
+  f.deployTicket = (fields = {}, key) => ticket({ sha: f.base, release: current.release, sha256: current.sha256, ...fields }, key);
+  if (withTicket) f.env.GSAM_DEPLOY_TICKET = f.deployTicket();
+  return f;
+}
+
+test('a good ticket deploys the public site once; the same ticket is refused the second time', async (t) => {
+  const f = await publicTrain(t);
+  let result = await f.run('prod', 'greatstone-home');
   assert.equal(result.status, 0, result.stderr);
-  assert.match(await readFile(f.log, 'utf8'), /--prod --json/);
+  assert.match(result.stdout, /Deploy ticket [0-9a-f-]{36} accepted/);
+  // The editor alias bakes staging's release, so GSAM's draft overlays what the public site serves (8 Nov).
+  assert.match(result.stdout, /Editor alias bakes staging's Content release 4/);
+  // GRE-4720: it bakes the parsed snapshot, not the raw schema 2 file the editor build refuses.
+  const baked = JSON.parse(await readFile(`${f.log}.baked.json`, 'utf8'));
+  assert.deepEqual([baked.release.number, baked.releaseSchema, baked.gsamSnapshot], [4, 2, true]);
+  await rm(f.log);
+  await rm(`${f.log}.baked.json`, { force: true });
+  result = await f.run('prod', 'greatstone-home');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /deploy ticket refused: it has been used already/);
+  await assert.rejects(readFile(f.log));
+});
+
+test('an unsigned, forged, expired, long-lived or mismatched ticket is refused before anything uploads', async (t) => {
+  const f = await publicTrain(t);
+  const forger = generateKeyPairSync('ed25519').privateKey;
+  const good = f.deployTicket();
+  const [body] = good.split('.');
+  const cases = [
+    ['', /no ticket/],
+    [body, /malformed/],
+    [`${body}.${Buffer.from('nope').toString('base64url')}`, /bad signature/],
+    [f.deployTicket({}, forger), /bad signature/],
+    [f.deployTicket({ exp: Date.now() - 1000 }), /expired/],
+    [f.deployTicket({ exp: Date.now() + 2 * 60 * 60 * 1000 }), /lives longer than 15 minutes/],
+    [f.deployTicket({ sha: 'c'.repeat(40) }), /it names commit c{40}/],
+    [f.deployTicket({ release: 3 }), /staging's content release changed/],
+    [f.deployTicket({ sha256: '0'.repeat(64) }), /staging's content release changed/],
+    [f.deployTicket({ action: 'rollback' }), /it is not a Deploy of greatstone-home/],
+    [f.deployTicket({ site: 'gre3833-next-db-staging' }), /it is not a Deploy of greatstone-home/],
+  ];
+  for (const [value, reason] of cases) {
+    f.env.GSAM_DEPLOY_TICKET = value;
+    const result = await f.run('prod', 'greatstone-home');
+    assert.equal(result.status, 1, `${reason}\n${result.stderr}`);
+    assert.match(result.stderr, new RegExp(`deploy ticket refused: ${reason.source}`));
+  }
+  await assert.rejects(readFile(f.log));
+  // Tampering with a good ticket's payload breaks its signature.
+  const tampered = Buffer.from(JSON.stringify({ ...JSON.parse(Buffer.from(body, 'base64url')), sha: 'd'.repeat(40) })).toString('base64url');
+  f.env.GSAM_DEPLOY_TICKET = `${tampered}.${good.split('.')[1]}`;
+  assert.match((await f.run('prod', 'greatstone-home')).stderr, /deploy ticket refused: bad signature/);
+});
+
+test('a ticket is refused when staging has moved on to another commit', async (t) => {
+  const f = await publicTrain(t);
+  f.setDeploys([{ state: 'ready', title: `gsam-source:staging:${'e'.repeat(40)}` }]);
+  const result = await f.run('prod', 'greatstone-home');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /staging no longer serves/);
+  await assert.rejects(readFile(f.log));
+});
+
+test('the workflow step reads the action and commit from a good ticket only', async (t) => {
+  const f = await publicTrain(t);
+  const cli = new URL('./deploy-ticket.mjs', import.meta.url).pathname;
+  const runCli = (value) => spawnSync(process.execPath, [cli], { encoding: 'utf8', env: { ...f.env, GSAM_DEPLOY_TICKET: value } });
+  let out = runCli(f.env.GSAM_DEPLOY_TICKET);
+  assert.equal(out.status, 0, out.stderr);
+  assert.equal(out.stdout, `action=deploy\nmode=staging\nsha=${f.base}\n`);
+  out = runCli(f.deployTicket({}, generateKeyPairSync('ed25519').privateKey));
+  assert.equal(out.status, 1);
+  assert.equal(out.stdout, '');
+  assert.match(out.stderr, /bad signature/);
+});
+
+// Roll back (11 Nov): put the earlier live deploy back with the content pointer it served, then check the site.
+test('a rollback ticket restores the earlier deploy and its content pointer, once', async (t) => {
+  const f = await publicTrain(t);
+  // A Deploy records what was live before it: deploy live-before, serving content release 4.
+  let result = await f.run('prod', 'greatstone-home');
+  assert.equal(result.status, 0, result.stderr);
+  const recorded = (await publicStore(f))['live-history/live-before.json'];
+  assert.deepEqual(JSON.parse(Buffer.from(recorded, 'base64')), f.staged);
+  const target = 'aaaaaaaaaaaaaaaaaaaaaaaa';
+  const store = await publicStore(f);
+  store[`live-history/${target}.json`] = recorded;
+  delete store.current;
+  await writeFile(join(f.cwd, 'bin', 'greatstone-home.json'), JSON.stringify(store));
+  f.env.GSAM_DEPLOY_TICKET = ticket({ action: 'rollback', deployId: target });
+  result = await f.run('rollback', 'greatstone-home');
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(f.restores, [target]);
+  assert.deepEqual(JSON.parse(Buffer.from((await publicStore(f)).current, 'base64')), f.staged);
+  assert.match(result.stdout, /Rolled back to a{24}: 7 pages and 4 APIs answered 200/);
+  result = await f.run('rollback', 'greatstone-home');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /it has been used already/);
+  assert.deepEqual(f.restores, [target]);
+});
+
+test('a rollback is refused without a rollback ticket, for an unknown deploy, or the deploy already live', async (t) => {
+  const f = await publicTrain(t);
+  const cases = [
+    [f.deployTicket(), /not a Roll back of greatstone-home/],
+    [ticket({ action: 'rollback', deployId: 'aaaa' }), /not a Roll back of greatstone-home/],
+    [ticket({ action: 'rollback', deployId: 'f'.repeat(24) }), /404/],
+    [ticket({ action: 'rollback', deployId: 'aaaaaaaaaaaaaaaaaaaaaaaa' }, generateKeyPairSync('ed25519').privateKey), /bad signature/],
+  ];
+  f.publicDeploys.set('live-before'.padEnd(24, '0'), { state: 'ready', context: 'production' });
+  for (const [value, reason] of cases) {
+    f.env.GSAM_DEPLOY_TICKET = value;
+    const result = await f.run('rollback', 'greatstone-home');
+    assert.equal(result.status, 1, `${reason}\n${result.stderr}`);
+    assert.match(result.stderr, reason);
+  }
+  f.publicDeploys.set('b'.repeat(24), { state: 'error', context: 'production' });
+  f.env.GSAM_DEPLOY_TICKET = ticket({ action: 'rollback', deployId: 'b'.repeat(24) });
+  assert.match((await f.run('rollback', 'greatstone-home')).stderr, /not a ready production deploy/);
   assert.deepEqual(f.restores, []);
 });
 
-test('the cut-over card never covers staging, another SHA, drift, agent resolution or other text', async (t) => {
-  const f = await fixture(t);
-  git(f.cwd, 'checkout', '-q', 'main');
-  f.servePublicSite();
-  f.setInteractions([cutoverCard(f.base)]);
-  let result = await f.run('prod');
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /production refused/);
-  const cases = [
-    cutoverCard(f.base, { status: 'pending' }),
-    cutoverCard(f.base, { resolvedByUserId: null, resolvedByAgentId: 'agent-id' }),
-    cutoverCard(f.base, { requestedResolverPolicy: 'anyone' }),
-    cutoverCard(f.base, { idempotencyKey: `confirmation:GRE-9999:cutover:${f.base}` }),
-    cutoverCard(f.base, { payload: { detailsMarkdown: `Approve cut-over: ${site} ${f.base}` } }),
-    cutoverCard('a'.repeat(40)),
-  ];
-  for (const card of cases) {
-    f.setInteractions([card]);
-    result = await f.run('prod', 'greatstone-home');
-    assert.equal(result.status, 1, JSON.stringify(card));
-    assert.match(result.stderr, /production refused/);
-  }
-  f.setInteractions([cutoverCard(f.base)]);
-  await f.commit('src/app.js', 'front-end');
-  result = await f.run('prod', 'greatstone-home');
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /production refused/);
-});
-
-async function weeklyTrain(t) {
-  const f = await fixture(t);
-  git(f.cwd, 'checkout', '-q', 'main');
-  f.servePublicSite();
-  f.setInteractions([weeklyCard(f.base)]);
-  f.env.TREE_LOG = join(f.cwd, 'bin', 'tree.txt');
-  await stageContent(f, 4, { live: true });
-  return f;
-}
+const weeklyTrain = publicTrain;
 
 test('the weekly train deploys the public site, then the editor alias from the same commit', async (t) => {
   const f = await weeklyTrain(t);
@@ -398,7 +479,7 @@ test('the weekly train deploys the public site, then the editor alias from the s
 
 test('the editor alias still ships when the public upload is skipped', async (t) => {
   const f = await weeklyTrain(t);
-  f.setDeploys([{ state: 'ready', title: `gsam-source:prod:${f.base}` }]);
+  f.setDeploys([{ state: 'ready', title: `gsam-source:prod:${f.base}` }, { state: 'ready', title: `gsam-source:staging:${f.base}` }]);
   const result = await f.run('prod', 'greatstone-home');
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, /Skipped greatstone-home: no changes/);
@@ -424,15 +505,41 @@ test('a failed editor alias step fails the train and names the step', async (t) 
   f.env.ALIAS_FAIL = '1';
   let result = await f.run('prod', 'greatstone-home');
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /train failed at editor alias step "upload and check" \(exit 1\)/);
+  assert.match(result.stderr, /greatstone-home production is live; only the editor alias failed, at step "upload and check" \(exit 1\)/);
   assert.match(await readFile(f.log, 'utf8'), /--prod --json\n/);
 
   f = await weeklyTrain(t);
   f.env.NETLIFY_BUILD_FAIL = '1';
   result = await f.run('prod', 'greatstone-home');
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /train failed at editor alias step "build" \(exit 9\)/);
+  assert.match(result.stderr, /greatstone-home production is live; only the editor alias failed, at step "build" \(exit 9\)/);
   assert.doesNotMatch(await readFile(f.log, 'utf8'), /^alias /m);
+});
+
+// 6 Dec: the workflow rebuilds the editor alias in its own job, so a failed rebuild cannot fail a Deploy that worked.
+test('with EDITOR_ALIAS_JOB the public Deploy leaves the editor alias to its own job', async (t) => {
+  const f = await publicTrain(t);
+  f.env.EDITOR_ALIAS_JOB = '1';
+  const result = await f.run('prod', 'greatstone-home');
+  assert.equal(result.status, 0, result.stderr);
+  assert.doesNotMatch(result.stdout, /Editor alias step/);
+  assert.doesNotMatch(await readFile(f.log, 'utf8'), /branch:gsam-editor|^alias /m);
+});
+
+test('the editor job rebuilds only the alias, baking the release the public site serves', async (t) => {
+  const f = await publicTrain(t);
+  const { createHash } = await import('node:crypto');
+  const file = Buffer.from(JSON.stringify({ ...htmlSample, release: 7, collections: goodCatalogue }));
+  const current = { schema: 1, release: 7, key: 'releases/7.json', sha256: createHash('sha256').update(file).digest('hex'), switchedAt: '2026-12-06T17:00:00.000Z', fence: 4 };
+  await writeFile(join(f.cwd, 'bin', 'greatstone-home.json'), JSON.stringify({
+    current: Buffer.from(JSON.stringify(current)).toString('base64'), [current.key]: file.toString('base64') }));
+  const result = await f.run('editor', 'greatstone-home');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Editor alias bakes live's Content release 7/);
+  assert.equal(await readFile(f.log, 'utf8'),
+    'build --context branch:gsam-editor\nbuild site 3b1e97e6-e184-4251-badd-deed532be3ab\n' +
+    `alias 3b1e97e6-e184-4251-badd-deed532be3ab ${f.base}\n`);
+  assert.equal((await f.run('editor', 'gre3833-next-db-staging')).status, 1);
 });
 
 test('staging production and previews never touch the editor alias', async (t) => {
@@ -620,6 +727,8 @@ test('production from a detached HEAD needs exactly origin main', async (t) => {
   assert.match(refused.stderr, /production requires main/);
 });
 
+// gre1795 left the staging sites (12 Nov), so a config refresh is exercised on gre3833.
+const refreshSite = 'gre3833-next-db-staging';
 async function refreshFixture(t) {
   const f = await fixture(t);
   const remote = await mkdtemp(join(tmpdir(), 'deploy-remote-'));
@@ -627,9 +736,10 @@ async function refreshFixture(t) {
   git(f.cwd, 'init', '-q', '--bare', remote);
   git(f.cwd, 'remote', 'add', 'origin', remote);
   git(f.cwd, 'checkout', '-q', 'main');
+  f.serve(refreshSite);
   f.env.TREE_LOG = join(f.cwd, 'bin', 'tree.txt');
   f.setDeploys([{ state: 'ready', title: `gsam-source:prod:${f.base}` }]);
-  f.setInteractions([stagingCard(f.base)]);
+  f.setInteractions([stagingCard(f.base, {}, refreshSite)]);
   // main moves on with site code after the approved upload; a refresh must not ship it.
   await f.commit('src/app.js', 'newer main code');
   git(f.cwd, 'push', '-q', 'origin', 'main');
@@ -638,19 +748,21 @@ async function refreshFixture(t) {
 
 test('config refresh re-uploads the live approved commit tree from origin main', async (t) => {
   const f = await refreshFixture(t);
-  const result = await f.run('refresh');
+  const result = await f.run('refresh', refreshSite);
   assert.equal(result.status, 0, result.stderr);
   assert.match(result.stdout, new RegExp(`re-uploading live commit ${f.base}`));
   assert.equal(await readFile(f.log, 'utf8'),
-    `deploy --site 8c1135a6-6f8e-43f4-b9b2-3c4d5b6a36cb --message gsam-source:prod:${f.base} --prod\n`);
+    `deploy --site 6689e558-855b-40b1-be45-c530531fed45 --message gsam-source:prod:${f.base} --prod\n`);
   assert.equal(await readFile(f.env.TREE_LOG, 'utf8'), 'npm ci in original\nnetlify in original\n');
 });
 
-test('config refresh never targets the public site', async (t) => {
+test('config refresh never targets the public site or the retired gre1795', async (t) => {
   const f = await refreshFixture(t);
-  const result = await f.run('refresh', 'greatstone-home');
-  assert.equal(result.status, 1);
-  assert.match(result.stderr, /config refresh is only for a staging site/);
+  for (const other of ['greatstone-home', 'gre1795-website-db-staging']) {
+    const result = await f.run('refresh', other);
+    assert.equal(result.status, 1);
+    assert.match(result.stderr, /config refresh is only for a staging site/);
+  }
   await assert.rejects(readFile(f.log));
 });
 
@@ -659,15 +771,15 @@ test('config refresh refuses without the exact accepted card for the live commit
   const guardOnly = git(f.cwd, 'rev-parse', 'HEAD');
   const cases = [
     [],
-    [stagingCard(f.base, { status: 'pending' })],
-    [stagingCard(f.base, { resolvedByUserId: null, resolvedByAgentId: 'agent-id' })],
-    [stagingCard(f.base, { effectiveResolverPolicy: 'anyone' })],
-    [stagingCard(f.base, { payload: { detailsMarkdown: `Approve production deploy: greatstone-home ${f.base}` } })],
-    [stagingCard(guardOnly)],
+    [stagingCard(f.base, { status: 'pending' }, refreshSite)],
+    [stagingCard(f.base, { resolvedByUserId: null, resolvedByAgentId: 'agent-id' }, refreshSite)],
+    [stagingCard(f.base, { effectiveResolverPolicy: 'anyone' }, refreshSite)],
+    [stagingCard(f.base, { payload: { detailsMarkdown: `Approve production deploy: greatstone-home ${f.base}` } }, refreshSite)],
+    [stagingCard(guardOnly, {}, refreshSite)],
   ];
   for (const cards of cases) {
     f.setInteractions(cards);
-    const result = await f.run('refresh');
+    const result = await f.run('refresh', refreshSite);
     assert.equal(result.status, 1, JSON.stringify(cards));
     assert.match(result.stderr, /config refresh refused: this task needs an accepted human-only staging card/);
   }
@@ -677,8 +789,8 @@ test('config refresh refuses without the exact accepted card for the live commit
   git(f.cwd, 'push', '-q', '--force', 'origin', 'main');
   const drifted = git(f.cwd, 'rev-parse', 'HEAD');
   f.setDeploys([{ state: 'ready', title: `gsam-source:prod:${drifted}` }]);
-  f.setInteractions([stagingCard(f.base)]);
-  const result = await f.run('refresh');
+  f.setInteractions([stagingCard(f.base, {}, refreshSite)]);
+  const result = await f.run('refresh', refreshSite);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /config refresh refused: this task needs an accepted human-only staging card/);
   await assert.rejects(readFile(f.log));
@@ -687,26 +799,26 @@ test('config refresh refuses without the exact accepted card for the live commit
 test('config refresh refuses off origin main, a dirty checkout, or no live upload', async (t) => {
   const f = await refreshFixture(t);
   await writeFile(join(f.cwd, 'src', 'app.js'), 'uncommitted');
-  let result = await f.run('refresh');
+  let result = await f.run('refresh', refreshSite);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /clean checkout/);
   git(f.cwd, 'checkout', '-q', '--', 'src/app.js');
 
   await f.commit('src/app.js', 'local only');
-  result = await f.run('refresh');
+  result = await f.run('refresh', refreshSite);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /config refresh requires a checkout at exactly origin main/);
   git(f.cwd, 'reset', '-q', '--hard', 'HEAD~1');
 
   f.setDeploys([{ state: 'error', title: `gsam-source:prod:${f.base}` },
     { state: 'ready', title: `gsam-source:preview:12:${f.base}` }]);
-  result = await f.run('refresh');
+  result = await f.run('refresh', refreshSite);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /has no guarded production upload to refresh/);
 
   f.setDeploys([{ state: 'ready', title: `gsam-source:prod:${'a'.repeat(40)}` }]);
-  f.setInteractions([stagingCard('a'.repeat(40))]);
-  result = await f.run('refresh');
+  f.setInteractions([stagingCard('a'.repeat(40), {}, refreshSite)]);
+  result = await f.run('refresh', refreshSite);
   assert.equal(result.status, 1);
   assert.match(result.stderr, /is not on main/);
   await assert.rejects(readFile(f.log));
@@ -772,7 +884,7 @@ test('config refresh re-uploads the live Next copy on Greatstone website staging
 
 // Staging holds the edits (John, 7 Nov): main goes to staging with no card, then the public site
 // takes the exact commit staging holds, behind the weekly-release card.
-test('staging uploads the Next copy of main to the staging site with no card, then the editor alias', async (t) => {
+test('staging uploads the Next copy of main to the staging site with no card, and leaves the editor alias alone', async (t) => {
   const f = await fixture(t);
   f.env.TOML_LOG = join(f.cwd, 'bin', 'toml.txt');
   f.serve('gre3833-next-db-staging');
@@ -780,10 +892,87 @@ test('staging uploads the Next copy of main to the staging site with no card, th
   const result = await f.run('staging', 'gre3833-next-db-staging');
   assert.equal(result.status, 0, result.stderr);
   assert.equal(await readFile(f.log, 'utf8'),
-    `deploy --site 6689e558-855b-40b1-be45-c530531fed45 --message gsam-source:staging:${f.base} --prod\n` +
-    'build --context branch:gsam-editor\nbuild site 3b1e97e6-e184-4251-badd-deed532be3ab\n' +
-    `alias 3b1e97e6-e184-4251-badd-deed532be3ab ${f.base}\n`);
-  assert.match(await readFile(f.env.TOML_LOG, 'utf8'), /NEXT_CATALOGUE_API/);
+    `deploy --site 6689e558-855b-40b1-be45-c530531fed45 --message gsam-source:staging:${f.base} --prod --json\n`);
+  const toml = await readFile(f.env.TOML_LOG, 'utf8');
+  assert.match(toml, /NEXT_CATALOGUE_API/);
+  // GRE-7227: the staging build is kept out of search engines.
+  assert.match(toml, /^  GSAM_SITE_NOINDEX = "1"$/m);
+  assert.match(toml, /\[\[headers\]\]\n  for = "\/\*"\n  \[headers\.values\]\n    X-Robots-Tag = "noindex, nofollow"/);
+  assert.match(result.stdout, /Published draft-1: ___netlify-server-handler present \(2 functions\), noindex \(X-Robots-Tag noindex, nofollow, robots\.txt Disallow: \/\), 7 pages and 4 APIs answered 200; Insights snapshot age unknown$/m);
+  assert.deepEqual(f.restores, []);
+});
+
+// GRE-7645: the Insights snapshot sat unchanged for 29 days and nothing said so. An old one warns, never blocks.
+test('a staging upload with an old Insights snapshot still publishes, with a warning in the Published line', async (t) => {
+  const f = await fixture(t);
+  f.serve('gre3833-next-db-staging');
+  git(f.cwd, 'checkout', '-q', 'main');
+  await f.commit('next-proof/data/intelligence-snapshot.json', JSON.stringify({ version: 1, date: '2026-11-07' }));
+  const result = await f.run('staging', 'gre3833-next-db-staging');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Published draft-1: .*APIs answered 200; WARNING: Insights snapshot \d+ days old \(2026-11-07\), over 2 days; check the daily Insights refresh$/m);
+  assert.deepEqual(f.restores, []);
+});
+
+// GRE-7227: staging carries drafts John has not approved, so a staging upload that search engines could index is put back.
+test('a staging upload without the noindex header or the Disallow robots.txt puts the earlier staging deploy back and fails', async (t) => {
+  const f = await fixture(t);
+  f.serve('gre3833-next-db-staging');
+  git(f.cwd, 'checkout', '-q', 'main');
+  f.noindex.tag = null;
+  f.noindex.robots = 'User-agent: *\nAllow: /\nDisallow: /admin\n';
+  const result = await f.run('staging', 'gre3833-next-db-staging');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /\/ sent X-Robots-Tag none, not noindex, nofollow, \/robots\.txt does not say Disallow: \/ after publishing draft-1 to gre3833-next-db-staging; restored live-before/);
+  assert.doesNotMatch(result.stdout, /Published/);
+  assert.deepEqual(f.restores, ['live-before']);
+});
+
+test('the public site upload is never built as noindex (GRE-7227)', async (t) => {
+  const f = await weeklyTrain(t);
+  f.env.TOML_LOG = join(f.cwd, 'bin', 'toml.txt');
+  const result = await f.run('prod', 'greatstone-home');
+  assert.equal(result.status, 0, result.stderr);
+  const toml = await readFile(f.env.TOML_LOG, 'utf8');
+  assert.match(toml, /NEXT_CATALOGUE_API/);
+  assert.doesNotMatch(toml, /GSAM_SITE_NOINDEX|X-Robots-Tag/);
+});
+
+// GRE-6350: on 26 Nov two staging uploads published without Next's server handler, every page 404, and still passed.
+test('a staging upload without the Next server handler puts the earlier staging deploy back and fails', async (t) => {
+  const f = await fixture(t);
+  f.serve('gre3833-next-db-staging');
+  git(f.cwd, 'checkout', '-q', 'main');
+  f.functions.splice(0, 1);
+  const result = await f.run('staging', 'gre3833-next-db-staging');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /___netlify-server-handler missing \(1 functions\) after publishing draft-1 to gre3833-next-db-staging; restored live-before/);
+  assert.deepEqual(f.restores, ['live-before']);
+});
+
+test('a staging upload whose home page does not answer 200 puts the earlier staging deploy back and fails', async (t) => {
+  const f = await fixture(t);
+  f.serve('gre3833-next-db-staging');
+  git(f.cwd, 'checkout', '-q', 'main');
+  f.failing.add('/');
+  const result = await f.run('staging', 'gre3833-next-db-staging');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /\/ answered 500 after publishing draft-1 to gre3833-next-db-staging; restored live-before/);
+  assert.deepEqual(f.restores, ['live-before']);
+});
+
+// GRE-7162: staging checks the same pages and APIs as the live promote, so a broken /shop or API fails here.
+test('a staging upload whose /shop or an API does not answer 200 puts the earlier staging deploy back and fails', async (t) => {
+  const f = await fixture(t);
+  f.serve('gre3833-next-db-staging');
+  git(f.cwd, 'checkout', '-q', 'main');
+  f.failing.add('/shop');
+  f.failing.add('/api/catalogue');
+  const result = await f.run('staging', 'gre3833-next-db-staging');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /\/shop answered 500, \/api\/catalogue answered 500 after publishing draft-1 to gre3833-next-db-staging; restored live-before/);
+  assert.doesNotMatch(result.stdout, /answered 200/);
+  assert.deepEqual(f.restores, ['live-before']);
 });
 
 test('staging refuses a branch that is not main, and any other site', async (t) => {
@@ -801,9 +990,8 @@ test('staging refuses a branch that is not main, and any other site', async (t) 
   await assert.rejects(readFile(f.log));
 });
 
-test('the public site takes the commit on staging once main has moved on, still behind the card', async (t) => {
-  const f = await fixture(t);
-  git(f.cwd, 'checkout', '-q', 'main');
+test('the public site takes the commit staging serves once main has moved on, only with its ticket', async (t) => {
+  const f = await publicTrain(t);
   const staged = f.base;
   const remote = await mkdtemp(join(tmpdir(), 'deploy-remote-'));
   t.after(() => rm(remote, { recursive: true, force: true }));
@@ -812,19 +1000,16 @@ test('the public site takes the commit on staging once main has moved on, still 
   await f.commit('src/app.js', 'newer main code');
   git(f.cwd, 'push', '-q', 'origin', 'main');
   git(f.cwd, 'checkout', '-q', '--detach', staged);
-  f.serve('gre3833-next-db-staging');
-  f.setDeploys([{ state: 'ready', title: `gsam-source:staging:${staged}` }]);
   let result = await f.run('prod', 'greatstone-home');
-  assert.match(result.stderr, /production refused/);
-  f.setInteractions([weeklyCard(staged)]);
-  await stageContent(f, 4, { live: true });
-  // Past the gate, the fake API stops it at the public site's deploy lookup.
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(await readFile(f.log, 'utf8'), new RegExp(`gsam-source:prod:${staged} --prod --json`));
+  // main's newer commit is not what staging serves, so a ticket for it is refused.
+  await rm(`${f.log}.baked.json`, { force: true });
+  git(f.cwd, 'checkout', '-q', 'main');
+  f.env.GSAM_DEPLOY_TICKET = f.deployTicket({ sha: git(f.cwd, 'rev-parse', 'HEAD') });
   result = await f.run('prod', 'greatstone-home');
-  assert.doesNotMatch(result.stderr, /production refused|production requires/);
-  assert.match(result.stderr, /greatstone-home\.netlify\.app\/deploys: 404/);
-  f.setDeploys([]);
-  result = await f.run('prod', 'greatstone-home');
-  assert.match(result.stderr, /production requires main .*or the commit on staging/);
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /staging no longer serves/);
 });
 
 // Next cutover step 4: the public site is checked before it is published, and put back if its APIs fail after.
@@ -834,7 +1019,7 @@ test('the public promote uploads as production, then checks the live site', asyn
   assert.equal(result.status, 0, result.stderr);
   assert.deepEqual(f.restores, []);
   assert.match(result.stdout, /Fallback: the deploy live before this one is live-before/);
-  assert.match(result.stdout, /Published draft-1: 9 pages and 4 APIs answered 200/);
+  assert.match(result.stdout, /Published draft-1: 9 pages and 4 APIs answered 200; Insights snapshot age unknown$/m);
 });
 
 test('a page failing on the live site after the upload puts the earlier deploy back', async (t) => {
@@ -931,16 +1116,18 @@ async function stageContent(f, number = 4, { collections = goodCatalogue, live =
   else await rm(publicFile, { force: true });
   return { current, line: `Content release ${number} (sha256 ${sha256.slice(0, 12)})` };
 }
+const stagingStore = async (f) => JSON.parse(await readFile(join(f.cwd, 'bin', 'gre3833-next-db-staging.json'), 'utf8'));
 const publicStore = async (f) => { try { return JSON.parse(await readFile(join(f.cwd, 'bin', 'greatstone-home.json'), 'utf8')); } catch { return {}; } };
 
-test('Deploy promotes the staged content release with the commit, only when the card names it', async (t) => {
+test('Deploy promotes the staged content release with the commit, only when the ticket names it', async (t) => {
   const f = await weeklyTrain(t);
-  const { current, line } = await stageContent(f);
+  const { current } = await stageContent(f);
+  f.env.GSAM_DEPLOY_TICKET = f.deployTicket({ release: 3 });
   let result = await f.run('prod', 'greatstone-home');
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /naming "Content release 4/);
+  assert.match(result.stderr, /content release changed since GSAM signed it/);
   assert.deepEqual(await publicStore(f), {});
-  f.setInteractions([weeklyCard(f.base, { payload: { detailsMarkdown: `Approve production deploy: greatstone-home ${f.base}\n${line}` } })]);
+  f.env.GSAM_DEPLOY_TICKET = f.deployTicket();
   result = await f.run('prod', 'greatstone-home');
   assert.equal(result.status, 0, result.stderr);
   const store = await publicStore(f);
@@ -951,8 +1138,7 @@ test('Deploy promotes the staged content release with the commit, only when the 
 
 test('a failed promote puts the public content pointer back', async (t) => {
   const f = await weeklyTrain(t);
-  const { line } = await stageContent(f);
-  f.setInteractions([weeklyCard(f.base, { payload: { detailsMarkdown: `Approve production deploy: greatstone-home ${f.base}\n${line}` } })]);
+  await stageContent(f);
   f.failing.add('/api/catalogue');
   const result = await f.run('prod', 'greatstone-home');
   assert.equal(result.status, 1);
@@ -974,11 +1160,8 @@ test('a staging content task forces the staging upload and must match staging\'s
   result = await f.run('staging', 'gre3833-next-db-staging');
   assert.equal(result.status, 0, result.stderr);
   assert.match(await readFile(f.log, 'utf8'), /--message gsam-source:staging:/);
-  // The editor alias follows: it bakes the same release, so GSAM's draft overlays what staging serves (8 Nov).
-  assert.match(result.stdout, /Editor alias bakes staging's Content release 4/);
-  // GRE-4720: it bakes the parsed snapshot, not the raw schema 2 file the editor build refuses.
-  const baked = JSON.parse(await readFile(`${f.log}.baked.json`, 'utf8'));
-  assert.deepEqual([baked.release.number, baked.releaseSchema, baked.gsamSnapshot], [4, 2, true]);
+  // A staging upload no longer rebuilds the editor alias (12 Nov); the public deploy does.
+  assert.doesNotMatch(await readFile(f.log, 'utf8'), /branch:gsam-editor|^alias /m);
 });
 
 // GRE-4707: on 8 Nov a Deploy put content release 1 (no /consultancy, 0 products) on the public site.
@@ -995,8 +1178,8 @@ async function assertRefusedBeforeUpload(f, result, reason) {
 test('a staged release with 0 products, categories or vendors is refused before upload', async (t) => {
   for (const empty of ['offerings', 'categories', 'vendors']) {
     const f = await weeklyTrain(t);
-    const { line } = await stageContent(f, 4, { collections: { ...goodCatalogue, [empty]: [] } });
-    f.setInteractions([weeklyCard(f.base, { payload: { detailsMarkdown: `Approve production deploy: greatstone-home ${f.base}\n${line}` } })]);
+    const { current } = await stageContent(f, 4, { collections: { ...goodCatalogue, [empty]: [] } });
+    f.env.GSAM_DEPLOY_TICKET = f.deployTicket({ sha256: current.sha256 });
     const result = await f.run('prod', 'greatstone-home');
     const named = empty === 'offerings' ? 'products' : empty;
     await assertRefusedBeforeUpload(f, result, new RegExp(`staging's Content release 4 \\(sha256 [0-9a-f]{12}\\) has 0 ${named}`));
@@ -1023,7 +1206,10 @@ test('a key page that fails on staging is refused before upload', async (t) => {
 test('staging with no content release is refused before upload', async (t) => {
   const f = await weeklyTrain(t);
   await rm(join(f.cwd, 'bin', 'gre3833-next-db-staging.json'));
-  await assertRefusedBeforeUpload(f, await f.run('prod', 'greatstone-home'), /staging's store has no content release/);
+  const result = await f.run('prod', 'greatstone-home');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /deploy ticket refused: staging's content release changed/);
+  await assert.rejects(readFile(f.log));
 });
 
 test('a good staged release passes the gate (redirects followed) and its product page is checked live', async (t) => {
@@ -1055,3 +1241,94 @@ test('the gate dry run reads staging only and prints the reason', async (t) => {
   assert.match(result.stderr, /Deploy refused before upload: staging's Content release 4 .* has 0 products/);
   await assert.rejects(readFile(f.log));
 });
+
+// Deploy straight to live (John, 13 Nov): a commit on main and a content release GSAM uploaded beside staging's,
+// with staging's commit and pointer left alone. The ticket's signed mode is bound to the run's action input.
+async function directTrain(t) {
+  const f = await publicTrain(t);
+  // Staging serves another commit and release 4; the direct release is 5, never pointed at on staging.
+  f.setDeploys([{ state: 'ready', title: `gsam-source:staging:${'e'.repeat(40)}` }]);
+  const { createHash } = await import('node:crypto');
+  const file = Buffer.from(JSON.stringify({ ...htmlSample, release: 5, collections: goodCatalogue }));
+  const sha256 = createHash('sha256').update(file).digest('hex');
+  const store = await stagingStore(f);
+  store['releases/5.json'] = file.toString('base64');
+  await writeFile(join(f.cwd, 'bin', 'gre3833-next-db-staging.json'), JSON.stringify(store));
+  f.stagingCurrentBefore = store.current;
+  f.directTicket = (fields = {}, key) => ticket({ mode: 'direct', sha: f.base, release: 5, sha256, ...fields }, key);
+  f.env.GSAM_DEPLOY_TICKET = f.directTicket();
+  f.env.GSAM_DEPLOY_ACTION = 'direct';
+  return f;
+}
+
+test('a direct ticket puts main\'s commit and its own content release live, without reading or moving staging', async (t) => {
+  const f = await directTrain(t);
+  const result = await f.run('prod', 'greatstone-home');
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /Deploy straight to live: ticket [0-9a-f-]{36} accepted/);
+  assert.match(result.stdout, /not checked on staging/);
+  assert.match(result.stdout, /Promoted Content release 5/);
+  assert.match(await readFile(f.log, 'utf8'), new RegExp(`^deploy --site 3b1e97e6-e184-4251-badd-deed532be3ab --message gsam-source:prod:${f.base} --prod --json`));
+  const promoted = JSON.parse(Buffer.from((await publicStore(f)).current, 'base64'));
+  assert.equal(promoted.release, 5);
+  // The pointer must pass the engine build's own check (it had no fence on 22 and 27 Nov).
+  const { validateCurrent } = await import('../next-proof/gsam-release.mjs');
+  assert.equal(validateCurrent(promoted), null);
+  assert.equal((await stagingStore(f)).current, f.stagingCurrentBefore);
+  // Single use, as any ticket.
+  await rm(f.log);
+  await rm(`${f.log}.baked.json`, { force: true });
+  assert.match((await f.run('prod', 'greatstone-home')).stderr, /deploy ticket refused: it has been used already/);
+});
+
+test('a direct Deploy is still checked live and put back when a check fails', async (t) => {
+  const f = await directTrain(t);
+  f.failing.add('/api/catalogue');
+  const result = await f.run('prod', 'greatstone-home');
+  assert.equal(result.status, 1);
+  assert.deepEqual(f.restores, ['live-before']);
+  assert.equal(JSON.parse(Buffer.from((await publicStore(f)).current, 'base64')).release, 4);
+});
+
+test('a ticket runs only as its own mode: staging as direct, direct as staging, or no mode, are refused before upload', async (t) => {
+  const f = await directTrain(t);
+  const cases = [
+    [f.deployTicket(), 'direct', /this run is a direct, the ticket is for a deploy/],
+    [f.directTicket(), 'deploy', /this run is a deploy, the ticket is for a direct/],
+    [f.directTicket(), 'rollback', /this run is a rollback, the ticket is for a direct/],
+    [f.deployTicket({ mode: undefined }), 'deploy', /a Deploy ticket must name its mode/],
+    [f.deployTicket({ mode: 'later' }), 'deploy', /a Deploy ticket must name its mode/],
+    [f.directTicket({ sha256: '0'.repeat(64) }), 'direct', /Content release 5 .* is missing or does not match the ticket/],
+    [f.directTicket({ release: 6 }), 'direct', /Content release 6 .* is missing or does not match the ticket/],
+    [f.directTicket({ sha: 'c'.repeat(40) }), 'direct', /it names commit c{40}/],
+  ];
+  for (const [value, action, reason] of cases) {
+    f.env.GSAM_DEPLOY_TICKET = value;
+    f.env.GSAM_DEPLOY_ACTION = action;
+    const result = await f.run('prod', 'greatstone-home');
+    assert.equal(result.status, 1, `${reason}\n${result.stderr}`);
+    assert.match(result.stderr, new RegExp(`deploy ticket refused: ${reason.source}`));
+  }
+  await assert.rejects(readFile(f.log));
+  // The workflow's first step refuses the swap too, before checkout.
+  const cli = new URL('./deploy-ticket.mjs', import.meta.url).pathname;
+  const runCli = (value, action) => spawnSync(process.execPath, [cli], { encoding: 'utf8', env: { ...f.env, GSAM_DEPLOY_TICKET: value, GSAM_DEPLOY_ACTION: action } });
+  assert.match(runCli(f.deployTicket(), 'direct').stderr, /this run is a direct, the ticket is for a deploy/);
+  assert.match(runCli(f.directTicket(), 'deploy').stderr, /this run is a deploy, the ticket is for a direct/);
+  const ok = runCli(f.directTicket(), 'direct');
+  assert.equal(ok.status, 0, ok.stderr);
+  assert.equal(ok.stdout, `action=deploy\nmode=direct\nsha=${f.base}\n`);
+});
+
+test('a direct ticket for a commit that is not on main is refused', async (t) => {
+  const f = await directTrain(t);
+  git(f.cwd, 'checkout', '-q', 'test-pr');
+  await f.commit('src/app.js', 'branch only');
+  const sha = git(f.cwd, 'rev-parse', 'HEAD');
+  f.env.GSAM_DEPLOY_TICKET = f.directTicket({ sha });
+  const result = await f.run('prod', 'greatstone-home');
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /deploy ticket refused: commit [0-9a-f]{40} is not on main/);
+  await assert.rejects(readFile(f.log));
+});
+

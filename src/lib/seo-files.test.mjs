@@ -40,6 +40,13 @@ test('robots.txt allows the site, disallows private surfaces, points at the site
   assert.match(txt, /^Sitemap: https:\/\/greatstone-home\.netlify\.app\/sitemap\.xml$/m);
 });
 
+test('a staging (noindex) robots.txt shuts every crawler out, production stays indexable (GRE-7227)', () => {
+  assert.equal(buildRobotsTxt('https://x.test', { noindex: true }), 'User-agent: *\nDisallow: /\n');
+  assert.equal(buildRobotsTxt('https://x.test', { noindex: false }), buildRobotsTxt('https://x.test'));
+  assert.match(buildRobotsTxt('https://x.test'), /^Allow: \/$/m);
+  assert.doesNotMatch(buildRobotsTxt('https://x.test'), /^Disallow: \/$/m);
+});
+
 test('no em-dash or en-dash appears in either output (house style)', () => {
   const xml = buildSitemapXml('https://x.test', { lastmod: '2026-06-29' });
   const txt = buildRobotsTxt('https://x.test');

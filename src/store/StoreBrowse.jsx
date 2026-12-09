@@ -119,8 +119,8 @@ function Card({ o }) {
   const icon = img(o.attributes?.icon) || img(o.vendor?.logo_url);
   const p = o.pricing || {};
   return (
-    <a className="st-card" href={'#product/' + encodeURIComponent(o.slug)} aria-label={o.name + ' by ' + (o.vendor?.name || '')}>
-      <span className="st-card-icon">{icon && <img src={icon} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} />}</span>
+    <a className="st-card" href={'#product/' + encodeURIComponent(o.slug)}>
+      <span className="st-card-icon">{icon && <img src={icon} alt="" width="28" height="28" loading="lazy" decoding="async" onError={e => { e.currentTarget.style.display = 'none'; }} />}</span>
       <h3>{o.name}</h3>
       <div className="vendor">{o.vendor?.logo_url && <img src={img(o.vendor.logo_url)} alt="" loading="lazy" onError={e => { e.currentTarget.style.display = 'none'; }} />}<span>{o.vendor?.name}</span></div>
       {o.short_description && <p className="desc">{o.short_description}</p>}
@@ -129,7 +129,7 @@ function Card({ o }) {
         <span className="st-price">
           {(p.poa || p.final == null)
             ? <span className="poa">Price on application</span>
-            : <><span className="lbl">from</span>{p.hasDiscount && <s>{fmtMoney(p.base)}</s>}<b>{fmtMoney(p.final)}</b><small className="st-vat">+ VAT</small></>}
+            : <><span className="lbl">from</span>{p.hasDiscount && <s>{fmtMoney(p.base, p.currency)}</s>}<b>{fmtMoney(p.final, p.currency)}</b><small className="st-vat">+ VAT</small></>}
         </span>
         <span className="st-go">View →</span>
       </div>

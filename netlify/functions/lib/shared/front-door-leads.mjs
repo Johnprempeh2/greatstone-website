@@ -5,6 +5,7 @@
 
 import { TEAM_SIZES } from './front-door-engine.mjs';
 import { buildAgentPackage } from './front-door-package.mjs';
+import { SKIPPED_TEST_RECIPIENT, dropTestRecipients } from './test-recipients.mjs';
 
 // The consent wording versions we have shown visitors (GRE-467). Add a new one here when the wording changes.
 export const CONSENT_VERSIONS = ['front-door-consent-v1'];
@@ -116,14 +117,17 @@ export function buildAlertEmail({ lead = {}, studioUrl = '', contact = null, pac
   return { subject, html, text };
 }
 
-// One Resend call. Returns { sent: true } or { sent: false, error }; never throws.
-export async function sendEmail({ apiKey, from, to, subject, html, text, fetchImpl = (...a) => fetch(...a) }) {
-  if (!apiKey || !to) return { sent: false, error: 'not configured' };
+// One Resend call. Returns { sent: true }, { sent: false, error }, or { sent: false, skipped: 'skipped_test_recipient' }
+// when every recipient is a `.invalid` test address (no Resend call); never throws.
+export async function sendEmail({ apiKey, from, to: recipients, subject, html, text, replyTo, fetchImpl = (...a) => fetch(...a) }) {
+  if (!apiKey || !recipients) return { sent: false, error: 'not configured' };
+  const to = dropTestRecipients(recipients);
+  if (!to) return { sent: false, skipped: SKIPPED_TEST_RECIPIENT };
   try {
     const res = await fetchImpl('https://api.resend.com/emails', {
       method: 'POST',
       headers: { Authorization: 'Bearer ' + apiKey, 'content-type': 'application/json' },
-      body: JSON.stringify({ from: from || 'Greatstone <onboarding@resend.dev>', to, subject, html, text }),
+      body: JSON.stringify({ from: from || 'Greatstone <onboarding@resend.dev>', to, subject, html, text, ...(replyTo ? { reply_to: replyTo } : {}) }),
     });
     if (!res.ok) return { sent: false, error: 'resend ' + res.status };
     return { sent: true };
