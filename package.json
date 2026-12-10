@@ -19,6 +19,7 @@
     "deploy:staging": "node scripts/deploy-site.mjs staging gre3833-next-db-staging",
     "deploy:rehearse": "node scripts/deploy-site.mjs rehearse gre3833-next-db-staging",
     "test": "node --test",
+    "insights:watch": "node scripts/insights-refresh-watch.mjs",
     "test-client:reset": "node scripts/reset-test-client-run.mjs",
     "test-client:reset:db": "node scripts/reset-test-client.mjs",
     "check:dist": "node scripts/check-dist-secrets.mjs",
