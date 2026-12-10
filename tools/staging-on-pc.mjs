@@ -20,12 +20,16 @@
 //   GSAM_COMPANY_ID, GSAM_WEBSITE_SITE_ID   greatstoneint.com's site in GSAM
 //   STAGING_REPO_URL   the website repository                     (default https://github.com/Johnprempeh2/greatstone-website.git)
 //   STAGING_ONCE=1     one pass, then exit (for a check)
+//
+// Every 30 minutes it also runs the Refresh Insights watch (scripts/insights-refresh-watch.mjs, GRE-8066) from the
+// build it serves, with the same GSAM key; INSIGHTS_ALERT_ISSUE names the Everest task that gets its comment.
 import { spawn, spawnSync } from 'node:child_process';
 import { createHash, randomBytes } from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { homedir } from 'node:os';
 import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const root = process.env.STAGING_ROOT || join(homedir(), 'GSAM', 'website-staging');
 const port = Number(process.env.STAGING_PORT || 5181);
@@ -197,6 +201,19 @@ async function pass(state) {
   if (changed && server) await refreshPages(state);
 }
 
+// GRE-8066: Refresh Insights waits on this PC's runner; say so on an Everest task when it stalls. Loaded from the
+// served build so the check follows main; a build from before it existed simply skips.
+const insightsEvery = 30 * 60_000;
+let insightsCheckedAt = 0;
+async function watchInsights(state) {
+  if (Date.now() - insightsCheckedAt < insightsEvery) return;
+  const script = join(builds, state.builtSha || 'none', 'scripts', 'insights-refresh-watch.mjs');
+  if (!existsSync(script)) return;
+  insightsCheckedAt = Date.now();
+  const { runFromEnv } = await import(pathToFileURL(script).href);
+  await runFromEnv({ ...process.env, GSAM_API_URL: api, GSAM_KEY_FILE: keyFile, INSIGHTS_WATCH_STATE: join(root, 'insights-watch.json') }, log);
+}
+
 async function main() {
   for (const [name, value] of Object.entries({ GSAM_KEY_FILE: keyFile, GSAM_COMPANY_ID: companyId, GSAM_WEBSITE_SITE_ID: siteId }))
     if (!value) throw new Error(`${name} is required`);
@@ -208,6 +225,7 @@ async function main() {
   process.on('SIGINT', stop);
   for (;;) {
     try { await pass(state); } catch (error) { log(`pass failed: ${error.message}`); }
+    try { await watchInsights(state); } catch (error) { log(`insights watch failed: ${error.message}`); }
     if (process.env.STAGING_ONCE === '1') { await stopServer(); return; }
     await new Promise((resolve) => setTimeout(resolve, every));
   }
