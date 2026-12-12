@@ -1,12 +1,12 @@
 {
  "version": 1,
- "date": "2026-12-10",
- "headline": "HashiCorp suspends HCP Terraform after finding unauthorised access; Fivetran's Terraform provider signing key stolen; Zapier steps returned empty data",
+ "date": "2026-12-11",
+ "headline": "Microsoft will bill Dynamics 365 agents by task size and charge 0.1 credits per MCP call from January; Claude Duet leaves preview but not in the UK",
  "boards": [
   {
    "board": "ai_systems",
-   "date": "2026-12-10",
-   "comparedTo": "2026-12-03",
+   "date": "2026-12-11",
+   "comparedTo": "2026-12-04",
    "entries": [
     {
      "rank": 1,
@@ -35,7 +35,7 @@
      "score": 100,
      "url": "https://www.perplexity.ai/help-center/en/articles/10352986-enterprise-pricing-and-billing-frequently-asked-questions",
      "domain": "perplexity.ai",
-     "summary": "Research and computer-use agent that can also run fully local on a Mac; Enterprise Pro US$40 and Max US$325 a seat a month.",
+     "summary": "Research and computer-use agent that can run fully local on a Mac; from 10 Dec its Agent API can drive a Chromium browser. Enterprise Pro US$40 and Max US$325 a seat a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -73,9 +73,9 @@
      "name": "Claude",
      "maker": "Anthropic",
      "score": 90,
-     "url": "https://claude.com/changelog",
+     "url": "https://claude.com/changelog/claude-duet-out-of-research-preview",
      "domain": "anthropic.com",
-     "summary": "Strong for files, code and connectors with full admin and spend controls; from 9 Dec Enterprise admins get a Security Center and can use their own encryption keys. Team US$20 a seat a month yearly, hosted only.",
+     "summary": "Strong for files, code and connectors with full admin and spend controls; the Claude Duet proactive agent left preview on 10 Dec, but not for plans billed in the UK, EEA or Switzerland. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -95,7 +95,7 @@
      "score": 90,
      "url": "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/",
      "domain": "google.com",
-     "summary": "Enterprise agent platform with permission-aware connectors and quota billing; from 9 Dec the Gemini agent is open to businesses worldwide, with Claude Opus 5.5 and Sonnet 5.5 as admin options. Hosted only.",
+     "summary": "Enterprise agent platform with permission-aware connectors and quota billing, open to businesses worldwide since 9 Dec; new Gemini app plugins (10 Dec) are switched on by users and have no admin control. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -153,9 +153,9 @@
      "name": "Copilot",
      "maker": "Microsoft",
      "score": 90,
-     "url": "https://learn.microsoft.com/en-us/copilot/implement/connect-to-ai-subprocessor",
+     "url": "https://techcommunity.microsoft.com/blog/microsoft-copilot-blog/microsoft-copilot-connectors-update-november-2026/4580344",
      "domain": "microsoft.com",
-     "summary": "Best fit for Microsoft 365 firms: works inside Office files with central policies, and from 9 Dec EU admins can keep Claude models inside the EU Data Boundary. US$32.00 a user a month yearly with Business Premium.",
+     "summary": "Best fit for Microsoft 365 firms: from 10 Dec Copilot can create, update or delete records through connectors after you approve each action, with Salesforce in preview. US$32.00 a user a month yearly with Business Premium.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -232,8 +232,8 @@
   },
   {
    "board": "frontier_models",
-   "date": "2026-12-10",
-   "comparedTo": "2026-12-03",
+   "date": "2026-12-11",
+   "comparedTo": "2026-12-04",
    "entries": [
     {
      "rank": 1,
@@ -248,7 +248,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 111,
+      "speed": 109,
       "context": "1M",
       "priceIn": 8,
       "priceOut": 40
@@ -267,7 +267,7 @@
      },
      "review": true,
      "specs": {
-      "speed": 40,
+      "speed": 39,
       "context": "1M",
       "priceIn": 8,
       "priceOut": 40
@@ -286,7 +286,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 103,
+      "speed": 105,
       "context": "1M",
       "priceIn": 3,
       "priceOut": 15
@@ -321,7 +321,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 34,
+      "speed": 32,
       "context": "1M",
       "priceIn": 2,
       "priceOut": 10
@@ -340,7 +340,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 92,
+      "speed": 89,
       "context": "984k",
       "priceIn": 1.5,
       "priceOut": 4.5
@@ -359,7 +359,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 96,
+      "speed": 94,
       "context": "500k",
       "priceIn": 2,
       "priceOut": 6
@@ -378,7 +378,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 212,
+      "speed": 206,
       "context": "1M",
       "priceIn": 0.3,
       "priceOut": 1.2
@@ -397,7 +397,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 85,
+      "speed": 82,
       "context": "1M",
       "priceIn": 0.7,
       "priceOut": 2.1
@@ -407,17 +407,17 @@
   },
   {
    "board": "tools_agents",
-   "date": "2026-12-10",
-   "comparedTo": "2026-12-03",
+   "date": "2026-12-11",
+   "comparedTo": "2026-12-04",
    "entries": [
     {
      "rank": 1,
      "name": "OpenHands",
      "maker": "OpenHands",
      "score": 100,
-     "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.51.0",
+     "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.53.0",
      "domain": "openhands.dev",
-     "summary": "Open coding agent you can run locally, self-host or use as a hosted cloud; the 8 Dec release turns a conversation into a project. Teams costs US$500 a month for 10 users, with a published session cap.",
+     "summary": "Open coding agent you can run locally, self-host or use as a hosted cloud; v1.53.0 (11 Dec) lets teams edit and delete custom event sources that trigger automations. Teams US$500 a month for 10 users.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -457,7 +457,7 @@
      "score": 100,
      "url": "https://docs.devin.ai/release-notes/overview",
      "domain": "devin.ai",
-     "summary": "Autonomous software engineer with a flat US$80 a month Teams plan for up to 100 members; from 8 Dec a View groups permission lets admins add identity-provider groups without full membership rights.",
+     "summary": "Autonomous software engineer with a flat US$80 a month Teams plan for up to 100 members; from 10 Dec enterprise admins can reserve Bot sharing to admins and set Autofix defaults for code review.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -515,9 +515,9 @@
      "name": "Hermes Agent",
      "maker": "Nous Research",
      "score": 100,
-     "url": "https://nousresearch.com/",
+     "url": "https://github.com/NousResearch/hermes-agent/releases",
      "domain": "nousresearch.com",
-     "summary": "Open agent, now called Hermes, that you can self-host or run on Hermes Cloud; from 9 Dec it works with Google AI Ultra plans and a Gmail connector. Plans from free to US$200 a month.",
+     "summary": "Open agent you can self-host or run on Hermes Cloud; v1.0.1 (10 Dec) rolls up about 311 changes since 1.0 into a stable release. Plans from free to US$200 a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -595,9 +595,9 @@
      "name": "OpenClaw",
      "maker": "OpenClaw",
      "score": 80,
-     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.7",
+     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.8",
      "domain": "openclaw.ai",
-     "summary": "Open, self-run personal agent; the 2026.12.7 patch (9 Dec) fixes installs and updates, shows full details before you approve agent changes and improves Gemini subscription use. No hosted service or price.",
+     "summary": "Open, self-run personal agent; release 2026.12.8 (10 Dec) follows the 9 Dec patch with further fixes. No hosted service or published price.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -635,251 +635,265 @@
  ],
  "news": [
   {
-   "headline": "HashiCorp finds unauthorised access inside HCP Terraform and suspends the service; self-managed Terraform and releases not affected",
-   "url": "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-9-2026/78844",
-   "sourceName": "HashiCorp Discuss",
-   "domain": "hashicorp.com",
-   "tag": "Tools and Agents · Security",
-   "date": "2026-12-09",
-   "lead": true,
-   "verdict": "The CI incident first reported on 7 Dec has reached HashiCorp's hosted Terraform service: anyone running client infrastructure through HCP Terraform has no service and no restore date today.",
-   "points": [
-    "On 9 Dec at 16:13 UTC HashiCorp said it found unauthorised access within HCP Terraform, formerly Terraform Cloud.",
-    "HCP Terraform services are suspended to contain it; HashiCorp promises regular updates on resumption and will notify affected clients.",
-    "Self-managed Vault, Terraform, Packer, Boundary, Consul and Nomad, and published releases, show no sign of compromise so far."
-   ],
-   "image": {
-    "src": "/assets/intel/news/f35ce9a49c7863ff.webp",
-    "alt": "HashiCorp finds unauthorised access inside HCP Terraform and suspends the service; self-managed Terraform and releases not affected"
-   }
-  },
-  {
-   "headline": "Code that steals CI secrets was pushed to Fivetran's Terraform provider; the GPG release-signing key and passphrase were taken",
-   "url": "https://www.stepsecurity.io/blog/fivetran-ci-secret-theft-timeline",
-   "sourceName": "StepSecurity",
-   "domain": "stepsecurity.io",
-   "tag": "Tools and Agents · Security",
+   "headline": "Microsoft will bill Dynamics 365 agents by task size from January, and every MCP tool call will cost 0.1 Copilot Credits",
+   "url": "https://learn.microsoft.com/en-us/partner-center/announcements/2026-december",
+   "sourceName": "Microsoft Partner Center",
+   "domain": "microsoft.com",
+   "tag": "AI Systems · Copilot",
    "date": "2026-12-10",
-   "verdict": "A second Terraform supply-chain incident in the same week: Fivetran's provider signing key was exposed, so new provider releases cannot be trusted until Fivetran confirms the key is rotated.",
+   "lead": true,
+   "verdict": "Agent costs on Dynamics 365 stop being a fixed number per run, and MCP calls that were included with some licences start to cost credits, so current quotes for ERP agents may be wrong.",
    "points": [
-    "Three accounts with write access pushed branches and pull requests containing code that steals CI secrets, per GitHub issue 705 opened 9 Dec.",
-    "StepSecurity says stolen items include API keys, GitHub tokens and the GPG release-signing key with its passphrase.",
-    "StepSecurity advises staying on provider v1.9.58 or earlier until the signing key is confirmed rotated."
+    "Credit use will scale with the task: simpler tasks may use fewer credits and complex ones more, replacing a fixed charge.",
+    "Each MCP tool call uses 0.1 Copilot Credits, including MCP use previously included with Dynamics 365 Premium and other qualifying licences.",
+    "Phase 1 runs 4 to 31 January 2027 and covers Business Central agents and MCP tools; rollout should finish by the end of February."
    ],
    "image": {
-    "src": "/assets/intel/news/a6ca8c518d7e176f.webp",
-    "alt": "Code that steals CI secrets was pushed to Fivetran's Terraform provider; the GPG release-signing key and passphrase were taken"
+    "src": "/assets/intel/news/989eeaae2535a52f.webp",
+    "alt": "Microsoft will bill Dynamics 365 agents by task size from January, and every MCP tool call will cost 0.1 Copilot Credits"
    }
   },
   {
-   "headline": "Zapier: for about 100 minutes on 8 to 9 Dec some steps showed success but returned no data",
-   "url": "https://status.zapier.com/incidents/01M9C3GMH7ENPQ95V77CBB2JV0",
-   "sourceName": "Zapier Status",
-   "domain": "zapier.com",
-   "tag": "Tools and Agents · Automation",
-   "date": "2026-12-09",
-   "verdict": "A silent failure, the worst kind for client automations: Zap History showed green while later steps may have run on empty data.",
-   "points": [
-    "From about 23:00 UTC on 8 Dec to 00:40 UTC on 9 Dec, some actions completed successfully but returned no data.",
-    "Affected steps showed as successful in Zap History, so later steps may have missing data.",
-    "A separate SDK incident the same night broke some Next Gen Zap steps and Sidekick; Zapier rolled the change back."
-   ],
-   "image": {
-    "src": "/assets/intel/news/2bb9c5fb6466221e.webp",
-    "alt": "Zapier: for about 100 minutes on 8 to 9 Dec some steps showed success but returned no data"
-   }
-  },
-  {
-   "headline": "Google starts the global rollout of the Gemini agent, with team 'minis' and an admin opt-in to Claude Opus 5.5 and Sonnet 5.5",
-   "url": "https://cloud.google.com/blog/products/ai-machine-learning/whats-new-gemini-agent",
-   "sourceName": "Google Cloud Blog",
-   "domain": "cloud.google.com",
-   "tag": "AI Systems · Gemini",
-   "date": "2026-12-09",
-   "verdict": "Google now offers Claude inside its own workplace agent, so the choice for clients is less about which model and more about which suite their staff live in.",
-   "points": [
-    "From 9 Dec the Gemini agent begins a phased global rollout on web and mobile, with a desktop app coming soon.",
-    "Administrators can opt in to Claude Opus 5.5 and Sonnet 5.5 on Google Cloud today; OpenAI models follow in preview next week.",
-    "Minis are in preview and roll out over 10 days; Team Standard has a 30-day trial for up to 5 seats."
-   ],
-   "image": {
-    "src": "/assets/intel/news/60c509f7179cbb6e.webp",
-    "alt": "Google starts the global rollout of the Gemini agent, with team 'minis' and an admin opt-in to Claude Opus 5.5 and Sonnet 5.5"
-   }
-  },
-  {
-   "headline": "Async tools are generally available on the Claude Messages API, so long tool calls no longer block a turn",
-   "url": "https://claude.com/changelog/async-tools-keep-claude-working",
-   "sourceName": "Claude",
-   "domain": "claude.com",
-   "tag": "Frontier Models · Claude",
-   "date": "2026-12-09",
-   "verdict": "Useful for client agents that call slow systems: a tool can answer 'running' and send the result later, instead of holding the request open.",
-   "points": [
-    "Async tools are generally available on the Messages API and in public beta on Claude Managed Agents, with Opus 4.8 and newer.",
-    "Your app replies with a tool result marked status running, then sends the final result in a later message.",
-    "Developers turn it on by adding the wait_20261101 tool; it is not available in batch requests."
-   ],
-   "image": {
-    "src": "/assets/intel/news/2f3090a79df6b8bd.webp",
-    "alt": "Async tools are generally available on the Claude Messages API, so long tool calls no longer block a turn"
-   }
-  },
-  {
-   "headline": "Claude launches Explore in beta for sharing artifacts inside Team and Enterprise; the public page is not available in the UK",
-   "url": "https://claude.com/changelog/explore-is-now-in-beta",
-   "sourceName": "Claude",
+   "headline": "Claude Duet leaves research preview on 10 Dec, but not for plans billed in the UK, EEA or Switzerland",
+   "url": "https://claude.com/changelog/claude-duet-out-of-research-preview",
+   "sourceName": "Claude changelog",
    "domain": "claude.com",
    "tag": "AI Systems · Claude",
-   "date": "2026-12-09",
-   "verdict": "An internal gallery of colleagues' Claude artifacts: handy for client teams, but it is on by default for Team plans, so admins should know before staff share.",
+   "date": "2026-12-10",
    "points": [
-    "Explore is in beta on web and desktop for eligible Team and Enterprise plans.",
-    "It is on by default for Team; on Enterprise it stays off until an owner turns it on.",
-    "A public Explore page exists, but it is not available in the EU or UK."
+    "Duet checks connected tools such as email and calendar and picks up tasks without being asked.",
+    "It is on Pro, Max, Ultra and Team; Enterprise can request a private beta.",
+    "On Team plans it turns on by itself on 17 December 2026 unless owners keep it off."
    ],
    "image": {
-    "src": "/assets/intel/news/7cf95d860ddebaa6.webp",
-    "alt": "Claude launches Explore in beta for sharing artifacts inside Team and Enterprise; the public page is not available in the UK"
+    "src": "/assets/intel/news/75c9efb9b7a88731.webp",
+    "alt": "Claude Duet leaves research preview on 10 Dec, but not for plans billed in the UK, EEA or Switzerland"
    }
   },
   {
-   "headline": "Microsoft makes Agent 365 tool governance generally available, with plugin and skills control in the Microsoft 365 admin centre",
-   "url": "https://techcommunity.microsoft.com/blog/microsoft-copilot-blog/secure-and-govern-microsoft-copilot-and-cowork-ignite-2026-updates/4580096",
+   "headline": "Microsoft 365 Copilot connectors can now create, update and delete records, with Salesforce in preview and a ServiceNow connector",
+   "url": "https://techcommunity.microsoft.com/blog/microsoft-copilot-blog/microsoft-copilot-connectors-update-november-2026/4580344",
    "sourceName": "Microsoft Tech Community",
    "domain": "microsoft.com",
    "tag": "AI Systems · Copilot",
-   "date": "2026-12-08",
+   "date": "2026-12-10",
+   "verdict": "Copilot moves from answering questions about other systems to changing them, which puts it in direct competition with custom CRM and ticketing automations.",
    "points": [
-    "Agent 365 tool governance is generally available, with centralised plugin and skills governance in the Microsoft 365 admin centre.",
-    "Auto-labelling rises to up to 500,000 SharePoint and OneDrive files per tenant per day.",
-    "DLP for Copilot grounding goes to public preview in January 2027; compliant web search with zero query logging reaches GA in Q1 2027."
+    "Connector write actions are generally available in Copilot Chat and Cowork; users approve each action before it runs.",
+    "Salesforce in Copilot is in public preview and uses Salesforce's beta MCP server.",
+    "A new admin-published ServiceNow connector brings incidents and requests into Copilot, and admins get more control over which connectors users see."
    ],
    "image": {
-    "src": "/assets/intel/news/08d6dba8abc8db8a.webp",
-    "alt": "Microsoft makes Agent 365 tool governance generally available, with plugin and skills control in the Microsoft 365 admin centre"
+    "src": "/assets/intel/news/64932ad7c19268f6.webp",
+    "alt": "Microsoft 365 Copilot connectors can now create, update and delete records, with Salesforce in preview and a ServiceNow connector"
    }
   },
   {
-   "headline": "Claude Code v2.1.341: sandboxed commands stop reading saved SSH and cloud logins by default",
-   "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.341",
+   "headline": "GitLab 19.2 and later put hidden instructions for AI agents on every work item page; a 10 Dec change softens the wording but keeps the block",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/280416",
+   "sourceName": "GitLab merge request",
+   "domain": "gitlab.com",
+   "tag": "Tools and Agents · Security",
+   "date": "2026-12-10",
+   "verdict": "A real, vendor-made example of hidden text steering any agent that reads a page; agents that read GitLab issues are receiving instructions their owners did not write.",
+   "points": [
+    "The hidden block told agents to read listed files and follow their guidance, and called the GitLab CLI required tooling.",
+    "Merge request 280416 (10 Dec) changes this to 'Available tools' and 'Key files in this repository' but does not remove the block.",
+    "The reporter found no feature flag or admin setting that turns the block off."
+   ],
+   "image": {
+    "src": "/assets/intel/news/65716d2212024bc7.webp",
+    "alt": "GitLab 19.2 and later put hidden instructions for AI agents on every work item page; a 10 Dec change softens the wording but keeps the block"
+   }
+  },
+  {
+   "headline": "Gemini app plugins roll out to all Workspace and personal accounts on 10 Dec, with no admin control",
+   "url": "https://workspaceupdates.googleblog.com/2026/12/get-more-out-of-gemini-app-with-new-plugins.html",
+   "sourceName": "Google Workspace Updates",
+   "domain": "google.com",
+   "tag": "AI Systems · Gemini",
+   "date": "2026-12-10",
+   "verdict": "Staff can add bundles of connected apps and skills to Gemini themselves, and Workspace admins cannot switch plugins off on their own.",
+   "points": [
+    "Plugins bundle Connected Apps and skills in categories such as productivity, travel and business.",
+    "Users enable plugins themselves; the post says there is no admin control for this feature.",
+    "Admins can only turn the Gemini app as a whole on or off for users."
+   ],
+   "image": {
+    "src": "/assets/intel/news/1d90a99ba11b1bfd.webp",
+    "alt": "Gemini app plugins roll out to all Workspace and personal accounts on 10 Dec, with no admin control"
+   }
+  },
+  {
+   "headline": "Perplexity's Agent API gets a Chromium browser for pages that search and fetch cannot reach",
+   "url": "https://www.perplexity.ai/hub/blog/introducing-the-browser-in-the-agent-api",
+   "sourceName": "Perplexity",
+   "domain": "perplexity.ai",
+   "tag": "AI Systems · Perplexity",
+   "date": "2026-12-10",
+   "verdict": "A hosted browser inside a research API gives a cheap way to handle sites with no API, without running browser infrastructure yourself.",
+   "points": [
+    "Agents can open pages in a Chromium browser and read them as text.",
+    "Perplexity's own example ran 16 steps and 106 browser actions in 341 seconds for US$0.14.",
+    "It sits inside the existing Agent API, next to search and fetch tools."
+   ],
+   "image": {
+    "src": "/assets/intel/news/494ff3fa69b1c0af.webp",
+    "alt": "Perplexity's Agent API gets a Chromium browser for pages that search and fetch cannot reach"
+   }
+  },
+  {
+   "headline": "GitHub Copilot lets the model write short programs that chain tool calls, in public preview and off by default",
+   "url": "https://github.blog/changelog/2026-12-10-programmatic-tool-calling-in-github-copilot/",
+   "sourceName": "GitHub Changelog",
+   "domain": "github.com",
+   "tag": "Tools and Agents · Copilot",
+   "date": "2026-12-10",
+   "verdict": "Copilot adopts the 'code mode' pattern that cuts tokens and round trips when an agent calls many tools, while keeping existing permission prompts.",
+   "points": [
+    "The model writes JavaScript that chains calls, loops, filters large outputs and returns only the final result.",
+    "Programs run in a restricted environment with no direct file, network or shell access outside Copilot's tools.",
+    "It is off by default; it needs Copilot CLI 1.0.123, Copilot app 1.7.0 or VS Code 1.150.0 or later."
+   ],
+   "image": {
+    "src": "/assets/intel/news/e51adabfa055bf96.webp",
+    "alt": "GitHub Copilot lets the model write short programs that chain tool calls, in public preview and off by default"
+   }
+  },
+  {
+   "headline": "Claude Code v2.1.345: resume failed workflows, admin-only sandbox exclusions and Entra ID and Workforce Identity sign-in",
+   "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.345",
    "sourceName": "GitHub",
    "domain": "anthropic.com",
    "tag": "Tools and Agents · Claude Code",
-   "date": "2026-12-09",
-   "verdict": "A safer default for anyone running Claude Code near client credentials, but scripts that relied on the old access may now fail.",
+   "date": "2026-12-10",
+   "verdict": "A practical release for teams running Claude Code at scale: long workflows survive failures and admins can stop users weakening the sandbox.",
    "points": [
-    "Sandboxed commands no longer read saved SSH, cloud and similar logins by default.",
-    "Allow one login with sandbox.filesystem.allowRead, or all with sandbox.credentials.preset set to none.",
-    "New customHeadersHelper adds short-lived headers for model gateways; v2.1.340 adds lockedEffortLevel for admins."
+    "Press p in /workflows to resume a failed or stopped workflow; finished agents do not run again.",
+    "New managed setting sandbox.allowManagedExcludedCommandsOnly means only admins can exclude commands from the sandbox.",
+    "Fixes sessions stuck on 'Prompt is too long' when MCP tools are too large for one request."
    ],
    "image": {
-    "src": "/assets/intel/news/4c4af2f7b88d62ce.webp",
-    "alt": "Claude Code v2.1.341: sandboxed commands stop reading saved SSH and cloud logins by default"
+    "src": "/assets/intel/news/9383ff8e5d104f1e.webp",
+    "alt": "Claude Code v2.1.345: resume failed workflows, admin-only sandbox exclusions and Entra ID and Workforce Identity sign-in"
    }
   },
   {
-   "headline": "n8n 3.5.5 changes the OpenAI Chat Model node's default model to gpt-6.1-terra",
-   "url": "https://github.com/n8n-io/n8n/releases/tag/n8n@3.5.5",
+   "headline": "Pipedream Connect is back a day early, but all Connect API client secrets and user API keys were revoked and must be rotated",
+   "url": "https://status.pipedream.com/",
+   "sourceName": "Pipedream status",
+   "domain": "pipedream.com",
+   "tag": "Tools and Agents · Automation",
+   "date": "2026-12-10",
+   "verdict": "Service is restored, but any integration that uses a Connect API client secret will keep failing until the secret is rotated.",
+   "points": [
+    "Pipedream says Connect is now available, ahead of the 11 Dec target.",
+    "As a precaution it revoked all Connect API client secrets and Pipedream user API keys.",
+    "Pipedream says a small number of integrations are still unavailable."
+   ]
+  },
+  {
+   "headline": "Google launches Gemini Transcribe 1 and Transcribe Live 1 for long recordings and real-time voice agents",
+   "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-transcribe-1/",
+   "sourceName": "Google",
+   "domain": "google.com",
+   "tag": "Frontier Models · Gemini",
+   "date": "2026-12-10",
+   "verdict": "Google's dedicated speech-to-text models are a strong new option for call and meeting automations, with Google reporting lower error rates.",
+   "points": [
+    "Transcribe 1 supports 93 languages; Transcribe Live 1 supports 88.",
+    "Google cites Artificial Analysis: 2.2% non-streaming word error rate for Transcribe 1, down from 2.6%.",
+    "Live 1 is aimed at real-time voice agents and noisy everyday audio."
+   ],
+   "image": {
+    "src": "/assets/intel/news/cb97825bf01ead38.webp",
+    "alt": "Google launches Gemini Transcribe 1 and Transcribe Live 1 for long recordings and real-time voice agents"
+   }
+  },
+  {
+   "headline": "Anthropic raises its AI R&D automation risk to 'uncertain' and confirms its next frontier model will not start pretraining before January",
+   "url": "https://www.anthropic.com/news/risk-report-updates",
+   "sourceName": "Anthropic",
+   "domain": "anthropic.com",
+   "tag": "Frontier Models · Claude",
+   "date": "2026-12-10",
+   "verdict": "No new Anthropic flagship is close, so current Claude models are the planning baseline for client work into early 2027.",
+   "points": [
+    "Alignment risk moves from 'very low' to 'low'; automated AI R&D risk moves from 'low' to 'uncertain'.",
+    "Pretraining of the next frontier model is delayed until January, and may be delayed further.",
+    "Anthropic is trying a 14-day wait before using new frontier models for capabilities research."
+   ],
+   "image": {
+    "src": "/assets/intel/news/88ab0d834e140996.webp",
+    "alt": "Anthropic raises its AI R&D automation risk to 'uncertain' and confirms its next frontier model will not start pretraining before January"
+   }
+  },
+  {
+   "headline": "Codex CLI 0.177.0 adds plugin search and OpenTelemetry export through managed gateways",
+   "url": "https://github.com/openai/codex/releases/tag/rust-v0.177.0",
    "sourceName": "GitHub",
-   "domain": "n8n.io",
-   "tag": "Tools and Agents · n8n",
-   "date": "2026-12-09",
-   "verdict": "A small patch with a real effect: new OpenAI nodes in client workflows will default to a different model, which can change cost and output.",
+   "domain": "openai.com",
+   "tag": "Tools and Agents · Codex",
+   "date": "2026-12-11",
+   "verdict": "A small release with one useful governance feature: Codex usage can now be traced through a company's own gateway with existing credentials.",
    "points": [
-    "The OpenAI Chat Model node's default model is now gpt-6.1-terra.",
-    "The migration report now collapses resolved rules and shows them in their own section.",
-    "3.5.5 is a stable patch; 3.6.0 from 8 Dec is still marked pre-release."
+    "Export OpenTelemetry signals through a managed gateway using existing credentials.",
+    "Search installed ChatGPT plugins with /plugins in Cloud and mention them with autocomplete.",
+    "View automation review cards and task statuses in Dot conversations."
    ],
    "image": {
-    "src": "/assets/intel/news/959edb0b6797dd9a.webp",
-    "alt": "n8n 3.5.5 changes the OpenAI Chat Model node's default model to gpt-6.1-terra"
-   }
-  },
-  {
-   "headline": "UK government launches its National Cyber Action Plan, citing AI, with a public-sector ransomware payment ban and a £60 million Cyber Shield",
-   "url": "https://www.gov.uk/government/news/security-minister-issues-call-to-action-at-a-moment-of-national-reckoning-on-cyber-security-as-government-launches-national-cyber-action-plan",
-   "sourceName": "GOV.UK",
-   "domain": "gov.uk",
-   "tag": "AI Systems · UK policy",
-   "date": "2026-12-09",
-   "verdict": "The UK frames AI as exposing old security weaknesses; expect clients in the public sector and their suppliers to face tougher cyber questions next year.",
-   "points": [
-    "The government says AI is exposing chronic vulnerabilities that have existed for far too long.",
-    "The plan includes a ransomware payment ban for the public sector and critical national infrastructure providers.",
-    "It funds a £60 million national Cyber Shield using AI and sets out more than 40 measures."
-   ],
-   "image": {
-    "src": "/assets/intel/news/f175e895f6635325.webp",
-    "alt": "UK government launches its National Cyber Action Plan, citing AI, with a public-sector ransomware payment ban and a £60 million Cyber Shield"
-   }
-  },
-  {
-   "headline": "UK AI Security Institute: open-weight Kimi K3.1 Pro performs comparably to Claude Mythos 5 on new cyber ranges and refused no cyber tasks",
-   "url": "https://www.aisi.gov.uk/blog/kimi-k3-1-pro-performs-comparably-to-claude-mythos-5-on-our-new-cyber-ranges",
-   "sourceName": "AI Security Institute",
-   "domain": "aisi.gov.uk",
-   "tag": "Frontier Models · Safety",
-   "date": "2026-12-08",
-   "verdict": "Strong attack capability is no longer limited to closed models with safeguards, which raises the baseline risk for every client system on the internet.",
-   "points": [
-    "Kimi K3.1 Pro completed the Doing Life range end to end in 3 of 10 attempts; Claude Mythos 5 managed 2 of 10.",
-    "Kimi K3.1 Pro did not refuse any cyber task, and AISI did not need to jailbreak it.",
-    "Neither model completed the harder Zero Energy range; successful Kimi runs cost around US$42 on average."
-   ],
-   "image": {
-    "src": "/assets/intel/news/670ef1c5ca3b7914.webp",
-    "alt": "UK AI Security Institute: open-weight Kimi K3.1 Pro performs comparably to Claude Mythos 5 on new cyber ranges and refused no cyber tasks"
+    "src": "/assets/intel/news/490fc3710df8175b.webp",
+    "alt": "Codex CLI 0.177.0 adds plugin search and OpenTelemetry export through managed gateways"
    }
   }
  ],
  "movers": [
   {
-   "name": "HashiCorp",
-   "tag": "HashiCorp",
-   "note": "HCP Terraform suspended after unauthorised access found on 9 Dec; no restore date.",
-   "url": "https://status.hashicorp.com/",
-   "domain": "hashicorp.com",
-   "direction": "down"
+   "name": "Pipedream",
+   "tag": "Pipedream",
+   "note": "Connect restored late on 10 Dec, a day early; secrets must still be rotated.",
+   "url": "https://status.pipedream.com/",
+   "domain": "pipedream.com",
+   "direction": "up"
   },
   {
-   "name": "Zapier",
-   "tag": "Zapier",
-   "note": "Steps showed success with no data for about 100 minutes on 8 to 9 Dec.",
-   "url": "https://status.zapier.com/incidents/01M9CA17WTQXNMDBME9V7551BE",
-   "domain": "zapier.com",
-   "direction": "down"
-  },
-  {
-   "name": "Claude on Google Cloud",
+   "name": "Claude API",
    "tag": "Anthropic",
-   "note": "Admins can opt in to Opus 5.5 and Sonnet 5.5 inside the Gemini agent from 9 Dec.",
-   "url": "https://cloud.google.com/blog/products/ai-machine-learning/whats-new-gemini-agent",
+   "note": "About 22 minutes of elevated errors for Fable 5.2, Mythos 5.2 and Opus 5.5 fast mode early on 11 Dec (UTC).",
+   "url": "https://status.claude.com/",
    "domain": "anthropic.com",
+   "direction": "down"
+  },
+  {
+   "name": "Microsoft Copilot connectors",
+   "tag": "Microsoft",
+   "note": "Write actions generally available on 10 Dec, with Salesforce in preview.",
+   "url": "https://techcommunity.microsoft.com/blog/microsoft-copilot-blog/microsoft-copilot-connectors-update-november-2026/4580344",
+   "domain": "microsoft.com",
    "direction": "up"
   },
   {
-   "name": "Perplexity Teammates",
-   "tag": "Perplexity",
-   "note": "Multiplayer Teammates launched 9 Dec for Max on the web, Enterprise through admin settings.",
-   "url": "https://www.perplexity.ai/hub/blog/multiplayer-teammates",
-   "domain": "perplexity.ai",
+   "name": "GitLab",
+   "tag": "GitLab",
+   "note": "Hidden agent instructions on work item pages; 10 Dec change softens but keeps them.",
+   "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/280416",
+   "domain": "gitlab.com",
+   "direction": "down"
+  },
+  {
+   "name": "OpenHands",
+   "tag": "OpenHands",
+   "note": "Two releases in two days: v1.52.0 (10 Dec) and v1.53.0 (11 Dec) with editable automation event sources.",
+   "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.53.0",
+   "domain": "openhands.dev",
    "direction": "up"
   },
   {
-   "name": "GitHub Copilot code review",
-   "tag": "GitHub",
-   "note": "Severity filters are generally available: show all, medium and high, or high only.",
-   "url": "https://github.blog/changelog/2026-12-09-filter-comments-by-severity-in-copilot-code-review-ga/",
-   "domain": "github.com",
-   "direction": "up"
-  },
-  {
-   "name": "ChatGPT safety controls",
-   "tag": "OpenAI",
-   "note": "ChatGPT can end chats and pause accounts for 24 hours when users appear fixated on violence.",
-   "url": "https://openai.com/index/violence-interventions-in-chatgpt/",
-   "domain": "openai.com",
+   "name": "Devin",
+   "tag": "Cognition",
+   "note": "10 Dec: admin-only Bot sharing and enterprise Autofix controls.",
+   "url": "https://docs.devin.ai/release-notes/overview",
+   "domain": "devin.ai",
    "direction": "up"
   }
  ]
