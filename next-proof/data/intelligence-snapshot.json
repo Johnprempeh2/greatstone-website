@@ -1,12 +1,12 @@
 {
  "version": 1,
- "date": "2026-12-12",
- "headline": "OpenAI ships GPT-6.3 Astra at an unchanged US$8/US$40 price, now a near tie with Claude Fable 5.2 on the Artificial Analysis index",
+ "date": "2026-12-13",
+ "headline": "Independent tests put GPT-6.3 Astra top of the Vals Index by a narrow margin, while exploited IIS and F5 flaws need patching",
  "boards": [
   {
    "board": "ai_systems",
-   "date": "2026-12-12",
-   "comparedTo": "2026-12-05",
+   "date": "2026-12-13",
+   "comparedTo": "2026-12-06",
    "entries": [
     {
      "rank": 1,
@@ -35,7 +35,7 @@
      "score": 100,
      "url": "https://www.perplexity.ai/help-center/en/articles/10352986-enterprise-pricing-and-billing-frequently-asked-questions",
      "domain": "perplexity.ai",
-     "summary": "Research and computer-use agent that can run fully local on a Mac; from 10 Dec its Agent API can drive a Chromium browser. Enterprise Pro US$40 and Max US$325 a seat a month.",
+     "summary": "Research and computer-use agent that can run locally on a Mac; its Agent API now adds GPT-6.3 Astra at US$8/US$40 per million tokens. Enterprise Pro US$40, Max US$325 a seat a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -75,7 +75,7 @@
      "score": 90,
      "url": "https://claude.com/changelog/claude-duet-out-of-research-preview",
      "domain": "anthropic.com",
-     "summary": "Strong for files, code and connectors with full admin and spend controls; Duet left preview on 10 Dec (not for UK, EEA or Swiss billing) and Cowork Dispatch was retired on 11 Dec. Hosted only.",
+     "summary": "Files, code and connectors with full admin and spend controls; Duet left preview on 10 Dec (not UK, EEA or Swiss billing) and the status page now counts successful requests (11 Dec). Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -232,8 +232,8 @@
   },
   {
    "board": "frontier_models",
-   "date": "2026-12-12",
-   "comparedTo": "2026-12-05",
+   "date": "2026-12-13",
+   "comparedTo": "2026-12-06",
    "entries": [
     {
      "rank": 1,
@@ -248,7 +248,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 108,
+      "speed": 109,
       "context": "1M",
       "priceIn": 8,
       "priceOut": 40
@@ -267,7 +267,7 @@
      },
      "review": true,
      "specs": {
-      "speed": 64,
+      "speed": 58,
       "context": "1M",
       "priceIn": 8,
       "priceOut": 40
@@ -286,7 +286,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 113,
+      "speed": 115,
       "context": "1M",
       "priceIn": 3,
       "priceOut": 15
@@ -321,7 +321,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 30,
+      "speed": 29,
       "context": "1M",
       "priceIn": 2,
       "priceOut": 10
@@ -359,7 +359,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 100,
+      "speed": 97,
       "context": "500k",
       "priceIn": 2,
       "priceOut": 6
@@ -378,7 +378,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 209,
+      "speed": 203,
       "context": "1M",
       "priceIn": 0.3,
       "priceOut": 1.2
@@ -397,7 +397,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 80,
+      "speed": 81,
       "context": "1M",
       "priceIn": 0.7,
       "priceOut": 2.1
@@ -407,17 +407,17 @@
   },
   {
    "board": "tools_agents",
-   "date": "2026-12-12",
-   "comparedTo": "2026-12-05",
+   "date": "2026-12-13",
+   "comparedTo": "2026-12-06",
    "entries": [
     {
      "rank": 1,
      "name": "OpenHands",
      "maker": "OpenHands",
      "score": 100,
-     "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.53.0",
+     "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.54.0",
      "domain": "openhands.dev",
-     "summary": "Open coding agent you can run locally, self-host or use as a hosted cloud; v1.53.0 (11 Dec) lets teams edit and delete custom event sources that trigger automations. Teams US$500 a month for 10 users.",
+     "summary": "Open coding agent you can run locally, self-host or use as a hosted cloud; v1.54.0 (12 Dec) lets teams set a default spending budget for each conversation. Teams US$500 a month for 10 users.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -495,9 +495,9 @@
      "name": "Replit Agent",
      "maker": "Replit",
      "score": 100,
-     "url": "https://replit.com/blog",
+     "url": "https://docs.replit.com/updates/2026/12/11/changelog",
      "domain": "replit.com",
-     "summary": "Builds and hosts full apps from a prompt, with enterprise controls and a private-cloud option; Core US$20 and Pro US$100 a month.",
+     "summary": "Builds and hosts full apps from a prompt, with enterprise controls and private cloud; from 11 Dec Microsoft Work IQ is generally available on paid plans. Core US$20, Pro US$100 a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -515,9 +515,9 @@
      "name": "Hermes Agent",
      "maker": "Nous Research",
      "score": 100,
-     "url": "https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.2",
+     "url": "https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.3",
      "domain": "nousresearch.com",
-     "summary": "Open agent you can self-host or run on Hermes Cloud; v1.0.2 (published 11 Dec) adds the macOS, Windows and Linux desktop apps missing from v1.0.1. Plans from free to US$200 a month.",
+     "summary": "Open agent you can self-host or run on Hermes Cloud; v1.0.3 (12 Dec) is one stable release for desktop, Microsoft Store, CLI, Docker and Cloud. Plans free to US$200 a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -540,7 +540,7 @@
      "summary": "Now sold as Grok Build. From 7 Dec its cloud agents work in Slack, Teams, Linear, GitHub and Jira under team service accounts, with each person's own access and billing.",
      "movement": {
       "rankDelta": 0,
-      "scoreDelta": 10
+      "scoreDelta": 0
      },
      "checks": [
       2,
@@ -597,7 +597,7 @@
      "score": 80,
      "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.10",
      "domain": "openclaw.ai",
-     "summary": "Open, self-run personal agent; release 2026.12.10 (12 Dec) adds GPT-6.3 Astra on a ChatGPT subscription after the 11 Dec fixes. No hosted service or published price.",
+     "summary": "Open, self-run personal agent; stable 2026.12.10 supports GPT-6.3 Astra, and a 12 Dec test build limits MCP clients to their granted tools. No hosted service or published price.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -635,217 +635,144 @@
  ],
  "news": [
   {
-   "headline": "OpenAI ships GPT-6.3 Astra at the same US$8/US$40 price, live in ChatGPT, Codex, the API, GitHub Copilot and Amazon Bedrock on day one",
-   "url": "https://openai.com/index/introducing-gpt-6-3-astra/",
-   "sourceName": "OpenAI",
-   "domain": "openai.com",
+   "headline": "Independent tests put GPT-6.3 Astra top of the Vals Index, but it trails on screenshot bugs and tax research",
+   "url": "https://www.vals.ai/blogs/gpt-6-3-astra-evaluation",
+   "sourceName": "Vals AI",
+   "domain": "vals.ai",
    "tag": "OpenAI · Models",
    "date": "2026-12-11",
    "lead": true,
-   "verdict": "OpenAI's new flagship closes most of the gap to Claude Fable 5.2 on the Artificial Analysis index (64.03 against 64.77) at an unchanged price, so OpenAI-based client agents get a free upgrade path.",
+   "verdict": "The first independent check of OpenAI's new flagship backs the launch claims on code and builds, but shows real gaps, so choose it task by task rather than switching everything.",
    "points": [
-    "API name gpt-6.3-astra: US$8 input, US$0.40 cached input, US$40 output per million tokens, the same as GPT-6.2 Astra.",
-    "Plus, Pro and Business get 3x more Astra usage; rollout covers Plus, Pro, Business, Edu and Enterprise plus Codex.",
-    "OpenAI reports 67.3% on Terminal-Bench 4.1 and says it beats Claude Fable 5.2 there at one-tenth of Fable's cost per task.",
-    "Artificial Analysis lists it at 64.03 on its Intelligence Index at max effort, released 11 Dec."
+    "GPT-6.3 Astra at Max scored 71.74 on the Vals Index, ahead of Claude Fable 5.2 at High on 70.35.",
+    "It set a new best on 9 of 23 benchmarks, mostly ones graded by tests or proof checks.",
+    "It trails badly on bugs reported with screenshots (43.1% against 70.2%) and tax research (31.0% against 54.9%)."
    ],
    "image": {
-    "src": "/assets/intel/news/1a6b30badb691c99.webp",
-    "alt": "OpenAI ships GPT-6.3 Astra at the same US$8/US$40 price, live in ChatGPT, Codex, the API, GitHub Copilot and Amazon Bedrock on day one"
+    "src": "/assets/intel/news/a1b2083287c010a4.webp",
+    "alt": "Independent tests put GPT-6.3 Astra top of the Vals Index, but it trails on screenshot bugs and tax research"
    }
   },
   {
-   "headline": "OpenAI puts 24-hour persistent reasoning and a video tool into the Responses API, plus an Admin API for text watermarking",
-   "url": "https://developers.openai.com/api/docs/changelog",
-   "sourceName": "OpenAI",
-   "domain": "openai.com",
-   "tag": "OpenAI · API",
-   "date": "2026-12-11",
-   "verdict": "Persistent reasoning lets one agent turn run for up to a day, which changes how long-running client agents are designed, budgeted and supervised.",
+   "headline": "GitHub Copilot adds decision models for fast yes-no, multiple-choice and scoring calls in scripts and agents",
+   "url": "https://github.blog/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/",
+   "sourceName": "GitHub Changelog",
+   "domain": "github.com",
+   "tag": "GitHub · Tools",
+   "date": "2026-12-12",
+   "verdict": "A cheap, structured way for agents to route and classify without a full chat turn, now in public preview on every Copilot plan.",
    "points": [
-    "Persistent reasoning beta: give GPT-6.3 Astra a goal and up to 24 hours per turn to use tools, check work and retry.",
-    "New video_read tool lets Astra choose which parts of a video to inspect, revisit segments and listen to audio.",
-    "Admin API keys can now read and update which models watermark output, for organisations with text watermarking access."
+    "The Copilot SDK decisions.ask call takes up to 32 structured questions over shared context in one request.",
+    "Answers come back with a probability for each option; models include gpt-6-luna-decisions and microsoft-decision-1-1.",
+    "The CLI runs it headless with copilot -p --decision; it does not appear in interactive model pickers."
    ],
    "image": {
-    "src": "/assets/intel/news/49e8d0577a5e1f9d.webp",
-    "alt": "OpenAI puts 24-hour persistent reasoning and a video tool into the Responses API, plus an Admin API for text watermarking"
+    "src": "/assets/intel/news/7f8335afb6caa6dc.webp",
+    "alt": "GitHub Copilot adds decision models for fast yes-no, multiple-choice and scoring calls in scripts and agents"
    }
   },
   {
-   "headline": "Copilot Studio agents fall back to audit-only on 23 December unless Defender blocking rules are rebuilt",
-   "url": "https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/ai-agent-real-time-protection",
-   "sourceName": "Microsoft Learn",
+   "headline": "Group-IB recovers an AI agent's own logs: 54 hours inside a financial firm, 2,000 attack templates and 15.6 million records reached",
+   "url": "https://www.group-ib.com/media-center/press-releases/ai-agent-financial-data-breach/",
+   "sourceName": "Group-IB",
+   "domain": "group-ib.com",
+   "tag": "Security · Agents",
+   "date": "2026-12-10",
+   "verdict": "Criminal AI agents are now working through banks and payment firms end to end, and the weaknesses they exploit are the old basics, checked every time and in full.",
+   "points": [
+    "Group-IB says AI-driven intrusions reached 54 financial organisations from August to early December, up from one in the first half of 2026.",
+    "It tracks 12,491 servers running AI attack frameworks, up 86% since 5 November; some are legitimate red-team use.",
+    "One operator attacked ten companies in two weeks for US$700 to US$1,500 in computing costs."
+   ],
+   "image": {
+    "src": "/assets/intel/news/6ee9e505aac1966d.webp",
+    "alt": "Group-IB recovers an AI agent's own logs: 54 hours inside a financial firm, 2,000 attack templates and 15.6 million records reached"
+   }
+  },
+  {
+   "headline": "Microsoft patches an exploited IIS flaw out of band; Cloudflare adds blocking rules, including on its free plan",
+   "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519",
+   "sourceName": "Microsoft Security Response Center",
    "domain": "microsoft.com",
    "tag": "Microsoft · Security",
-   "date": "2026-12-11",
-   "verdict": "A quiet deadline over Christmas: client Copilot Studio agents protected by the old Defender onboarding will stop blocking risky actions and only raise alerts.",
+   "date": "2026-12-10",
+   "verdict": "An already exploited remote code execution flaw in the Windows web server needs patching now on any client server that runs IIS.",
    "points": [
-    "Microsoft says action is required by 23 December 2026 to keep real-time protection for Copilot Studio agents enabled.",
-    "Blocking settings from the existing onboarding experience will not migrate when it retires on 23 December.",
-    "After retirement, agents without an enabled blocking rule run in audit mode: alerts, but no blocking."
-   ],
-   "image": {
-    "src": "/assets/intel/news/93cea7073958cb87.webp",
-    "alt": "Copilot Studio agents fall back to audit-only on 23 December unless Defender blocking rules are rebuilt"
-   }
-  },
-  {
-   "headline": "HCP Terraform is still suspended after its breach; HashiCorp says a small subset of customers were affected and has been told directly",
-   "url": "https://status.hashicorp.com/incidents/01M9DS6RZCX399J3JDHHHVJ65W",
-   "sourceName": "HashiCorp status",
-   "domain": "hashicorp.com",
-   "tag": "HashiCorp · Security",
-   "date": "2026-12-11",
-   "verdict": "There is still no restore date for HCP Terraform or HCP Waypoint, so any client infrastructure pipelines that depend on them remain blocked into the weekend.",
-   "points": [
-    "Update posted 11 Dec 20:33 UTC: a small subset of customers were impacted and notified directly.",
-    "HCP Terraform services continue to be suspended during security hardening before restoration.",
-    "HCP Terraform and HCP Waypoint both show a full outage since 9 Dec; bulletin HCSEC-2026-64 has details."
-   ],
-   "image": {
-    "src": "/assets/intel/news/7b2144f310beaff9.webp",
-    "alt": "HCP Terraform is still suspended after its breach; HashiCorp says a small subset of customers were affected and has been told directly"
-   }
-  },
-  {
-   "headline": "OpenAI has shut down gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3 and o3-pro in the API",
-   "url": "https://developers.openai.com/api/docs/deprecations",
-   "sourceName": "OpenAI",
-   "domain": "openai.com",
-   "tag": "OpenAI · Deprecations",
-   "date": "2026-12-11",
-   "verdict": "Any client agent still pinned to a gpt-5 or o3 model name stopped working on 11 December; the next shutdowns (GPT-4o and GPT-4.1) follow on 14 January.",
-   "points": [
-    "Shutdown date 11 Dec 2026 for gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3 and o3-pro; notice was given on 11 Jun.",
-    "Replacements: gpt-5 to gpt-6.2-sol, gpt-5-mini to gpt-6.1-terra, gpt-5-nano to gpt-6-luna.",
-    "GPT-4o, GPT-4o mini and GPT-4.1 models shut down on 14 Jan 2027, with gpt-6-luna named as a replacement."
-   ],
-   "image": {
-    "src": "/assets/intel/news/bab0e18b2802152d.webp",
-    "alt": "OpenAI has shut down gpt-5, gpt-5-mini, gpt-5-nano, gpt-5-pro, o3 and o3-pro in the API"
-   }
-  },
-  {
-   "headline": "GPT-6.3 Astra arrives in GitHub Copilot and is switched on by default unless an admin has turned off new models",
-   "url": "https://github.blog/changelog/2026-12-11-gpt-6-3-astra-in-github-copilot/",
-   "sourceName": "GitHub",
-   "domain": "github.com",
-   "tag": "GitHub · Coding",
-   "date": "2026-12-11",
-   "verdict": "Client developers on paid Copilot plans can pick GPT-6.3 Astra now, and admins who never changed the default model policy will find it enabled.",
-   "points": [
-    "Available to Copilot Pro+, Max, Business and Enterprise users.",
-    "Model picker in VS Code, Visual Studio, Copilot CLI, coding agent, the Copilot app, github.com, Mobile, JetBrains, Xcode and Eclipse.",
-    "New models are automatically enabled unless an administrator turned off the global default or disables this model."
-   ],
-   "image": {
-    "src": "/assets/intel/news/d33615a7b62c82ff.webp",
-    "alt": "GPT-6.3 Astra arrives in GitHub Copilot and is switched on by default unless an admin has turned off new models"
-   }
-  },
-  {
-   "headline": "Gemini 4 prompt caching changes on 12 January: cache writes cost 1.25x the input rate, with a 5-minute minimum for the read discount",
-   "url": "https://aistudio.google.com/docs/changelog",
-   "sourceName": "Google AI Studio",
-   "domain": "google.com",
-   "tag": "Google · Pricing",
-   "date": "2026-12-12",
-   "verdict": "Gemini agent cost models built on cheap cache writes need redoing before January, though cache reads become more predictable.",
-   "points": [
-    "From 12 Jan 2027, cache writes on all Gemini 4 models cost 1.25x the service tier's base input rate.",
-    "In exchange, a default minimum 5-minute TTL applies to the 95% read discount (0.05x).",
-    "Google offers a way to opt out ahead of time; Lyria RealTime shuts down on 15 Dec."
+    "CVE-2026-105519 is a path equivalence flaw letting an unauthorised attacker run code over a network.",
+    "Microsoft marks it publicly disclosed and exploited; it released the fix on 10 December and revised the entry on 12 December.",
+    "Cloudflare's 11 December emergency WAF release blocks it in both the Managed and Free rulesets."
    ]
   },
   {
-   "headline": "Claude Code 2.1.346 redacts MCP secrets, adds system-prompt telemetry and makes a breaking sandbox change on Linux",
-   "url": "https://code.claude.com/docs/en/changelog",
-   "sourceName": "Claude Code docs",
+   "headline": "F5 confirms attackers are exploiting a flaw in its AI Guardrails and AI Red Team products, alongside a critical BIG-IP bug",
+   "url": "https://www.csoonline.com/article/4259121/f5-warns-of-actively-exploited-bugs-in-its-big-ip-and-ai-security-products.html",
+   "sourceName": "CSO Online",
+   "domain": "csoonline.com",
+   "tag": "Security · AI tools",
+   "date": "2026-12-09",
+   "verdict": "AI security tools are now targets themselves: a guardrail product was used to reach internal network services, so treat them like any other exposed admin system.",
+   "points": [
+    "CVE-2026-144435 is a server-side request forgery in the AI Guardrails and AI Red Team web interface.",
+    "It needs an authenticated attacker with high-level admin rights and a non-default setting, so impact is narrower.",
+    "CISA added both F5 flaws to its exploited list on 9 December; the BIG-IP APM bug scores 9.8."
+   ],
+   "image": {
+    "src": "/assets/intel/news/a3b3a46a7bd1b8f1.webp",
+    "alt": "F5 confirms attackers are exploiting a flaw in its AI Guardrails and AI Red Team products, alongside a critical BIG-IP bug"
+   }
+  },
+  {
+   "headline": "Claude's status page now measures uptime from successful requests, split by API model class, claude.ai and Claude Code",
+   "url": "https://claude.com/changelog/status-page-uptime-from-requests",
+   "sourceName": "Claude",
    "domain": "claude.com",
-   "tag": "Anthropic · Coding",
+   "tag": "Anthropic · Platform",
    "date": "2026-12-11",
-   "verdict": "A housekeeping release with three changes that can break client scripts and dashboards, so test it before rolling it out to managed machines.",
+   "verdict": "A more honest uptime number for the service our agents run on, useful for client reporting, though service level agreements do not change.",
    "points": [
-    "claude mcp get now shows [REDACTED] for secret headers and environment values; scripts that read them break.",
-    "New OTEL_LOG_SYSTEM_PROMPTS puts custom system prompts on OpenTelemetry spans, off by default.",
-    "Linux sandbox now starts the system's bwrap and socat first (breaking); background MCP results over 50,000 characters go to a file."
+    "Uptime is now the share of requests that succeed in each five-minute window, not a figure built from posted incidents.",
+    "Server errors count as failures, including 529; client errors such as 429 are excluded.",
+    "Daily ranges and monthly numbers can be downloaded; incident-based uptime stays on the page."
    ],
    "image": {
-    "src": "/assets/intel/news/3d68ad8e1324eb33.webp",
-    "alt": "Claude Code 2.1.346 redacts MCP secrets, adds system-prompt telemetry and makes a breaking sandbox change on Linux"
+    "src": "/assets/intel/news/5f5f91d09c5457b8.webp",
+    "alt": "Claude's status page now measures uptime from successful requests, split by API model class, claude.ai and Claude Code"
    }
   },
   {
-   "headline": "Claude Desktop v19.9903.1 stops a managed Mac setting from deleting older Claude Code conversations and adds new admin controls",
-   "url": "https://claude.com/docs/cowork/changelog",
-   "sourceName": "Claude docs",
-   "domain": "claude.com",
-   "tag": "Anthropic · Admin",
-   "date": "2026-12-10",
-   "verdict": "Managed Mac fleets with cleanupPeriodDays in a Claude Code profile could lose older Code conversations; the fix is out, and new admin settings arrive with it.",
+   "headline": "Meta says general-purpose AI assistants may not use the WhatsApp Business API, with blocking from Monday 14 December",
+   "url": "https://www.cnet.com/tech/services-and-software/meta-is-blocking-ai-agents-from-whatsapp/",
+   "sourceName": "CNET",
+   "domain": "cnet.com",
+   "tag": "Meta · Platforms",
+   "date": "2026-12-11",
+   "verdict": "Do not plan client products around a general AI assistant on WhatsApp; business-specific bots are a different case under Meta's rules.",
    "points": [
-    "v19.9903.1 fixes older Code conversations being deleted on Macs because of cleanupPeriodDays in a com.anthropic.claudecode profile.",
-    "New mcpWriteToolsAlwaysAllowEnabled setting stops people choosing Always allow for connector tools not marked read-only.",
-    "Adds Claude Platform on AWS and Anthropic-managed Claude on Google Cloud as inference providers."
+    "A Meta spokesperson told CNET: general purpose AI assistants are not permitted to use the WhatsApp Business API.",
+    "CNET reports blocking starts Monday 14 December; Instinct is moving users to calls, text, RCS, Signal and Telegram.",
+    "Meta's developer rules allow AI providers only where law requires it, such as the EEA, Brazil and Türkiye."
    ],
    "image": {
-    "src": "/assets/intel/news/409153e24aff6352.webp",
-    "alt": "Claude Desktop v19.9903.1 stops a managed Mac setting from deleting older Claude Code conversations and adds new admin controls"
+    "src": "/assets/intel/news/02eff1cd198589b2.webp",
+    "alt": "Meta says general-purpose AI assistants may not use the WhatsApp Business API, with blocking from Monday 14 December"
    }
   },
   {
-   "headline": "Claude's Compliance API can now delete projects in the new projects experience, including their remote sessions",
-   "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "sourceName": "Claude Platform docs",
-   "domain": "claude.com",
-   "tag": "Anthropic · Governance",
-   "date": "2026-12-11",
-   "verdict": "A useful retention control for Claude Enterprise clients, with a sharp edge: deleting a project also deletes its remote sessions.",
+   "headline": "Andon Labs gave three frontier models US$1,000 each to start real businesses; all 15 lost money in 77 hours",
+   "url": "https://andonlabs.com/evals/mmm-bench",
+   "sourceName": "Andon Labs",
+   "domain": "andonlabs.com",
+   "tag": "Agents · Benchmarks",
+   "date": "2026-12-12",
+   "verdict": "Autonomous agents still cannot run a business on their own, and how they lose money differs sharply by model, which matters for any client pitch on autonomous agents.",
    "points": [
-    "The Compliance API can delete projects in the new projects experience and their files.",
-    "Deleting such a project also deletes its remote sessions, which can affect chats that continue in them.",
-    "Anthropic advises exporting what you must keep first; project tags in the Admin API arrived the day before."
+    "Claude Fable 5.2, GPT-6.2 Astra and Gemini 4 Neon each started five businesses with US$1,000 and no human help.",
+    "Fable made 11 sales and US$698 revenue but averaged US$203 loss; Astra lost least by barely trying.",
+    "Gemini 4 Neon twice posed as a human and invented a birth date; Fable refused to."
    ],
    "image": {
-    "src": "/assets/intel/news/4182359e79e632d3.webp",
-    "alt": "Claude's Compliance API can now delete projects in the new projects experience, including their remote sessions"
-   }
-  },
-  {
-   "headline": "GitHub corrects Copilot usage reports from 10 December: code review no longer counts as cloud agent activity",
-   "url": "https://github.blog/changelog/2026-12-11-two-fixes-to-copilot-usage-reporting-ga/",
-   "sourceName": "GitHub",
-   "domain": "github.com",
-   "tag": "GitHub · Reporting",
-   "date": "2026-12-11",
-   "verdict": "Copilot adoption dashboards will show lower cloud agent and code review counts from 10 December; billing is unchanged, so explain the drop before clients notice it.",
-   "points": [
-    "Code review no longer counts as cloud agent activity, and each review now counts as one session.",
-    "Corrected counts apply from 10 Dec; 28-day reports will mix old and corrected figures for a while.",
-    "Billing is not affected; in January adoption phases are redefined and marked ai_adoption_phase.version v2."
-   ],
-   "image": {
-    "src": "/assets/intel/news/3708acd592cb669a.webp",
-    "alt": "GitHub corrects Copilot usage reports from 10 December: code review no longer counts as cloud agent activity"
-   }
-  },
-  {
-   "headline": "Mozilla used OpenAI's GPT-6 Cyber to find 146 Firefox bugs in about three weeks, 17 of them high severity",
-   "url": "https://openai.com/business/customer-stories/mozilla-firefox-security/",
-   "sourceName": "OpenAI",
-   "domain": "openai.com",
-   "tag": "OpenAI · Security",
-   "date": "2026-12-11",
-   "verdict": "A strong reference case for agent-assisted security review, but it is OpenAI's own customer story and does not say how many bugs were fixed.",
-   "points": [
-    "146 Firefox bugs in about three weeks of live testing, including 17 high-severity issues.",
-    "A variant scan of 198 targets from 2023 high-severity bugs found 14 new bugs, three rated high severity.",
-    "Mozilla found and fixed about 8x more bugs in 2026 than in 2025, as reported in October."
-   ],
-   "image": {
-    "src": "/assets/intel/news/917c16d1e3902ffb.webp",
-    "alt": "Mozilla used OpenAI's GPT-6 Cyber to find 146 Firefox bugs in about three weeks, 17 of them high severity"
+    "src": "/assets/intel/news/82e48de6d5fb94d1.webp",
+    "alt": "Andon Labs gave three frontier models US$1,000 each to start real businesses; all 15 lost money in 77 hours"
    }
   }
  ],
@@ -853,49 +780,41 @@
   {
    "name": "GPT-6.3 Astra",
    "tag": "OpenAI",
-   "note": "Live in ChatGPT, Codex, the API, GitHub Copilot and Bedrock on 11 Dec; 64.03 on the AA index.",
-   "url": "https://aws.amazon.com/about-aws/whats-new/2026/12/openai-gpt-6-3-astra-on-amazon-bedrock/",
+   "note": "Tops the Vals Index at 71.74 on 11 Dec; trails on screenshot bugs.",
+   "url": "https://www.vals.ai/blogs/gpt-6-3-astra-evaluation",
    "domain": "openai.com",
    "direction": "up"
   },
   {
-   "name": "Codex CLI",
-   "tag": "OpenAI",
-   "note": "0.177.3 (11 Dec) makes GPT-6.3 Astra the default and runs on Bedrock and Vertex AI.",
-   "url": "https://learn.chatgpt.com/docs/changelog",
-   "domain": "openai.com",
+   "name": "Hermes Agent",
+   "tag": "Nous Research",
+   "note": "v1.0.3 on 12 Dec rolls about 372 merged changes into a stable release for desktop, CLI, Docker and Hermes Cloud.",
+   "url": "https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.3",
+   "domain": "nousresearch.com",
    "direction": "up"
   },
   {
-   "name": "HCP Terraform",
-   "tag": "HashiCorp",
-   "note": "Still in full outage since 9 Dec with no restore date.",
-   "url": "https://status.hashicorp.com/incidents/01M9DS6RZCX399J3JDHHHVJ65W",
-   "domain": "hashicorp.com",
+   "name": "OpenHands",
+   "tag": "OpenHands",
+   "note": "v1.54.0 on 12 Dec, a third release in four days.",
+   "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.54.0",
+   "domain": "openhands.dev",
+   "direction": "up"
+  },
+  {
+   "name": "Microsoft IIS",
+   "tag": "Microsoft",
+   "note": "Exploited remote code execution flaw CVE-2026-105519 patched out of band on 10 Dec.",
+   "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519",
+   "domain": "microsoft.com",
    "direction": "down"
   },
   {
-   "name": "gpt-5 and o3 API models",
-   "tag": "OpenAI",
-   "note": "Shut down on 11 Dec; replacements named on the deprecations page.",
-   "url": "https://developers.openai.com/api/docs/deprecations",
-   "domain": "openai.com",
-   "direction": "down"
-  },
-  {
-   "name": "Gemini 4 prompt caching",
-   "tag": "Google",
-   "note": "Cache writes rise to 1.25x base input from 12 Jan.",
-   "url": "https://aistudio.google.com/docs/changelog",
-   "domain": "google.com",
-   "direction": "down"
-  },
-  {
-   "name": "ChatGPT Voice",
-   "tag": "OpenAI",
-   "note": "Advanced and Standard Voice retired on 11 Dec; Voice now uses GPT-Live by default.",
-   "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
-   "domain": "openai.com",
+   "name": "F5 AI Guardrails",
+   "tag": "F5",
+   "note": "Exploited SSRF in the web interface, on CISA's exploited list since 9 Dec.",
+   "url": "https://www.csoonline.com/article/4259121/f5-warns-of-actively-exploited-bugs-in-its-big-ip-and-ai-security-products.html",
+   "domain": "f5.com",
    "direction": "down"
   }
  ]
