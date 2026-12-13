@@ -55,3 +55,5 @@
 @media (min-width:1800px){
   .gsam-page p,.gsam-page li{font-size:1.0625rem}
 }
+
+.gsam-office-wrap{margin-top:clamp(24px,3vw,40px)}
