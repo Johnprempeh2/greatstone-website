@@ -1,12 +1,12 @@
 {
  "version": 1,
- "date": "2026-12-14",
- "headline": "MCP reference servers v2.8.0 fixes fetch and filesystem flaws and makes the git server trust any repository it opens",
+ "date": "2026-12-15",
+ "headline": "Google's new Gemini agent and OpenAI's Skydive arrive, but not for UK consumers; the CMA keeps rival AI agents on WhatsApp",
  "boards": [
   {
    "board": "ai_systems",
-   "date": "2026-12-14",
-   "comparedTo": "2026-12-07",
+   "date": "2026-12-15",
+   "comparedTo": "2026-12-08",
    "entries": [
     {
      "rank": 1,
@@ -33,9 +33,9 @@
      "name": "Perplexity",
      "maker": "Perplexity",
      "score": 100,
-     "url": "https://www.perplexity.ai/help-center/en/articles/10352986-enterprise-pricing-and-billing-frequently-asked-questions",
+     "url": "https://docs.perplexity.ai/changelog",
      "domain": "perplexity.ai",
-     "summary": "Research and computer-use agent that can run locally on a Mac; its Agent API now adds GPT-6.3 Astra at US$8/US$40 per million tokens. Enterprise Pro US$40, Max US$325 a seat a month.",
+     "summary": "Research and computer-use agent that can run locally on a Mac; from 14 Dec its Orchestrator API adds DeepSeek V4.1 Flash 1214 at US$0.30/US$1.20. Enterprise Pro US$40, Max US$325 a seat a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -73,9 +73,9 @@
      "name": "Claude",
      "maker": "Anthropic",
      "score": 90,
-     "url": "https://claude.com/changelog/vs-code-reads-terminal-and-tabs",
+     "url": "https://claude.com/changelog/plugins-api-is-generally-available",
      "domain": "anthropic.com",
-     "summary": "Files, code and connectors with full admin controls; from 13 Dec Claude in VS Code can read your recent terminal output and open tabs, which permission rules can limit. Hosted only.",
+     "summary": "Files, code and connectors with full admin controls; from 14 Dec Enterprise admins can publish plugin versions and choose who gets each one through a generally available Plugins API. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -93,9 +93,9 @@
      "name": "Gemini",
      "maker": "Google",
      "score": 90,
-     "url": "https://blog.google/company-news/inside-google/message-ceo/gemini-agent-expansion/",
+     "url": "https://gemini.google/release-notes/",
      "domain": "google.com",
-     "summary": "Enterprise agent platform with permission-aware connectors and quota billing, open to businesses worldwide since 9 Dec; new Gemini app plugins (10 Dec) are switched on by users and have no admin control. Hosted only.",
+     "summary": "Enterprise agent platform with permission-aware connectors and quota billing; the free consumer Gemini agent launched 14 Dec in the US, Canada, Australia and South Korea, not yet the UK. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -115,7 +115,7 @@
      "score": 90,
      "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
      "domain": "openai.com",
-     "summary": "Broad workspace assistant with admin and privacy controls; from 8 Dec Pro and Business users can email tasks to their dot (off by default on Enterprise). Business US$20 a seat a month yearly, hosted only.",
+     "summary": "Broad workspace assistant with admin and privacy controls; from 14 Dec Chat and Work merge and ChatGPT shares one usage allowance with Codex. Business Standard seat from £15 a month yearly, hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -193,9 +193,9 @@
      "name": "DeepSeek",
      "maker": "DeepSeek",
      "score": 90,
-     "url": "https://api-docs.deepseek.com/quick_start/pricing",
+     "url": "https://api-docs.deepseek.com/updates",
      "domain": "deepseek.com",
-     "summary": "Very cheap open models and API (Flash US$0.30/US$1.20, V4 Pro US$1.32/US$3.96, half price off-peak) but no published central admin or audit controls.",
+     "summary": "Very cheap open models and API; V4.1 Flash 1214 (14 Dec) improves long agent tasks at unchanged prices (Flash US$0.30/US$1.20, half price off-peak), but no published central admin or audit controls.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -232,8 +232,8 @@
   },
   {
    "board": "frontier_models",
-   "date": "2026-12-14",
-   "comparedTo": "2026-12-07",
+   "date": "2026-12-15",
+   "comparedTo": "2026-12-08",
    "entries": [
     {
      "rank": 1,
@@ -267,7 +267,7 @@
      },
      "review": true,
      "specs": {
-      "speed": 60,
+      "speed": 62,
       "context": "1M",
       "priceIn": 8,
       "priceOut": 40
@@ -286,7 +286,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 113,
+      "speed": 110,
       "context": "1M",
       "priceIn": 3,
       "priceOut": 15
@@ -321,7 +321,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 29,
+      "speed": 30,
       "context": "1M",
       "priceIn": 2,
       "priceOut": 10
@@ -340,7 +340,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 96,
+      "speed": 94,
       "context": "984k",
       "priceIn": 1.5,
       "priceOut": 4.5
@@ -359,7 +359,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 99,
+      "speed": 100,
       "context": "500k",
       "priceIn": 2,
       "priceOut": 6
@@ -378,7 +378,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 209,
+      "speed": 223,
       "context": "1M",
       "priceIn": 0.3,
       "priceOut": 1.2
@@ -397,7 +397,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 90,
+      "speed": 92,
       "context": "1M",
       "priceIn": 0.7,
       "priceOut": 2.1
@@ -407,8 +407,8 @@
   },
   {
    "board": "tools_agents",
-   "date": "2026-12-14",
-   "comparedTo": "2026-12-07",
+   "date": "2026-12-15",
+   "comparedTo": "2026-12-08",
    "entries": [
     {
      "rank": 1,
@@ -515,9 +515,9 @@
      "name": "Hermes Agent",
      "maker": "Nous Research",
      "score": 100,
-     "url": "https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.3",
+     "url": "https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.4",
      "domain": "nousresearch.com",
-     "summary": "Open agent you can self-host or run on Hermes Cloud; v1.0.3 (12 Dec) is one stable release for desktop, Microsoft Store, CLI, Docker and Cloud. Plans free to US$200 a month.",
+     "summary": "Open agent you can self-host or run on Hermes Cloud; v1.0.4 (14 Dec) rolls about 146 fixes into one stable release for desktop, Microsoft Store, CLI, Docker and Cloud. Plans free to US$200 a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -595,9 +595,9 @@
      "name": "OpenClaw",
      "maker": "OpenClaw",
      "score": 80,
-     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.11.33",
+     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.11",
      "domain": "openclaw.ai",
-     "summary": "Open, self-run personal agent; on 14 Dec it added an extended-stable release, its long-term support line with security fixes. No hosted service or published price.",
+     "summary": "Open, self-run personal agent; v2026.12.11 (14 Dec) asks consent for risky sandbox settings and stops remembered approvals being reused to gain more access. No hosted service or published price.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -635,259 +635,268 @@
  ],
  "news": [
   {
-   "headline": "MCP reference servers v2.8.0 fixes the fetch and filesystem servers, and the git server now trusts the repository it opens",
-   "url": "https://github.com/modelcontextprotocol/servers/releases",
-   "sourceName": "Model Context Protocol on GitHub",
-   "domain": "modelcontextprotocol.io",
-   "tag": "Tools and Agents · Security",
-   "date": "2026-12-11",
+   "headline": "Google's new Gemini agent runs errands in the background from Gmail, Calendar and Drive, but excludes the UK and EEA at launch",
+   "url": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/",
+   "sourceName": "Google",
+   "domain": "google.com",
+   "tag": "AI Systems · Google",
+   "date": "2026-12-14",
    "lead": true,
-   "verdict": "Upgrade the fetch and filesystem servers today, and stop pointing mcp-server-git at any repository you would not run git in yourself: v2.8.0 removed its hostile-repository hardening.",
+   "verdict": "The biggest consumer agent launch of the month: one free, continuous Gemini conversation that runs tasks in the background and asks before acting, but UK clients cannot use it yet.",
    "points": [
-    "mcp-server-fetch 2026.12.11 fixes GHSA-hv7x-73r7-c6pf: a compressed body that decodes to little was read without limit.",
-    "server-filesystem 2.4.3 completes the read-only directory rename fix; npm ranks 2.4.3 below old date versions, so install it explicitly.",
-    "mcp-server-git now runs repository-configured hooks, filters and LFS like normal Git; git_merge and git_checkout are marked destructive."
+    "Free Agent tab in the Gemini app for the US, Canada, Australia and South Korea; Google says it excludes the UK and EEA for now.",
+    "Surfaces inbox updates, coordinates your schedule and runs errands in the background, with voice or one-tap approval before sending messages or buying.",
+    "Background web work runs in hardware-isolated virtual machines; US users also get phone calls to businesses and Google Pay checkout.",
+    "Gemini Live now runs several requests at once and keeps working after you hang up; free on phones, but not in the UK or EEA."
    ],
    "image": {
-    "src": "/assets/intel/news/7a6e5a6126554065.webp",
-    "alt": "MCP reference servers v2.8.0 fixes the fetch and filesystem servers, and the git server now trusts the repository it opens"
+    "src": "/assets/intel/news/5326e922b692b09c.webp",
+    "alt": "Google's new Gemini agent runs errands in the background from Gmail, Calendar and Drive, but excludes the UK and EEA at launch"
    }
   },
   {
-   "headline": "Zscaler says an AI agent built on Claude Code and a DeepSeek model exploited an unpatched Power BI Report Server flaw",
-   "url": "https://venturebeat.com/security/an-ai-agent-exploited-a-power-bi-report-server-zero-day-zscaler-says-and-microsoft-hasnt-confirmed-a-fix",
-   "sourceName": "VentureBeat",
-   "domain": "venturebeat.com",
-   "tag": "AI Systems · Security",
-   "date": "2026-12-11",
-   "verdict": "Agent-driven intrusion is now finding real zero-days, but this one needed stolen admin credentials first, so credential hygiene is still the control that matters most.",
+   "headline": "OpenAI launches Skydive, fast voice or text control of your Mac, for Business Premium seats worldwide but not UK Pro users yet",
+   "url": "https://openai.com/index/meet-skydive/",
+   "sourceName": "OpenAI",
+   "domain": "openai.com",
+   "tag": "AI Systems · OpenAI",
+   "date": "2026-12-14",
+   "verdict": "Computer control in ChatGPT is now fast enough for routine desktop work, and UK businesses can reach it through Business Premium seats today, but with a tight weekly allowance.",
    "points": [
-    "The campaign hit more than 50 organisations, mainly in Taiwan and South-East Asia, from September to November.",
-    "The attacker used the open-source Cairn framework with Claude Code as the harness and DeepSeek-Flash-Cyber through DeepSeek's API.",
-    "The flaw exposed the ASP.NET machine key; no CVE exists and Microsoft has not confirmed a fix."
-   ]
+    "Skydive sees the screen and clicks, types and navigates Mac apps; OpenAI says responses are 17 times faster on Default and 26 times on Fastest.",
+    "Rolling out to Business Premium users globally and Pro users outside the EEA, UK and Switzerland; Windows and those Pro regions come later.",
+    "Allowance if spent wholly on Skydive: Business Premium 5 hours a week, Pro 500 Default 25 hours, Pro 500 Fastest 2.7 hours."
+   ],
+   "image": {
+    "src": "/assets/intel/news/d508b7de7adced7d.webp",
+    "alt": "OpenAI launches Skydive, fast voice or text control of your Mac, for Business Premium seats worldwide but not UK Pro users yet"
+   }
   },
   {
-   "headline": "Claude in VS Code can now read recent terminal output and open tabs without you pasting them in",
-   "url": "https://claude.com/changelog/vs-code-reads-terminal-and-tabs",
-   "sourceName": "Claude changelog",
+   "headline": "CMA orders Meta to keep rival AI agents on WhatsApp in the UK while it investigates",
+   "url": "https://www.gov.uk/government/news/cma-orders-meta-to-allow-rival-ai-agents-access-to-whatsapp",
+   "sourceName": "GOV.UK",
+   "domain": "gov.uk",
+   "tag": "AI Systems · Regulation",
+   "date": "2026-12-14",
+   "verdict": "UK businesses running AI agents through WhatsApp keep access for now: the CMA has imposed interim measures five days after opening its case.",
+   "points": [
+    "Meta must let other AI agents operate on WhatsApp on the same terms as immediately before the CMA opened its investigation on 9 December.",
+    "The CMA says it acted swiftly given Meta's imminent threat to remove rival AI agents from WhatsApp.",
+    "The measures do not prejudge the outcome of the Competition Act investigation, so access is protected only while the case runs."
+   ],
+   "image": {
+    "src": "/assets/intel/news/e87952a3d820bc88.webp",
+    "alt": "CMA orders Meta to keep rival AI agents on WhatsApp in the UK while it investigates"
+   }
+  },
+  {
+   "headline": "ChatGPT merges Chat and Work, and ChatGPT and Codex now draw from one usage allowance",
+   "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
+   "sourceName": "OpenAI Help Center",
+   "domain": "openai.com",
+   "tag": "AI Systems · OpenAI",
+   "date": "2026-12-14",
+   "verdict": "Simpler for users, harder for budgets: heavy Codex use can now eat the same allowance staff need for ChatGPT work.",
+   "points": [
+    "The separate Chat and Work tabs are gone; ChatGPT can switch from Instant to deeper reasoning inside one conversation.",
+    "ChatGPT and Codex now share one usage allowance; text chats on Instant stay unlimited even after the limit is reached.",
+    "Rolling out on Plus, Pro and Business from 14 December; Enterprise gets it in beta, where admins choose which roles have access."
+   ],
+   "image": {
+    "src": "/assets/intel/news/3930e8dede7666d8.webp",
+    "alt": "ChatGPT merges Chat and Work, and ChatGPT and Codex now draw from one usage allowance"
+   }
+  },
+  {
+   "headline": "Claude Enterprise adds Auto, a beta router that picks Haiku, Sonnet or Opus 5.5 and the effort level for each chat",
+   "url": "https://claude.com/changelog/auto-model-router-beta",
+   "sourceName": "Claude",
+   "domain": "claude.com",
+   "tag": "AI Systems · Anthropic",
+   "date": "2026-12-14",
+   "verdict": "A useful default for mixed-skill teams, but turning it on overrides model limits and makes cost depend on what the router picks.",
+   "points": [
+    "Admins at eligible Enterprise organisations turn on Auto in Organization settings, Models, for everyone or chosen custom roles.",
+    "It picks Haiku 5.5, Sonnet 5.5 or Opus 5.5 and an effort level from each new chat's first message; members can still switch.",
+    "Each chat is billed at the chosen model's standard rate, and Auto overrides existing model and effort limits on those three models."
+   ],
+   "image": {
+    "src": "/assets/intel/news/27f90290421d1703.webp",
+    "alt": "Claude Enterprise adds Auto, a beta router that picks Haiku, Sonnet or Opus 5.5 and the effort level for each chat"
+   }
+  },
+  {
+   "headline": "Claude's Plugins API is generally available, so Enterprise admins can publish and roll back plugins from their own pipelines",
+   "url": "https://claude.com/changelog/plugins-api-is-generally-available",
+   "sourceName": "Claude",
    "domain": "claude.com",
    "tag": "Tools and Agents · Anthropic",
-   "date": "2026-12-13",
-   "verdict": "Useful for debugging, but terminal output often holds secrets, so set the permission rule before your team or a client's team gets it by default.",
+   "date": "2026-12-14",
+   "verdict": "Plugins can now be released like software: versioned, reviewed and rolled back from a pipeline, which suits firms that manage many Claude users.",
    "points": [
-    "Ask \"why did my build fail?\" and Claude reads recent terminal commands, their output and open file tabs.",
-    "In Auto, Plan or Bypass mode it may look without asking; Manual and Accept edits modes ask first.",
-    "Admins can require approval for each lookup or switch it off; it is unavailable with third-party providers or telemetry off."
+    "Admins can list plugins, publish new plugins and versions, choose which version members get, and set who can use each plugin.",
+    "Version files can be downloaded for review, and a Git marketplace's contents can be checked before connecting it.",
+    "A release pipeline can upload a new version and switch members back to the previous one if something breaks."
    ],
    "image": {
-    "src": "/assets/intel/news/348440fa7e4c42e5.webp",
-    "alt": "Claude in VS Code can now read recent terminal output and open tabs without you pasting them in"
+    "src": "/assets/intel/news/6f71303a88d8ce7a.webp",
+    "alt": "Claude's Plugins API is generally available, so Enterprise admins can publish and roll back plugins from their own pipelines"
    }
   },
   {
-   "headline": "Anthropic retires Dispatch in Claude Cowork, with at least 30 days to export memory, chats and task lists",
-   "url": "https://claude.com/changelog/dispatch-is-now-retired",
-   "sourceName": "Claude changelog",
+   "headline": "Claude Design moves into Claude; the separate claude.ai/design site has closed and its chats can no longer be read",
+   "url": "https://claude.com/changelog/claude-design-built-into-claude",
+   "sourceName": "Claude",
    "domain": "claude.com",
    "tag": "AI Systems · Anthropic",
-   "date": "2026-12-11",
-   "verdict": "Anything that relied on Dispatch to run scheduled tasks on a local computer has stopped; export its memory and task lists before the window closes.",
+   "date": "2026-12-14",
+   "verdict": "Design work now starts in any chat or in Claude Code, but anyone who used the old Design site has lost its chats and must save projects before deletion.",
    "points": [
-    "Dispatch let users send messages and schedule tasks that ran on their own computer; it is gone on every plan.",
-    "Export stays open for at least 30 days from the in-app notice, under Settings, Desktop app, on the same computer.",
-    "Anthropic points users to cloud Cowork or Projects (beta); Pro, Max and Ultra can copy Dispatch data into a private project."
+    "Start a design in any chat, in Claude Code or from the Artifacts page; new designs open on a full canvas.",
+    "Available on Free, Pro, Max, Ultra, Team and Enterprise plans.",
+    "Chats and comments from claude.ai/design do not move over and can no longer be read; projects must be moved or downloaded before deletion."
    ],
    "image": {
-    "src": "/assets/intel/news/19ccfa41d6beaa0a.webp",
-    "alt": "Anthropic retires Dispatch in Claude Cowork, with at least 30 days to export memory, chats and task lists"
+    "src": "/assets/intel/news/4c9bb6d90cbf0fca.webp",
+    "alt": "Claude Design moves into Claude; the separate claude.ai/design site has closed and its chats can no longer be read"
    }
   },
   {
-   "headline": "Claude adds admin controls for sandbox exceptions, connector \"Always allow\", Live Artifacts and Microsoft 365 firewall hosts",
-   "url": "https://claude.com/changelog/also-shipped-december-7-2026",
-   "sourceName": "Claude changelog",
-   "domain": "claude.com",
-   "tag": "AI Systems · Anthropic",
-   "date": "2026-12-12",
-   "verdict": "A useful set of governance switches for companies rolling out Claude Code and Claude Desktop, especially where agents can change data in Microsoft 365.",
+   "headline": "Claude Code 2.1.347 refuses to delete your home folder or whole disk, and adds /eval-builder to test code review rules",
+   "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.347",
+   "sourceName": "Anthropic on GitHub",
+   "domain": "anthropic.com",
+   "tag": "Tools and Agents · Anthropic",
+   "date": "2026-12-14",
+   "verdict": "A sensible safety floor for agents with shell access, plus a way to prove a review rule change helps before you rely on it.",
    "points": [
-    "Admins can stop users adding commands that run outside the sandbox.",
-    "Organisations can turn off \"Always allow\" for connector actions that change data in other apps, and turn off Live Artifacts.",
-    "The firewall allowlist now includes Microsoft 365 connector hosts; pressing p in /workflows resumes a stopped multi-agent job."
+    "On macOS, Linux and WSL it refuses to rm your home folder, the whole disk or a top-level system folder, even in a script.",
+    "New /eval-builder (beta, paid plans) tests /code-review on your past pull requests to see if a REVIEW.md change helps.",
+    "Companies can set identity-provider sign-in through managed settings, with no apiKeyHelper script."
    ],
    "image": {
-    "src": "/assets/intel/news/4b5cc37c6aa22414.webp",
-    "alt": "Claude adds admin controls for sandbox exceptions, connector \"Always allow\", Live Artifacts and Microsoft 365 firewall hosts"
+    "src": "/assets/intel/news/8d0fc907d526eb35.webp",
+    "alt": "Claude Code 2.1.347 refuses to delete your home folder or whole disk, and adds /eval-builder to test code review rules"
    }
   },
   {
-   "headline": "WSJ reports OpenAI's enterprise sales missed targets by 42%, with corporate revenue up only 1% in a month",
-   "url": "https://techcrunch.com/2026/12/12/openai-reportedly-sees-major-revenue-slowdown/",
-   "sourceName": "TechCrunch",
-   "domain": "techcrunch.com",
-   "tag": "AI Systems · OpenAI",
-   "date": "2026-12-12",
-   "verdict": "A reported, not confirmed, sign that business buyers are switching between AI vendors more than expected; build so clients can switch too.",
+   "headline": "DeepSeek V4.1 Flash 1214 ships open weights aimed at long agent tasks, at unchanged API prices",
+   "url": "https://api-docs.deepseek.com/news/news261214/",
+   "sourceName": "DeepSeek",
+   "domain": "deepseek.com",
+   "tag": "Frontier Models · DeepSeek",
+   "date": "2026-12-14",
+   "verdict": "A cheaper open option for agent work gets better, but DeepSeek itself says a gap remains with leading proprietary models.",
    "points": [
-    "Enterprise product sales reportedly missed targets by 42%; corporate sales grew 1% month on month against 6% for consumer.",
-    "Annualised revenue was about US$50 billion at the end of November, according to the report.",
-    "Spending by GitHub, Jane Street and OpenRouter reportedly fell sharply; Altman said people did not like some things about 6.2."
+    "Live on DeepSeek's web, app and API; API calls and pricing are unchanged, and weights are on Hugging Face and ModelScope.",
+    "DeepSeek says it rivals open-source models several times its size, though a gap remains with leading proprietary models.",
+    "Cloudflare reports Terminal-Bench 4.1 at 61.1 against 39.2 for the October version, and OSWorld V2.1 at 83.3 against 74.9."
    ],
    "image": {
-    "src": "/assets/intel/news/2137846223283e07.webp",
-    "alt": "WSJ reports OpenAI's enterprise sales missed targets by 42%, with corporate revenue up only 1% in a month"
+    "src": "/assets/intel/news/8750cd44c2b913f9.webp",
+    "alt": "DeepSeek V4.1 Flash 1214 ships open weights aimed at long agent tasks, at unchanged API prices"
    }
   },
   {
-   "headline": "Codex CLI 0.177.3 makes GPT-6.3 Astra the default model and adds it on Amazon Bedrock and Google Vertex AI",
-   "url": "https://github.com/openai/codex/releases",
-   "sourceName": "OpenAI Codex on GitHub",
-   "domain": "openai.com",
-   "tag": "Tools and Agents · OpenAI",
-   "date": "2026-12-11",
-   "verdict": "Anyone running Codex CLI without a pinned model is now on GPT-6.3 Astra, so check costs and behaviour on existing scripts.",
-   "points": [
-    "0.177.3 (11 December) sets GPT-6.3 Astra as the default in the bundled catalogue.",
-    "Astra is available through Amazon Bedrock and Google Vertex AI; unsupported persistent reasoning and fast mode options are hidden there.",
-    "0.177.4 followed on 12 December, with two 0.178.0 alpha builds the same day."
-   ],
-   "image": {
-    "src": "/assets/intel/news/0a2dc73be1eef6b1.webp",
-    "alt": "Codex CLI 0.177.3 makes GPT-6.3 Astra the default model and adds it on Amazon Bedrock and Google Vertex AI"
-   }
-  },
-  {
-   "headline": "Vercel Connect lets team members and agents request connectors for approval, including through the Vercel MCP server",
-   "url": "https://vercel.com/changelog/request-vercel-connect-connectors-for-approval",
-   "sourceName": "Vercel changelog",
-   "domain": "vercel.com",
-   "tag": "Tools and Agents · Vercel",
-   "date": "2026-12-11",
-   "verdict": "A good model of agent-requested access with a human approval step, and worth copying in how we design client agents.",
-   "points": [
-    "A request names the service, scopes, triggers and the reason access is needed.",
-    "Requests come from the dashboard, the CLI (vercel connect requests create) or agents through Vercel MCP.",
-    "An edited request goes back for review; credentials are encrypted; Pro and Enterprise only."
-   ],
-   "image": {
-    "src": "/assets/intel/news/103d433453ec0c48.webp",
-    "alt": "Vercel Connect lets team members and agents request connectors for approval, including through the Vercel MCP server"
-   }
-  },
-  {
-   "headline": "LangGraph 1.3.3 and SDK 0.4.17 deprecate v3 event streaming and client.threads.stream()",
-   "url": "https://github.com/langchain-ai/langgraph/releases",
-   "sourceName": "LangGraph on GitHub",
+   "headline": "LangChain 1.7.0 stops PIIMiddleware leaking raw personal data into streams and saved checkpoints",
+   "url": "https://github.com/langchain-ai/langchain/pull/41580",
+   "sourceName": "LangChain on GitHub",
    "domain": "langchain.com",
-   "tag": "Tools and Agents · LangChain",
-   "date": "2026-12-12",
-   "verdict": "Not urgent, but any client agent that streams events through LangGraph needs a migration plan before these calls are removed.",
+   "tag": "Tools and Agents · Security",
+   "date": "2026-12-15",
+   "verdict": "If a client agent relied on LangChain's PII redaction, earlier versions may have streamed and stored unredacted personal data: a UK GDPR question, not just a patch.",
    "points": [
-    "langgraph 1.3.3 deprecates v3 event streaming and fixes async run handling.",
-    "langgraph-sdk 0.4.17 deprecates client.threads.stream().",
-    "langgraph-cli 0.5.1 (11 December) needs langgraph-api 0.20.1 or later."
+    "Before the fix, redaction ran after raw messages were written, so raw PII went out on several stream modes and was stored in checkpoints.",
+    "LangChain 1.7.0 (15 December) redacts PIIMiddleware output before it streams or persists.",
+    "Trade-off: with output redaction on, the model no longer streams tokens; retry middleware no longer retries PII detection errors by default."
    ],
    "image": {
-    "src": "/assets/intel/news/4fa1b85bcbb569d1.webp",
-    "alt": "LangGraph 1.3.3 and SDK 0.4.17 deprecate v3 event streaming and client.threads.stream()"
+    "src": "/assets/intel/news/122a60b3e3084e20.webp",
+    "alt": "LangChain 1.7.0 stops PIIMiddleware leaking raw personal data into streams and saved checkpoints"
    }
   },
   {
-   "headline": "Lovable explains LovaBench: 39 sample apps judged in a browser, because public coding scores did not predict its results",
-   "url": "https://lovable.dev/blog/the-app-is-the-benchmark",
-   "sourceName": "Lovable blog",
-   "domain": "lovable.dev",
-   "tag": "Tools and Agents · Lovable",
-   "date": "2026-12-11",
-   "verdict": "Strong evidence that choosing a model for app building needs your own task-based test, not public leaderboard scores.",
+   "headline": "Artificial Analysis: the best agent builds a banker's Excel model correctly only 29.3% of the time",
+   "url": "https://artificialanalysis.ai/articles/atlas-finance-aa",
+   "sourceName": "Artificial Analysis",
+   "domain": "artificialanalysis.ai",
+   "tag": "Frontier Models · Benchmarks",
+   "date": "2026-12-14",
+   "verdict": "Agents now produce spreadsheets that look right but are often wrong on the numbers that matter, so client finance work still needs a human check.",
    "points": [
-    "13 categories and 39 sample apps, deliberately weighted to complex builds.",
-    "One agent plays the user during the build; a second agent judges the finished app in a browser against a per-app rubric.",
-    "Lovable says some models scored well on public coding benchmarks but built apps its users did not like."
+    "GPT-6.3 Astra (max) passes 29.3% of attempts, Claude Fable 5.2 (max) 24.7% and Claude Opus 5.5 (max) 24.0%.",
+    "On 43 of 100 tasks no model passes; 84% of failed attempts miss three or more critical checks.",
+    "Cost per task: GPT-6.3 Astra US$15.92, Claude Fable 5.2 US$42.26, Claude Opus 5.5 US$17.18."
    ],
    "image": {
-    "src": "/assets/intel/news/e8414d268c58bb10.webp",
-    "alt": "Lovable explains LovaBench: 39 sample apps judged in a browser, because public coding scores did not predict its results"
+    "src": "/assets/intel/news/6173c9d0e63d6f9e.webp",
+    "alt": "Artificial Analysis: the best agent builds a banker's Excel model correctly only 29.3% of the time"
    }
   },
   {
-   "headline": "OpenAI publishes 12 AI-produced maths manuscripts, including work on the extended Riemann hypothesis, without peer review",
-   "url": "https://github.com/openai/math/blob/main/history.md",
-   "sourceName": "OpenAI on GitHub",
-   "domain": "openai.com",
-   "tag": "Frontier Models · OpenAI",
-   "date": "2026-12-12",
-   "verdict": "A strong signal of long-horizon reasoning, but these are unreviewed claims, so do not cite them to clients as proven results.",
+   "headline": "Two Azure incidents in a day: an 11-hour multi-region Storage failure, then a West Europe DNS fault that hit Entra ID and Graph",
+   "url": "https://azure.status.microsoft/en-us/status/history/",
+   "sourceName": "Microsoft Azure status",
+   "domain": "microsoft.com",
+   "tag": "AI Systems · Microsoft",
+   "date": "2026-12-14",
+   "verdict": "Client agents and automations that call Microsoft Graph or use managed identities may have failed on Monday; check logs and retry handling.",
    "points": [
-    "Eight manuscripts on transcendence, three on Diophantine problems (including the abc conjecture) and one on the extended Riemann hypothesis.",
-    "OpenAI notes Levent Alpöge announced related results on 7 December using Claude with Lean problem statements.",
-    "The entry describes OpenAI's independent approach; it does not claim peer review."
-   ],
-   "image": {
-    "src": "/assets/intel/news/8fdb962b6a49acb6.webp",
-    "alt": "OpenAI publishes 12 AI-produced maths manuscripts, including work on the extended Riemann hypothesis, without peer review"
-   }
-  },
-  {
-   "headline": "Anthropic's interviews with 490,074 Claude users find safer AI development is the top request, at 32%",
-   "url": "https://techcrunch.com/2026/12/13/claude-users-biggest-request-is-ai-safety/",
-   "sourceName": "TechCrunch",
-   "domain": "techcrunch.com",
-   "tag": "AI Systems · Anthropic",
-   "date": "2026-12-13",
-   "verdict": "Useful evidence for client conversations about staff attitudes: even heavy AI users rank safety first, and self-employed creatives are clearly negative.",
-   "points": [
-    "490,074 Claude and Claude Code users in 180 countries took part.",
-    "32% most wanted safer AI development; 27% wanted better access to AI.",
-    "Self-employed creative workers were 39% more negative than positive; self-employed software and IT workers were 3% more negative."
-   ],
-   "image": {
-    "src": "/assets/intel/news/147ee710fd9342b7.webp",
-    "alt": "Anthropic's interviews with 490,074 Claude users find safer AI development is the top request, at 32%"
-   }
+    "Storage: about 17:20 UTC 13 December to 04:30 UTC 14 December, across multiple regions, with indications of memory corruption in the host agent.",
+    "DNS: 10:55 to 16:00 UTC on 14 December, primarily West Europe, affecting Front Door, managed identities, Entra ID and Microsoft Graph.",
+    "Microsoft found no evidence the Storage incident was a cyber attack; post-incident reviews usually follow within 14 days."
+   ]
   }
  ],
  "movers": [
   {
-   "name": "mcp-server-git",
-   "tag": "MCP",
-   "note": "v2.8.0 removed hostile-repository hardening; hooks and LFS run again.",
-   "url": "https://github.com/modelcontextprotocol/servers/releases",
-   "domain": "modelcontextprotocol.io",
+   "name": "OpenAI ChatGPT",
+   "tag": "OpenAI",
+   "note": "Skydive computer control and merged Chat and Work on 14 Dec; Astra leads the new ATLAS-Finance-AA test.",
+   "url": "https://openai.com/index/meet-skydive/",
+   "domain": "openai.com",
+   "direction": "up"
+  },
+  {
+   "name": "DeepSeek V4.1 Flash",
+   "tag": "DeepSeek",
+   "note": "1214 checkpoint with open weights on 14 Dec, on Cloudflare Workers AI the same day.",
+   "url": "https://developers.cloudflare.com/changelog/post/2026-12-14-deepseek-v4.1-flash-1214-workers-ai/",
+   "domain": "deepseek.com",
+   "direction": "up"
+  },
+  {
+   "name": "Claude Enterprise",
+   "tag": "Anthropic",
+   "note": "Auto model router beta and Plugins API general availability on 14 Dec.",
+   "url": "https://claude.com/changelog/plugins-api-is-generally-available",
+   "domain": "claude.com",
+   "direction": "up"
+  },
+  {
+   "name": "Meta on WhatsApp",
+   "tag": "Meta",
+   "note": "CMA interim measures on 14 Dec force Meta to keep rival AI agents on WhatsApp in the UK.",
+   "url": "https://www.gov.uk/government/news/cma-orders-meta-to-allow-rival-ai-agents-access-to-whatsapp",
+   "domain": "meta.com",
    "direction": "down"
   },
   {
-   "name": "Power BI Report Server",
+   "name": "Microsoft Azure",
    "tag": "Microsoft",
-   "note": "Unpatched flaw exploited by an AI agent, per Zscaler; no CVE or fix.",
-   "url": "https://venturebeat.com/security/an-ai-agent-exploited-a-power-bi-report-server-zero-day-zscaler-says-and-microsoft-hasnt-confirmed-a-fix",
+   "note": "Multi-region Storage failure and a West Europe DNS fault hitting Entra ID and Graph, 13 to 14 Dec.",
+   "url": "https://azure.status.microsoft/en-us/status/history/",
    "domain": "microsoft.com",
    "direction": "down"
   },
   {
-   "name": "OpenAI enterprise sales",
-   "tag": "OpenAI",
-   "note": "WSJ reports a 42% miss against targets and 1% monthly corporate growth.",
-   "url": "https://techcrunch.com/2026/12/12/openai-reportedly-sees-major-revenue-slowdown/",
-   "domain": "openai.com",
+   "name": "xAI API",
+   "tag": "xAI",
+   "note": "New ramp limits from 14 Dec: sudden usage jumps on a model can return a 429 slow_down error.",
+   "url": "https://docs.grok.com/developers/release-notes",
+   "domain": "x.ai",
    "direction": "down"
-  },
-  {
-   "name": "Codex CLI",
-   "tag": "OpenAI",
-   "note": "GPT-6.3 Astra is now the default; two stable releases and two alphas in two days.",
-   "url": "https://github.com/openai/codex/releases",
-   "domain": "openai.com",
-   "direction": "up"
-  },
-  {
-   "name": "CrewAI",
-   "tag": "CrewAI",
-   "note": "1.15.52 moves conversational agents out of experimental and adds a decision guardrail.",
-   "url": "https://github.com/crewAIInc/crewAI/releases",
-   "domain": "crewai.com",
-   "direction": "up"
   }
  ]
 }
