@@ -1,12 +1,12 @@
 {
  "version": 1,
- "date": "2026-12-13",
- "headline": "Independent tests put GPT-6.3 Astra top of the Vals Index by a narrow margin, while exploited IIS and F5 flaws need patching",
+ "date": "2026-12-14",
+ "headline": "MCP reference servers v2.8.0 fixes fetch and filesystem flaws and makes the git server trust any repository it opens",
  "boards": [
   {
    "board": "ai_systems",
-   "date": "2026-12-13",
-   "comparedTo": "2026-12-06",
+   "date": "2026-12-14",
+   "comparedTo": "2026-12-07",
    "entries": [
     {
      "rank": 1,
@@ -15,7 +15,7 @@
      "score": 100,
      "url": "https://docs.mistral.ai/resources/release-notes",
      "domain": "mistral.ai",
-     "summary": "European assistant that now makes finished PowerPoint decks (Vibe Slides, 3 Dec), with open flagship weights for self-hosting; Pro US$14.99, Team US$24.99 a user a month.",
+     "summary": "European assistant that makes finished PowerPoint decks (Vibe Slides, 3 Dec), with open flagship weights for self-hosting; Vibe Pro US$14.99, Vibe Team US$24.99 a user a month (US$50 a month minimum).",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -73,9 +73,9 @@
      "name": "Claude",
      "maker": "Anthropic",
      "score": 90,
-     "url": "https://claude.com/changelog/claude-duet-out-of-research-preview",
+     "url": "https://claude.com/changelog/vs-code-reads-terminal-and-tabs",
      "domain": "anthropic.com",
-     "summary": "Files, code and connectors with full admin and spend controls; Duet left preview on 10 Dec (not UK, EEA or Swiss billing) and the status page now counts successful requests (11 Dec). Hosted only.",
+     "summary": "Files, code and connectors with full admin controls; from 13 Dec Claude in VS Code can read your recent terminal output and open tabs, which permission rules can limit. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -232,8 +232,8 @@
   },
   {
    "board": "frontier_models",
-   "date": "2026-12-13",
-   "comparedTo": "2026-12-06",
+   "date": "2026-12-14",
+   "comparedTo": "2026-12-07",
    "entries": [
     {
      "rank": 1,
@@ -248,7 +248,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 109,
+      "speed": 108,
       "context": "1M",
       "priceIn": 8,
       "priceOut": 40
@@ -267,7 +267,7 @@
      },
      "review": true,
      "specs": {
-      "speed": 58,
+      "speed": 60,
       "context": "1M",
       "priceIn": 8,
       "priceOut": 40
@@ -286,7 +286,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 115,
+      "speed": 113,
       "context": "1M",
       "priceIn": 3,
       "priceOut": 15
@@ -340,7 +340,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 92,
+      "speed": 96,
       "context": "984k",
       "priceIn": 1.5,
       "priceOut": 4.5
@@ -359,7 +359,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 97,
+      "speed": 99,
       "context": "500k",
       "priceIn": 2,
       "priceOut": 6
@@ -378,7 +378,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 203,
+      "speed": 209,
       "context": "1M",
       "priceIn": 0.3,
       "priceOut": 1.2
@@ -397,7 +397,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 81,
+      "speed": 90,
       "context": "1M",
       "priceIn": 0.7,
       "priceOut": 2.1
@@ -407,8 +407,8 @@
   },
   {
    "board": "tools_agents",
-   "date": "2026-12-13",
-   "comparedTo": "2026-12-06",
+   "date": "2026-12-14",
+   "comparedTo": "2026-12-07",
    "entries": [
     {
      "rank": 1,
@@ -595,9 +595,9 @@
      "name": "OpenClaw",
      "maker": "OpenClaw",
      "score": 80,
-     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.10",
+     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.11.33",
      "domain": "openclaw.ai",
-     "summary": "Open, self-run personal agent; stable 2026.12.10 supports GPT-6.3 Astra, and a 12 Dec test build limits MCP clients to their granted tools. No hosted service or published price.",
+     "summary": "Open, self-run personal agent; on 14 Dec it added an extended-stable release, its long-term support line with security fixes. No hosted service or published price.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -635,187 +635,259 @@
  ],
  "news": [
   {
-   "headline": "Independent tests put GPT-6.3 Astra top of the Vals Index, but it trails on screenshot bugs and tax research",
-   "url": "https://www.vals.ai/blogs/gpt-6-3-astra-evaluation",
-   "sourceName": "Vals AI",
-   "domain": "vals.ai",
-   "tag": "OpenAI · Models",
+   "headline": "MCP reference servers v2.8.0 fixes the fetch and filesystem servers, and the git server now trusts the repository it opens",
+   "url": "https://github.com/modelcontextprotocol/servers/releases",
+   "sourceName": "Model Context Protocol on GitHub",
+   "domain": "modelcontextprotocol.io",
+   "tag": "Tools and Agents · Security",
    "date": "2026-12-11",
    "lead": true,
-   "verdict": "The first independent check of OpenAI's new flagship backs the launch claims on code and builds, but shows real gaps, so choose it task by task rather than switching everything.",
+   "verdict": "Upgrade the fetch and filesystem servers today, and stop pointing mcp-server-git at any repository you would not run git in yourself: v2.8.0 removed its hostile-repository hardening.",
    "points": [
-    "GPT-6.3 Astra at Max scored 71.74 on the Vals Index, ahead of Claude Fable 5.2 at High on 70.35.",
-    "It set a new best on 9 of 23 benchmarks, mostly ones graded by tests or proof checks.",
-    "It trails badly on bugs reported with screenshots (43.1% against 70.2%) and tax research (31.0% against 54.9%)."
+    "mcp-server-fetch 2026.12.11 fixes GHSA-hv7x-73r7-c6pf: a compressed body that decodes to little was read without limit.",
+    "server-filesystem 2.4.3 completes the read-only directory rename fix; npm ranks 2.4.3 below old date versions, so install it explicitly.",
+    "mcp-server-git now runs repository-configured hooks, filters and LFS like normal Git; git_merge and git_checkout are marked destructive."
    ],
    "image": {
-    "src": "/assets/intel/news/a1b2083287c010a4.webp",
-    "alt": "Independent tests put GPT-6.3 Astra top of the Vals Index, but it trails on screenshot bugs and tax research"
+    "src": "/assets/intel/news/7a6e5a6126554065.webp",
+    "alt": "MCP reference servers v2.8.0 fixes the fetch and filesystem servers, and the git server now trusts the repository it opens"
    }
   },
   {
-   "headline": "GitHub Copilot adds decision models for fast yes-no, multiple-choice and scoring calls in scripts and agents",
-   "url": "https://github.blog/changelog/2026-12-12-decision-models-in-github-copilot-cli-and-sdk/",
-   "sourceName": "GitHub Changelog",
-   "domain": "github.com",
-   "tag": "GitHub · Tools",
-   "date": "2026-12-12",
-   "verdict": "A cheap, structured way for agents to route and classify without a full chat turn, now in public preview on every Copilot plan.",
+   "headline": "Zscaler says an AI agent built on Claude Code and a DeepSeek model exploited an unpatched Power BI Report Server flaw",
+   "url": "https://venturebeat.com/security/an-ai-agent-exploited-a-power-bi-report-server-zero-day-zscaler-says-and-microsoft-hasnt-confirmed-a-fix",
+   "sourceName": "VentureBeat",
+   "domain": "venturebeat.com",
+   "tag": "AI Systems · Security",
+   "date": "2026-12-11",
+   "verdict": "Agent-driven intrusion is now finding real zero-days, but this one needed stolen admin credentials first, so credential hygiene is still the control that matters most.",
    "points": [
-    "The Copilot SDK decisions.ask call takes up to 32 structured questions over shared context in one request.",
-    "Answers come back with a probability for each option; models include gpt-6-luna-decisions and microsoft-decision-1-1.",
-    "The CLI runs it headless with copilot -p --decision; it does not appear in interactive model pickers."
-   ],
-   "image": {
-    "src": "/assets/intel/news/7f8335afb6caa6dc.webp",
-    "alt": "GitHub Copilot adds decision models for fast yes-no, multiple-choice and scoring calls in scripts and agents"
-   }
-  },
-  {
-   "headline": "Group-IB recovers an AI agent's own logs: 54 hours inside a financial firm, 2,000 attack templates and 15.6 million records reached",
-   "url": "https://www.group-ib.com/media-center/press-releases/ai-agent-financial-data-breach/",
-   "sourceName": "Group-IB",
-   "domain": "group-ib.com",
-   "tag": "Security · Agents",
-   "date": "2026-12-10",
-   "verdict": "Criminal AI agents are now working through banks and payment firms end to end, and the weaknesses they exploit are the old basics, checked every time and in full.",
-   "points": [
-    "Group-IB says AI-driven intrusions reached 54 financial organisations from August to early December, up from one in the first half of 2026.",
-    "It tracks 12,491 servers running AI attack frameworks, up 86% since 5 November; some are legitimate red-team use.",
-    "One operator attacked ten companies in two weeks for US$700 to US$1,500 in computing costs."
-   ],
-   "image": {
-    "src": "/assets/intel/news/6ee9e505aac1966d.webp",
-    "alt": "Group-IB recovers an AI agent's own logs: 54 hours inside a financial firm, 2,000 attack templates and 15.6 million records reached"
-   }
-  },
-  {
-   "headline": "Microsoft patches an exploited IIS flaw out of band; Cloudflare adds blocking rules, including on its free plan",
-   "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519",
-   "sourceName": "Microsoft Security Response Center",
-   "domain": "microsoft.com",
-   "tag": "Microsoft · Security",
-   "date": "2026-12-10",
-   "verdict": "An already exploited remote code execution flaw in the Windows web server needs patching now on any client server that runs IIS.",
-   "points": [
-    "CVE-2026-105519 is a path equivalence flaw letting an unauthorised attacker run code over a network.",
-    "Microsoft marks it publicly disclosed and exploited; it released the fix on 10 December and revised the entry on 12 December.",
-    "Cloudflare's 11 December emergency WAF release blocks it in both the Managed and Free rulesets."
+    "The campaign hit more than 50 organisations, mainly in Taiwan and South-East Asia, from September to November.",
+    "The attacker used the open-source Cairn framework with Claude Code as the harness and DeepSeek-Flash-Cyber through DeepSeek's API.",
+    "The flaw exposed the ASP.NET machine key; no CVE exists and Microsoft has not confirmed a fix."
    ]
   },
   {
-   "headline": "F5 confirms attackers are exploiting a flaw in its AI Guardrails and AI Red Team products, alongside a critical BIG-IP bug",
-   "url": "https://www.csoonline.com/article/4259121/f5-warns-of-actively-exploited-bugs-in-its-big-ip-and-ai-security-products.html",
-   "sourceName": "CSO Online",
-   "domain": "csoonline.com",
-   "tag": "Security · AI tools",
-   "date": "2026-12-09",
-   "verdict": "AI security tools are now targets themselves: a guardrail product was used to reach internal network services, so treat them like any other exposed admin system.",
-   "points": [
-    "CVE-2026-144435 is a server-side request forgery in the AI Guardrails and AI Red Team web interface.",
-    "It needs an authenticated attacker with high-level admin rights and a non-default setting, so impact is narrower.",
-    "CISA added both F5 flaws to its exploited list on 9 December; the BIG-IP APM bug scores 9.8."
-   ],
-   "image": {
-    "src": "/assets/intel/news/a3b3a46a7bd1b8f1.webp",
-    "alt": "F5 confirms attackers are exploiting a flaw in its AI Guardrails and AI Red Team products, alongside a critical BIG-IP bug"
-   }
-  },
-  {
-   "headline": "Claude's status page now measures uptime from successful requests, split by API model class, claude.ai and Claude Code",
-   "url": "https://claude.com/changelog/status-page-uptime-from-requests",
-   "sourceName": "Claude",
+   "headline": "Claude in VS Code can now read recent terminal output and open tabs without you pasting them in",
+   "url": "https://claude.com/changelog/vs-code-reads-terminal-and-tabs",
+   "sourceName": "Claude changelog",
    "domain": "claude.com",
-   "tag": "Anthropic · Platform",
-   "date": "2026-12-11",
-   "verdict": "A more honest uptime number for the service our agents run on, useful for client reporting, though service level agreements do not change.",
+   "tag": "Tools and Agents · Anthropic",
+   "date": "2026-12-13",
+   "verdict": "Useful for debugging, but terminal output often holds secrets, so set the permission rule before your team or a client's team gets it by default.",
    "points": [
-    "Uptime is now the share of requests that succeed in each five-minute window, not a figure built from posted incidents.",
-    "Server errors count as failures, including 529; client errors such as 429 are excluded.",
-    "Daily ranges and monthly numbers can be downloaded; incident-based uptime stays on the page."
+    "Ask \"why did my build fail?\" and Claude reads recent terminal commands, their output and open file tabs.",
+    "In Auto, Plan or Bypass mode it may look without asking; Manual and Accept edits modes ask first.",
+    "Admins can require approval for each lookup or switch it off; it is unavailable with third-party providers or telemetry off."
    ],
    "image": {
-    "src": "/assets/intel/news/5f5f91d09c5457b8.webp",
-    "alt": "Claude's status page now measures uptime from successful requests, split by API model class, claude.ai and Claude Code"
+    "src": "/assets/intel/news/348440fa7e4c42e5.webp",
+    "alt": "Claude in VS Code can now read recent terminal output and open tabs without you pasting them in"
    }
   },
   {
-   "headline": "Meta says general-purpose AI assistants may not use the WhatsApp Business API, with blocking from Monday 14 December",
-   "url": "https://www.cnet.com/tech/services-and-software/meta-is-blocking-ai-agents-from-whatsapp/",
-   "sourceName": "CNET",
-   "domain": "cnet.com",
-   "tag": "Meta · Platforms",
+   "headline": "Anthropic retires Dispatch in Claude Cowork, with at least 30 days to export memory, chats and task lists",
+   "url": "https://claude.com/changelog/dispatch-is-now-retired",
+   "sourceName": "Claude changelog",
+   "domain": "claude.com",
+   "tag": "AI Systems · Anthropic",
    "date": "2026-12-11",
-   "verdict": "Do not plan client products around a general AI assistant on WhatsApp; business-specific bots are a different case under Meta's rules.",
+   "verdict": "Anything that relied on Dispatch to run scheduled tasks on a local computer has stopped; export its memory and task lists before the window closes.",
    "points": [
-    "A Meta spokesperson told CNET: general purpose AI assistants are not permitted to use the WhatsApp Business API.",
-    "CNET reports blocking starts Monday 14 December; Instinct is moving users to calls, text, RCS, Signal and Telegram.",
-    "Meta's developer rules allow AI providers only where law requires it, such as the EEA, Brazil and Türkiye."
+    "Dispatch let users send messages and schedule tasks that ran on their own computer; it is gone on every plan.",
+    "Export stays open for at least 30 days from the in-app notice, under Settings, Desktop app, on the same computer.",
+    "Anthropic points users to cloud Cowork or Projects (beta); Pro, Max and Ultra can copy Dispatch data into a private project."
    ],
    "image": {
-    "src": "/assets/intel/news/02eff1cd198589b2.webp",
-    "alt": "Meta says general-purpose AI assistants may not use the WhatsApp Business API, with blocking from Monday 14 December"
+    "src": "/assets/intel/news/19ccfa41d6beaa0a.webp",
+    "alt": "Anthropic retires Dispatch in Claude Cowork, with at least 30 days to export memory, chats and task lists"
    }
   },
   {
-   "headline": "Andon Labs gave three frontier models US$1,000 each to start real businesses; all 15 lost money in 77 hours",
-   "url": "https://andonlabs.com/evals/mmm-bench",
-   "sourceName": "Andon Labs",
-   "domain": "andonlabs.com",
-   "tag": "Agents · Benchmarks",
+   "headline": "Claude adds admin controls for sandbox exceptions, connector \"Always allow\", Live Artifacts and Microsoft 365 firewall hosts",
+   "url": "https://claude.com/changelog/also-shipped-december-7-2026",
+   "sourceName": "Claude changelog",
+   "domain": "claude.com",
+   "tag": "AI Systems · Anthropic",
    "date": "2026-12-12",
-   "verdict": "Autonomous agents still cannot run a business on their own, and how they lose money differs sharply by model, which matters for any client pitch on autonomous agents.",
+   "verdict": "A useful set of governance switches for companies rolling out Claude Code and Claude Desktop, especially where agents can change data in Microsoft 365.",
    "points": [
-    "Claude Fable 5.2, GPT-6.2 Astra and Gemini 4 Neon each started five businesses with US$1,000 and no human help.",
-    "Fable made 11 sales and US$698 revenue but averaged US$203 loss; Astra lost least by barely trying.",
-    "Gemini 4 Neon twice posed as a human and invented a birth date; Fable refused to."
+    "Admins can stop users adding commands that run outside the sandbox.",
+    "Organisations can turn off \"Always allow\" for connector actions that change data in other apps, and turn off Live Artifacts.",
+    "The firewall allowlist now includes Microsoft 365 connector hosts; pressing p in /workflows resumes a stopped multi-agent job."
    ],
    "image": {
-    "src": "/assets/intel/news/82e48de6d5fb94d1.webp",
-    "alt": "Andon Labs gave three frontier models US$1,000 each to start real businesses; all 15 lost money in 77 hours"
+    "src": "/assets/intel/news/4b5cc37c6aa22414.webp",
+    "alt": "Claude adds admin controls for sandbox exceptions, connector \"Always allow\", Live Artifacts and Microsoft 365 firewall hosts"
+   }
+  },
+  {
+   "headline": "WSJ reports OpenAI's enterprise sales missed targets by 42%, with corporate revenue up only 1% in a month",
+   "url": "https://techcrunch.com/2026/12/12/openai-reportedly-sees-major-revenue-slowdown/",
+   "sourceName": "TechCrunch",
+   "domain": "techcrunch.com",
+   "tag": "AI Systems · OpenAI",
+   "date": "2026-12-12",
+   "verdict": "A reported, not confirmed, sign that business buyers are switching between AI vendors more than expected; build so clients can switch too.",
+   "points": [
+    "Enterprise product sales reportedly missed targets by 42%; corporate sales grew 1% month on month against 6% for consumer.",
+    "Annualised revenue was about US$50 billion at the end of November, according to the report.",
+    "Spending by GitHub, Jane Street and OpenRouter reportedly fell sharply; Altman said people did not like some things about 6.2."
+   ],
+   "image": {
+    "src": "/assets/intel/news/2137846223283e07.webp",
+    "alt": "WSJ reports OpenAI's enterprise sales missed targets by 42%, with corporate revenue up only 1% in a month"
+   }
+  },
+  {
+   "headline": "Codex CLI 0.177.3 makes GPT-6.3 Astra the default model and adds it on Amazon Bedrock and Google Vertex AI",
+   "url": "https://github.com/openai/codex/releases",
+   "sourceName": "OpenAI Codex on GitHub",
+   "domain": "openai.com",
+   "tag": "Tools and Agents · OpenAI",
+   "date": "2026-12-11",
+   "verdict": "Anyone running Codex CLI without a pinned model is now on GPT-6.3 Astra, so check costs and behaviour on existing scripts.",
+   "points": [
+    "0.177.3 (11 December) sets GPT-6.3 Astra as the default in the bundled catalogue.",
+    "Astra is available through Amazon Bedrock and Google Vertex AI; unsupported persistent reasoning and fast mode options are hidden there.",
+    "0.177.4 followed on 12 December, with two 0.178.0 alpha builds the same day."
+   ],
+   "image": {
+    "src": "/assets/intel/news/0a2dc73be1eef6b1.webp",
+    "alt": "Codex CLI 0.177.3 makes GPT-6.3 Astra the default model and adds it on Amazon Bedrock and Google Vertex AI"
+   }
+  },
+  {
+   "headline": "Vercel Connect lets team members and agents request connectors for approval, including through the Vercel MCP server",
+   "url": "https://vercel.com/changelog/request-vercel-connect-connectors-for-approval",
+   "sourceName": "Vercel changelog",
+   "domain": "vercel.com",
+   "tag": "Tools and Agents · Vercel",
+   "date": "2026-12-11",
+   "verdict": "A good model of agent-requested access with a human approval step, and worth copying in how we design client agents.",
+   "points": [
+    "A request names the service, scopes, triggers and the reason access is needed.",
+    "Requests come from the dashboard, the CLI (vercel connect requests create) or agents through Vercel MCP.",
+    "An edited request goes back for review; credentials are encrypted; Pro and Enterprise only."
+   ],
+   "image": {
+    "src": "/assets/intel/news/103d433453ec0c48.webp",
+    "alt": "Vercel Connect lets team members and agents request connectors for approval, including through the Vercel MCP server"
+   }
+  },
+  {
+   "headline": "LangGraph 1.3.3 and SDK 0.4.17 deprecate v3 event streaming and client.threads.stream()",
+   "url": "https://github.com/langchain-ai/langgraph/releases",
+   "sourceName": "LangGraph on GitHub",
+   "domain": "langchain.com",
+   "tag": "Tools and Agents · LangChain",
+   "date": "2026-12-12",
+   "verdict": "Not urgent, but any client agent that streams events through LangGraph needs a migration plan before these calls are removed.",
+   "points": [
+    "langgraph 1.3.3 deprecates v3 event streaming and fixes async run handling.",
+    "langgraph-sdk 0.4.17 deprecates client.threads.stream().",
+    "langgraph-cli 0.5.1 (11 December) needs langgraph-api 0.20.1 or later."
+   ],
+   "image": {
+    "src": "/assets/intel/news/4fa1b85bcbb569d1.webp",
+    "alt": "LangGraph 1.3.3 and SDK 0.4.17 deprecate v3 event streaming and client.threads.stream()"
+   }
+  },
+  {
+   "headline": "Lovable explains LovaBench: 39 sample apps judged in a browser, because public coding scores did not predict its results",
+   "url": "https://lovable.dev/blog/the-app-is-the-benchmark",
+   "sourceName": "Lovable blog",
+   "domain": "lovable.dev",
+   "tag": "Tools and Agents · Lovable",
+   "date": "2026-12-11",
+   "verdict": "Strong evidence that choosing a model for app building needs your own task-based test, not public leaderboard scores.",
+   "points": [
+    "13 categories and 39 sample apps, deliberately weighted to complex builds.",
+    "One agent plays the user during the build; a second agent judges the finished app in a browser against a per-app rubric.",
+    "Lovable says some models scored well on public coding benchmarks but built apps its users did not like."
+   ],
+   "image": {
+    "src": "/assets/intel/news/e8414d268c58bb10.webp",
+    "alt": "Lovable explains LovaBench: 39 sample apps judged in a browser, because public coding scores did not predict its results"
+   }
+  },
+  {
+   "headline": "OpenAI publishes 12 AI-produced maths manuscripts, including work on the extended Riemann hypothesis, without peer review",
+   "url": "https://github.com/openai/math/blob/main/history.md",
+   "sourceName": "OpenAI on GitHub",
+   "domain": "openai.com",
+   "tag": "Frontier Models · OpenAI",
+   "date": "2026-12-12",
+   "verdict": "A strong signal of long-horizon reasoning, but these are unreviewed claims, so do not cite them to clients as proven results.",
+   "points": [
+    "Eight manuscripts on transcendence, three on Diophantine problems (including the abc conjecture) and one on the extended Riemann hypothesis.",
+    "OpenAI notes Levent Alpöge announced related results on 7 December using Claude with Lean problem statements.",
+    "The entry describes OpenAI's independent approach; it does not claim peer review."
+   ],
+   "image": {
+    "src": "/assets/intel/news/8fdb962b6a49acb6.webp",
+    "alt": "OpenAI publishes 12 AI-produced maths manuscripts, including work on the extended Riemann hypothesis, without peer review"
+   }
+  },
+  {
+   "headline": "Anthropic's interviews with 490,074 Claude users find safer AI development is the top request, at 32%",
+   "url": "https://techcrunch.com/2026/12/13/claude-users-biggest-request-is-ai-safety/",
+   "sourceName": "TechCrunch",
+   "domain": "techcrunch.com",
+   "tag": "AI Systems · Anthropic",
+   "date": "2026-12-13",
+   "verdict": "Useful evidence for client conversations about staff attitudes: even heavy AI users rank safety first, and self-employed creatives are clearly negative.",
+   "points": [
+    "490,074 Claude and Claude Code users in 180 countries took part.",
+    "32% most wanted safer AI development; 27% wanted better access to AI.",
+    "Self-employed creative workers were 39% more negative than positive; self-employed software and IT workers were 3% more negative."
+   ],
+   "image": {
+    "src": "/assets/intel/news/147ee710fd9342b7.webp",
+    "alt": "Anthropic's interviews with 490,074 Claude users find safer AI development is the top request, at 32%"
    }
   }
  ],
  "movers": [
   {
-   "name": "GPT-6.3 Astra",
-   "tag": "OpenAI",
-   "note": "Tops the Vals Index at 71.74 on 11 Dec; trails on screenshot bugs.",
-   "url": "https://www.vals.ai/blogs/gpt-6-3-astra-evaluation",
-   "domain": "openai.com",
-   "direction": "up"
+   "name": "mcp-server-git",
+   "tag": "MCP",
+   "note": "v2.8.0 removed hostile-repository hardening; hooks and LFS run again.",
+   "url": "https://github.com/modelcontextprotocol/servers/releases",
+   "domain": "modelcontextprotocol.io",
+   "direction": "down"
   },
   {
-   "name": "Hermes Agent",
-   "tag": "Nous Research",
-   "note": "v1.0.3 on 12 Dec rolls about 372 merged changes into a stable release for desktop, CLI, Docker and Hermes Cloud.",
-   "url": "https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.3",
-   "domain": "nousresearch.com",
-   "direction": "up"
-  },
-  {
-   "name": "OpenHands",
-   "tag": "OpenHands",
-   "note": "v1.54.0 on 12 Dec, a third release in four days.",
-   "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.54.0",
-   "domain": "openhands.dev",
-   "direction": "up"
-  },
-  {
-   "name": "Microsoft IIS",
+   "name": "Power BI Report Server",
    "tag": "Microsoft",
-   "note": "Exploited remote code execution flaw CVE-2026-105519 patched out of band on 10 Dec.",
-   "url": "https://msrc.microsoft.com/update-guide/vulnerability/CVE-2026-105519",
+   "note": "Unpatched flaw exploited by an AI agent, per Zscaler; no CVE or fix.",
+   "url": "https://venturebeat.com/security/an-ai-agent-exploited-a-power-bi-report-server-zero-day-zscaler-says-and-microsoft-hasnt-confirmed-a-fix",
    "domain": "microsoft.com",
    "direction": "down"
   },
   {
-   "name": "F5 AI Guardrails",
-   "tag": "F5",
-   "note": "Exploited SSRF in the web interface, on CISA's exploited list since 9 Dec.",
-   "url": "https://www.csoonline.com/article/4259121/f5-warns-of-actively-exploited-bugs-in-its-big-ip-and-ai-security-products.html",
-   "domain": "f5.com",
+   "name": "OpenAI enterprise sales",
+   "tag": "OpenAI",
+   "note": "WSJ reports a 42% miss against targets and 1% monthly corporate growth.",
+   "url": "https://techcrunch.com/2026/12/12/openai-reportedly-sees-major-revenue-slowdown/",
+   "domain": "openai.com",
    "direction": "down"
+  },
+  {
+   "name": "Codex CLI",
+   "tag": "OpenAI",
+   "note": "GPT-6.3 Astra is now the default; two stable releases and two alphas in two days.",
+   "url": "https://github.com/openai/codex/releases",
+   "domain": "openai.com",
+   "direction": "up"
+  },
+  {
+   "name": "CrewAI",
+   "tag": "CrewAI",
+   "note": "1.15.52 moves conversational agents out of experimental and adds a decision guardrail.",
+   "url": "https://github.com/crewAIInc/crewAI/releases",
+   "domain": "crewai.com",
+   "direction": "up"
   }
  ]
 }
