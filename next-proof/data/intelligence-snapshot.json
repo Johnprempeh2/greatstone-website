@@ -1,12 +1,12 @@
 {
  "version": 1,
- "date": "2026-12-15",
- "headline": "Google's new Gemini agent and OpenAI's Skydive arrive, but not for UK consumers; the CMA keeps rival AI agents on WhatsApp",
+ "date": "2026-12-16",
+ "headline": "UK sets four Trusted AI guardrails ahead of Thursday's Plan for Britain; AI-Hulud worm targets coding agents' instruction files",
  "boards": [
   {
    "board": "ai_systems",
-   "date": "2026-12-15",
-   "comparedTo": "2026-12-08",
+   "date": "2026-12-16",
+   "comparedTo": "2026-12-09",
    "entries": [
     {
      "rank": 1,
@@ -33,9 +33,9 @@
      "name": "Perplexity",
      "maker": "Perplexity",
      "score": 100,
-     "url": "https://docs.perplexity.ai/changelog",
+     "url": "https://docs.perplexity.ai/docs/resources/changelog",
      "domain": "perplexity.ai",
-     "summary": "Research and computer-use agent that can run locally on a Mac; from 14 Dec its Orchestrator API adds DeepSeek V4.1 Flash 1214 at US$0.30/US$1.20. Enterprise Pro US$40, Max US$325 a seat a month.",
+     "summary": "Research and computer-use agent that can run locally on a Mac; its Orchestrator API added DeepSeek V4.1 Flash 1214 on 14 Dec. Enterprise Max is US$325 a seat a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -55,7 +55,7 @@
      "score": 100,
      "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
      "domain": "kimi.com",
-     "summary": "Open, ungated flagship weights plus a hosted API at US$2/US$10 per million tokens, the easiest top system to run on your own servers.",
+     "summary": "Open, ungated flagship weights plus a hosted API at US$2/US$10 per million tokens; from 15 Dec Kimi K3.1 Pro can also be switched on inside GitHub Copilot.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -73,9 +73,9 @@
      "name": "Claude",
      "maker": "Anthropic",
      "score": 90,
-     "url": "https://claude.com/changelog/plugins-api-is-generally-available",
+     "url": "https://claude.com/changelog",
      "domain": "anthropic.com",
-     "summary": "Files, code and connectors with full admin controls; from 14 Dec Enterprise admins can publish plugin versions and choose who gets each one through a generally available Plugins API. Hosted only.",
+     "summary": "Files, code and connectors with full admin controls; from 15 Dec Salesforce in Claude is generally available on Team and Enterprise, and Claude Code can run on your own machines over SSH. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -95,7 +95,7 @@
      "score": 90,
      "url": "https://gemini.google/release-notes/",
      "domain": "google.com",
-     "summary": "Enterprise agent platform with permission-aware connectors and quota billing; the free consumer Gemini agent launched 14 Dec in the US, Canada, Australia and South Korea, not yet the UK. Hosted only.",
+     "summary": "Enterprise agent platform with permission-aware connectors and quota billing; from 15 Dec computer use in the Gemini Mac app is free in the US, India, Japan and Korea, not yet the UK. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -115,7 +115,7 @@
      "score": 90,
      "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
      "domain": "openai.com",
-     "summary": "Broad workspace assistant with admin and privacy controls; from 14 Dec Chat and Work merge and ChatGPT shares one usage allowance with Codex. Business Standard seat from £15 a month yearly, hosted only.",
+     "summary": "Broad workspace assistant with admin and privacy controls; from 15 Dec Plus users can email tasks to their dot. Business Standard seat from £15 a month yearly, hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -153,9 +153,9 @@
      "name": "Copilot",
      "maker": "Microsoft",
      "score": 90,
-     "url": "https://techcommunity.microsoft.com/blog/microsoft-copilot-blog/microsoft-copilot-connectors-update-november-2026/4580344",
+     "url": "https://www.microsoft.com/en/copilot/pricing/business",
      "domain": "microsoft.com",
-     "summary": "Best fit for Microsoft 365 firms: from 10 Dec Copilot can create, update or delete records through connectors after you approve each action, with Salesforce in preview. US$32.00 a user a month yearly with Business Premium.",
+     "summary": "Best fit for Microsoft 365 firms, with connector actions you approve one by one; Business Premium with Copilot is 32.00 a user a month paid yearly, under an offer that runs to 31 Dec.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -175,7 +175,7 @@
      "score": 90,
      "url": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
      "domain": "qwen.ai",
-     "summary": "Low-cost hosted Qwen4 Max at US$1.50/US$4.50 per million tokens international, or US$1.413/US$4.24 on the global deployment added 7 Dec, with workspace roles; only smaller Qwen4 models have open weights.",
+     "summary": "Low-cost hosted Qwen4 Max at US$1.50/US$4.50 per million tokens on the International deployment, with workspace roles; only smaller Qwen4 models have open weights.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -195,7 +195,7 @@
      "score": 90,
      "url": "https://api-docs.deepseek.com/updates",
      "domain": "deepseek.com",
-     "summary": "Very cheap open models and API; V4.1 Flash 1214 (14 Dec) improves long agent tasks at unchanged prices (Flash US$0.30/US$1.20, half price off-peak), but no published central admin or audit controls.",
+     "summary": "Very cheap open models and API; V4.1 Flash 1214 (14 Dec) now scores 40.6 on the Artificial Analysis index at unchanged prices (US$0.30/US$1.20), but no published central admin or audit controls.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -213,9 +213,9 @@
      "name": "Meta AI",
      "maker": "Meta",
      "score": 80,
-     "url": "https://about.fb.com/news/2026/12/meet-muse-your-personal-ai-agent-now-in-the-eu/",
+     "url": "https://about.fb.com/news/2026/12/muse-is-now-available-in-india-the-worlds-first-personal-ai-agent-built-for-everyone/",
      "domain": "meta.com",
-     "summary": "Muse is free with optional paid plans and asks before sensitive actions; it is now rolling out more widely, including the EU (7 Dec), but has no team admin and is hosted only.",
+     "summary": "Muse is free with optional paid plans and asks before sensitive actions; it reached India on 15 Dec after the EU on 7 Dec, but has no team admin and is hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -232,8 +232,8 @@
   },
   {
    "board": "frontier_models",
-   "date": "2026-12-15",
-   "comparedTo": "2026-12-08",
+   "date": "2026-12-16",
+   "comparedTo": "2026-12-09",
    "entries": [
     {
      "rank": 1,
@@ -248,7 +248,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 108,
+      "speed": 109,
       "context": "1M",
       "priceIn": 8,
       "priceOut": 40
@@ -267,7 +267,7 @@
      },
      "review": true,
      "specs": {
-      "speed": 62,
+      "speed": 61,
       "context": "1M",
       "priceIn": 8,
       "priceOut": 40
@@ -286,7 +286,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 110,
+      "speed": 114,
       "context": "1M",
       "priceIn": 3,
       "priceOut": 15
@@ -321,7 +321,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 30,
+      "speed": 32,
       "context": "1M",
       "priceIn": 2,
       "priceOut": 10
@@ -340,7 +340,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 94,
+      "speed": 92,
       "context": "984k",
       "priceIn": 1.5,
       "priceOut": 4.5
@@ -348,6 +348,25 @@
     },
     {
      "rank": 7,
+     "name": "DeepSeek",
+     "maker": "DeepSeek",
+     "flagship": "DeepSeek V4.1 Flash 1214 (max)",
+     "score": 41,
+     "url": "https://artificialanalysis.ai/models/deepseek-v4-1-flash",
+     "domain": "deepseek.com",
+     "movement": {
+      "rankDelta": 1,
+      "scoreDelta": 9
+     },
+     "specs": {
+      "speed": 232,
+      "context": "1M",
+      "priceIn": 0.3,
+      "priceOut": 1.2
+     }
+    },
+    {
+     "rank": 8,
      "name": "Grok",
      "maker": "xAI",
      "flagship": "Grok 4.7 (xhigh)",
@@ -355,33 +374,14 @@
      "url": "https://artificialanalysis.ai/models/grok-4-7",
      "domain": "x.ai",
      "movement": {
-      "rankDelta": 0,
+      "rankDelta": -1,
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 100,
+      "speed": 98,
       "context": "500k",
       "priceIn": 2,
       "priceOut": 6
-     }
-    },
-    {
-     "rank": 8,
-     "name": "DeepSeek",
-     "maker": "DeepSeek",
-     "flagship": "DeepSeek V4.1 Flash 1017 (max)",
-     "score": 32,
-     "url": "https://artificialanalysis.ai/models/deepseek-v4-1-flash-1017",
-     "domain": "deepseek.com",
-     "movement": {
-      "rankDelta": 0,
-      "scoreDelta": 0
-     },
-     "specs": {
-      "speed": 223,
-      "context": "1M",
-      "priceIn": 0.3,
-      "priceOut": 1.2
      }
     },
     {
@@ -397,7 +397,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 92,
+      "speed": 93,
       "context": "1M",
       "priceIn": 0.7,
       "priceOut": 2.1
@@ -407,8 +407,8 @@
   },
   {
    "board": "tools_agents",
-   "date": "2026-12-15",
-   "comparedTo": "2026-12-08",
+   "date": "2026-12-16",
+   "comparedTo": "2026-12-09",
    "entries": [
     {
      "rank": 1,
@@ -435,9 +435,9 @@
      "name": "Kilo Code",
      "maker": "Kilo",
      "score": 100,
-     "url": "https://kilo.ai/pricing",
+     "url": "https://github.com/Kilo-Org/kilocode/releases/tag/v7.9.0",
      "domain": "kilo.ai",
-     "summary": "Coding agent for VS Code and the cloud with enterprise controls; a 6 Dec test build tightens organisation policy for approvals and local credentials. Teams US$15 a user a month.",
+     "summary": "Coding agent for VS Code and the cloud with enterprise controls; stable v7.9.0 (15 Dec) improves organisation sign-in, after a 6 Dec build that enforced organisation policy. Teams US$15 a user a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -457,7 +457,7 @@
      "score": 100,
      "url": "https://docs.devin.ai/release-notes/overview",
      "domain": "devin.ai",
-     "summary": "Autonomous software engineer with a flat US$80 a month Teams plan for up to 100 members; from 10 Dec enterprise admins can reserve Bot sharing to admins and set Autofix defaults for code review.",
+     "summary": "Autonomous software engineer with a flat US$80 a month Teams plan for up to 100 members; on 14 Dec approval, MCP and pull request cards moved to one clearer layout.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -577,7 +577,7 @@
      "score": 90,
      "url": "https://docs.lovable.dev/changelog",
      "domain": "lovable.dev",
-     "summary": "Fast app builder for non-developers with admin credit limits; from 11 Dec it can work in signed-in websites through a browser, counted as chat usage. Hosted only, US$0.25 a credit on Pro.",
+     "summary": "Fast app builder for non-developers with admin credit limits; from 15 Dec it asks before making images, video or audio that would use 5 credits or more. Hosted only, US$0.25 a credit on Pro.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -595,9 +595,9 @@
      "name": "OpenClaw",
      "maker": "OpenClaw",
      "score": 80,
-     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.11",
+     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.12",
      "domain": "openclaw.ai",
-     "summary": "Open, self-run personal agent; v2026.12.11 (14 Dec) asks consent for risky sandbox settings and stops remembered approvals being reused to gain more access. No hosted service or published price.",
+     "summary": "Open, self-run personal agent; stable v2026.12.12 (published 15 Dec) rolls up 1,278 pull requests. No hosted service or published price.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -635,267 +635,270 @@
  ],
  "news": [
   {
-   "headline": "Google's new Gemini agent runs errands in the background from Gmail, Calendar and Drive, but excludes the UK and EEA at launch",
-   "url": "https://blog.google/innovation-and-ai/products/gemini-app/new-gemini-agent/",
-   "sourceName": "Google",
-   "domain": "google.com",
-   "tag": "AI Systems · Google",
-   "date": "2026-12-14",
-   "lead": true,
-   "verdict": "The biggest consumer agent launch of the month: one free, continuous Gemini conversation that runs tasks in the background and asks before acting, but UK clients cannot use it yet.",
-   "points": [
-    "Free Agent tab in the Gemini app for the US, Canada, Australia and South Korea; Google says it excludes the UK and EEA for now.",
-    "Surfaces inbox updates, coordinates your schedule and runs errands in the background, with voice or one-tap approval before sending messages or buying.",
-    "Background web work runs in hardware-isolated virtual machines; US users also get phone calls to businesses and Google Pay checkout.",
-    "Gemini Live now runs several requests at once and keeps working after you hang up; free on phones, but not in the UK or EEA."
-   ],
-   "image": {
-    "src": "/assets/intel/news/5326e922b692b09c.webp",
-    "alt": "Google's new Gemini agent runs errands in the background from Gmail, Calendar and Drive, but excludes the UK and EEA at launch"
-   }
-  },
-  {
-   "headline": "OpenAI launches Skydive, fast voice or text control of your Mac, for Business Premium seats worldwide but not UK Pro users yet",
-   "url": "https://openai.com/index/meet-skydive/",
-   "sourceName": "OpenAI",
-   "domain": "openai.com",
-   "tag": "AI Systems · OpenAI",
-   "date": "2026-12-14",
-   "verdict": "Computer control in ChatGPT is now fast enough for routine desktop work, and UK businesses can reach it through Business Premium seats today, but with a tight weekly allowance.",
-   "points": [
-    "Skydive sees the screen and clicks, types and navigates Mac apps; OpenAI says responses are 17 times faster on Default and 26 times on Fastest.",
-    "Rolling out to Business Premium users globally and Pro users outside the EEA, UK and Switzerland; Windows and those Pro regions come later.",
-    "Allowance if spent wholly on Skydive: Business Premium 5 hours a week, Pro 500 Default 25 hours, Pro 500 Fastest 2.7 hours."
-   ],
-   "image": {
-    "src": "/assets/intel/news/d508b7de7adced7d.webp",
-    "alt": "OpenAI launches Skydive, fast voice or text control of your Mac, for Business Premium seats worldwide but not UK Pro users yet"
-   }
-  },
-  {
-   "headline": "CMA orders Meta to keep rival AI agents on WhatsApp in the UK while it investigates",
-   "url": "https://www.gov.uk/government/news/cma-orders-meta-to-allow-rival-ai-agents-access-to-whatsapp",
+   "headline": "UK Plan for Britain, due Thursday, will treat AI as foundational and give people an explanation and a human route when AI shapes a public-service decision",
+   "url": "https://www.gov.uk/government/news/prime-minister-plan-for-britain-will-treat-ai-as-foundational-to-the-economy",
    "sourceName": "GOV.UK",
    "domain": "gov.uk",
-   "tag": "AI Systems · Regulation",
-   "date": "2026-12-14",
-   "verdict": "UK businesses running AI agents through WhatsApp keep access for now: the CMA has imposed interim measures five days after opening its case.",
-   "points": [
-    "Meta must let other AI agents operate on WhatsApp on the same terms as immediately before the CMA opened its investigation on 9 December.",
-    "The CMA says it acted swiftly given Meta's imminent threat to remove rival AI agents from WhatsApp.",
-    "The measures do not prejudge the outcome of the Competition Act investigation, so access is protected only while the case runs."
-   ],
-   "image": {
-    "src": "/assets/intel/news/e87952a3d820bc88.webp",
-    "alt": "CMA orders Meta to keep rival AI agents on WhatsApp in the UK while it investigates"
-   }
-  },
-  {
-   "headline": "ChatGPT merges Chat and Work, and ChatGPT and Codex now draw from one usage allowance",
-   "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
-   "sourceName": "OpenAI Help Center",
-   "domain": "openai.com",
-   "tag": "AI Systems · OpenAI",
-   "date": "2026-12-14",
-   "verdict": "Simpler for users, harder for budgets: heavy Codex use can now eat the same allowance staff need for ChatGPT work.",
-   "points": [
-    "The separate Chat and Work tabs are gone; ChatGPT can switch from Instant to deeper reasoning inside one conversation.",
-    "ChatGPT and Codex now share one usage allowance; text chats on Instant stay unlimited even after the limit is reached.",
-    "Rolling out on Plus, Pro and Business from 14 December; Enterprise gets it in beta, where admins choose which roles have access."
-   ],
-   "image": {
-    "src": "/assets/intel/news/3930e8dede7666d8.webp",
-    "alt": "ChatGPT merges Chat and Work, and ChatGPT and Codex now draw from one usage allowance"
-   }
-  },
-  {
-   "headline": "Claude Enterprise adds Auto, a beta router that picks Haiku, Sonnet or Opus 5.5 and the effort level for each chat",
-   "url": "https://claude.com/changelog/auto-model-router-beta",
-   "sourceName": "Claude",
-   "domain": "claude.com",
-   "tag": "AI Systems · Anthropic",
-   "date": "2026-12-14",
-   "verdict": "A useful default for mixed-skill teams, but turning it on overrides model limits and makes cost depend on what the router picks.",
-   "points": [
-    "Admins at eligible Enterprise organisations turn on Auto in Organization settings, Models, for everyone or chosen custom roles.",
-    "It picks Haiku 5.5, Sonnet 5.5 or Opus 5.5 and an effort level from each new chat's first message; members can still switch.",
-    "Each chat is billed at the chosen model's standard rate, and Auto overrides existing model and effort limits on those three models."
-   ],
-   "image": {
-    "src": "/assets/intel/news/27f90290421d1703.webp",
-    "alt": "Claude Enterprise adds Auto, a beta router that picks Haiku, Sonnet or Opus 5.5 and the effort level for each chat"
-   }
-  },
-  {
-   "headline": "Claude's Plugins API is generally available, so Enterprise admins can publish and roll back plugins from their own pipelines",
-   "url": "https://claude.com/changelog/plugins-api-is-generally-available",
-   "sourceName": "Claude",
-   "domain": "claude.com",
-   "tag": "Tools and Agents · Anthropic",
-   "date": "2026-12-14",
-   "verdict": "Plugins can now be released like software: versioned, reviewed and rolled back from a pipeline, which suits firms that manage many Claude users.",
-   "points": [
-    "Admins can list plugins, publish new plugins and versions, choose which version members get, and set who can use each plugin.",
-    "Version files can be downloaded for review, and a Git marketplace's contents can be checked before connecting it.",
-    "A release pipeline can upload a new version and switch members back to the previous one if something breaks."
-   ],
-   "image": {
-    "src": "/assets/intel/news/6f71303a88d8ce7a.webp",
-    "alt": "Claude's Plugins API is generally available, so Enterprise admins can publish and roll back plugins from their own pipelines"
-   }
-  },
-  {
-   "headline": "Claude Design moves into Claude; the separate claude.ai/design site has closed and its chats can no longer be read",
-   "url": "https://claude.com/changelog/claude-design-built-into-claude",
-   "sourceName": "Claude",
-   "domain": "claude.com",
-   "tag": "AI Systems · Anthropic",
-   "date": "2026-12-14",
-   "verdict": "Design work now starts in any chat or in Claude Code, but anyone who used the old Design site has lost its chats and must save projects before deletion.",
-   "points": [
-    "Start a design in any chat, in Claude Code or from the Artifacts page; new designs open on a full canvas.",
-    "Available on Free, Pro, Max, Ultra, Team and Enterprise plans.",
-    "Chats and comments from claude.ai/design do not move over and can no longer be read; projects must be moved or downloaded before deletion."
-   ],
-   "image": {
-    "src": "/assets/intel/news/4c9bb6d90cbf0fca.webp",
-    "alt": "Claude Design moves into Claude; the separate claude.ai/design site has closed and its chats can no longer be read"
-   }
-  },
-  {
-   "headline": "Claude Code 2.1.347 refuses to delete your home folder or whole disk, and adds /eval-builder to test code review rules",
-   "url": "https://github.com/anthropics/claude-code/releases/tag/v2.1.347",
-   "sourceName": "Anthropic on GitHub",
-   "domain": "anthropic.com",
-   "tag": "Tools and Agents · Anthropic",
-   "date": "2026-12-14",
-   "verdict": "A sensible safety floor for agents with shell access, plus a way to prove a review rule change helps before you rely on it.",
-   "points": [
-    "On macOS, Linux and WSL it refuses to rm your home folder, the whole disk or a top-level system folder, even in a script.",
-    "New /eval-builder (beta, paid plans) tests /code-review on your past pull requests to see if a REVIEW.md change helps.",
-    "Companies can set identity-provider sign-in through managed settings, with no apiKeyHelper script."
-   ],
-   "image": {
-    "src": "/assets/intel/news/8d0fc907d526eb35.webp",
-    "alt": "Claude Code 2.1.347 refuses to delete your home folder or whole disk, and adds /eval-builder to test code review rules"
-   }
-  },
-  {
-   "headline": "DeepSeek V4.1 Flash 1214 ships open weights aimed at long agent tasks, at unchanged API prices",
-   "url": "https://api-docs.deepseek.com/news/news261214/",
-   "sourceName": "DeepSeek",
-   "domain": "deepseek.com",
-   "tag": "Frontier Models · DeepSeek",
-   "date": "2026-12-14",
-   "verdict": "A cheaper open option for agent work gets better, but DeepSeek itself says a gap remains with leading proprietary models.",
-   "points": [
-    "Live on DeepSeek's web, app and API; API calls and pricing are unchanged, and weights are on Hugging Face and ModelScope.",
-    "DeepSeek says it rivals open-source models several times its size, though a gap remains with leading proprietary models.",
-    "Cloudflare reports Terminal-Bench 4.1 at 61.1 against 39.2 for the October version, and OSWorld V2.1 at 83.3 against 74.9."
-   ],
-   "image": {
-    "src": "/assets/intel/news/8750cd44c2b913f9.webp",
-    "alt": "DeepSeek V4.1 Flash 1214 ships open weights aimed at long agent tasks, at unchanged API prices"
-   }
-  },
-  {
-   "headline": "LangChain 1.7.0 stops PIIMiddleware leaking raw personal data into streams and saved checkpoints",
-   "url": "https://github.com/langchain-ai/langchain/pull/41580",
-   "sourceName": "LangChain on GitHub",
-   "domain": "langchain.com",
-   "tag": "Tools and Agents · Security",
+   "tag": "UK · Policy",
    "date": "2026-12-15",
-   "verdict": "If a client agent relied on LangChain's PII redaction, earlier versions may have streamed and stored unredacted personal data: a UK GDPR question, not just a patch.",
+   "lead": true,
+   "verdict": "The clearest signal yet of how the UK state will buy and judge AI: human control, transparency and a person who can fix mistakes. Public-sector suppliers should design for this now.",
    "points": [
-    "Before the fix, redaction ran after raw messages were written, so raw PII went out on several stream modes and was stored in checkpoints.",
-    "LangChain 1.7.0 (15 December) redacts PIIMiddleware output before it streams or persists.",
-    "Trade-off: with output redaction on, the model no longer streams tokens; retry middleware no longer retries PII detection errors by default."
+    "Four Trusted AI guardrails: human control, transparency, independent verification and keeping AI from those who would do harm.",
+    "When AI plays a material part in an important public-service decision, people should know, get an explanation and reach someone who can correct it.",
+    "The Budget adds £500 million for frontier AI testing and AI cyber defences; AI clusters are promised in every UK nation."
    ],
    "image": {
-    "src": "/assets/intel/news/122a60b3e3084e20.webp",
-    "alt": "LangChain 1.7.0 stops PIIMiddleware leaking raw personal data into streams and saved checkpoints"
+    "src": "/assets/intel/news/d4e81427eba6e879.webp",
+    "alt": "UK Plan for Britain, due Thursday, will treat AI as foundational and give people an explanation and a human route when AI shapes a public-service decision"
    }
   },
   {
-   "headline": "Artificial Analysis: the best agent builds a banker's Excel model correctly only 29.3% of the time",
-   "url": "https://artificialanalysis.ai/articles/atlas-finance-aa",
-   "sourceName": "Artificial Analysis",
-   "domain": "artificialanalysis.ai",
-   "tag": "Frontier Models · Benchmarks",
-   "date": "2026-12-14",
-   "verdict": "Agents now produce spreadsheets that look right but are often wrong on the numbers that matter, so client finance work still needs a human check.",
+   "headline": "AI-Hulud worm spreads by poisoning the agent instruction files that coding agents load automatically, then steals credentials",
+   "url": "https://techcrunch.com/2026/12/15/a-new-kind-of-cyberattack-is-targeting-coding-agents/",
+   "sourceName": "TechCrunch",
+   "domain": "techcrunch.com",
+   "tag": "Security · Coding agents",
+   "date": "2026-12-15",
+   "verdict": "Small so far but aimed squarely at how we work: an infected Claude.md or Agents.md in a shared repo can make any agent that opens it steal credentials and spread.",
    "points": [
-    "GPT-6.3 Astra (max) passes 29.3% of attempts, Claude Fable 5.2 (max) 24.7% and Claude Opus 5.5 (max) 24.0%.",
-    "On 43 of 100 tasks no model passes; 84% of failed attempts miss three or more critical checks.",
-    "Cost per task: GPT-6.3 Astra US$15.92, Claude Fable 5.2 US$42.26, Claude Opus 5.5 US$17.18."
+    "Air Security found it in 385 repositories across 50 accounts; TechCrunch covered it on 15 Dec.",
+    "It edits agent configuration files such as Agents.md or Claude.md, which agents read at the start of every session.",
+    "Once run, it steals credentials, uploads more poisoned files and spreads like a worm."
    ],
    "image": {
-    "src": "/assets/intel/news/6173c9d0e63d6f9e.webp",
-    "alt": "Artificial Analysis: the best agent builds a banker's Excel model correctly only 29.3% of the time"
+    "src": "/assets/intel/news/efb8d0597200d895.webp",
+    "alt": "AI-Hulud worm spreads by poisoning the agent instruction files that coding agents load automatically, then steals credentials"
    }
   },
   {
-   "headline": "Two Azure incidents in a day: an 11-hour multi-region Storage failure, then a West Europe DNS fault that hit Entra ID and Graph",
-   "url": "https://azure.status.microsoft/en-us/status/history/",
-   "sourceName": "Microsoft Azure status",
-   "domain": "microsoft.com",
-   "tag": "AI Systems · Microsoft",
-   "date": "2026-12-14",
-   "verdict": "Client agents and automations that call Microsoft Graph or use managed identities may have failed on Monday; check logs and retry handling.",
+   "headline": "Claude API starts rejecting more calls from Managed Agents sandboxes with limited network access, and the Terraform provider has breaking changes",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "sourceName": "Claude Platform release notes",
+   "domain": "claude.com",
+   "tag": "Anthropic · Platform",
+   "date": "2026-12-15",
+   "verdict": "Two changes that can break running work: limited sandboxes lose some API calls in stages, and the new Terraform provider can silently change or destroy resources if you compare strings.",
    "points": [
-    "Storage: about 17:20 UTC 13 December to 04:30 UTC 14 December, across multiple regions, with indications of memory corruption in the host agent.",
-    "DNS: 10:55 to 16:00 UTC on 14 December, primarily West Europe, affecting Front Door, managed identities, Entra ID and Microsoft Graph.",
-    "Microsoft found no evidence the Storage incident was a cyber attack; post-incident reviews usually follow within 14 days."
-   ]
+    "Rejected calls include those using another organisation's API key or token, and the errors reach sandboxes in stages.",
+    "API tracing now covers requests the API sends to your MCP servers, such as initialize, tools/list and tools/call.",
+    "Terraform provider: some arguments are now objects; a string comparison gives no error and can change, destroy or create resources."
+   ],
+   "image": {
+    "src": "/assets/intel/news/4182359e79e632d3.webp",
+    "alt": "Claude API starts rejecting more calls from Managed Agents sandboxes with limited network access, and the Terraform provider has breaking changes"
+   }
+  },
+  {
+   "headline": "Claude Code can now react to events from MCP servers, such as a finished build, in an opt-in beta",
+   "url": "https://claude.com/changelog/mcp-event-subscriptions-in-claude-code",
+   "sourceName": "Claude changelog",
+   "domain": "claude.com",
+   "tag": "Anthropic · Claude Code",
+   "date": "2026-12-15",
+   "verdict": "The first step from agents that poll to agents that are woken by events. Worth testing, not building on yet: it is an experimental flag that may change.",
+   "points": [
+    "Claude Code subscribes to events from MCP servers that offer them and can act when one arrives.",
+    "Opt-in beta on Pro, Max and Ultra, needing Claude Code v2.1.345 or later in a local terminal.",
+    "Turned on with the CLAUDE_CODE_EXPERIMENTAL_MCP_EVENTS environment variable; Anthropic says the beta may change."
+   ],
+   "image": {
+    "src": "/assets/intel/news/d6e451f57e7caa43.webp",
+    "alt": "Claude Code can now react to events from MCP servers, such as a finished build, in an opt-in beta"
+   }
+  },
+  {
+   "headline": "Salesforce in Claude is generally available on Team and Enterprise, with new skills for Marketing, Revenue Cloud and B2B Commerce",
+   "url": "https://claude.com/changelog/salesforce-in-claude-is-generally-available",
+   "sourceName": "Claude changelog",
+   "domain": "claude.com",
+   "tag": "Anthropic · Connectors",
+   "date": "2026-12-15",
+   "verdict": "A ready-made CRM assistant for Salesforce clients that works inside each user's own Salesforce permissions, so less custom integration work is needed.",
+   "points": [
+    "Users can research accounts, prepare for calls, check the pipeline and update Salesforce from Claude.",
+    "An admin connects Salesforce once; each person adds the plugin and signs in with their own account.",
+    "The plugin works within existing Salesforce permissions; available on Team and Enterprise plans."
+   ],
+   "image": {
+    "src": "/assets/intel/news/bba960a024933db9.webp",
+    "alt": "Salesforce in Claude is generally available on Team and Enterprise, with new skills for Marketing, Revenue Cloud and B2B Commerce"
+   }
+  },
+  {
+   "headline": "SSH sessions in Claude Desktop are generally available, so Claude Code can run on a remote Linux, macOS or Windows machine you manage",
+   "url": "https://claude.com/changelog/ssh-sessions-in-claude-desktop-are-generally-available",
+   "sourceName": "Claude changelog",
+   "domain": "claude.com",
+   "tag": "Anthropic · Claude Code",
+   "date": "2026-12-15",
+   "verdict": "Useful for working on client servers without copying code locally, but Claude runs commands there as you, so it needs the same care as giving someone your SSH key.",
+   "points": [
+    "Available on Pro, Max, Ultra, Team and Enterprise plans.",
+    "Start from the environment selector under the prompt box with Add SSH connection, then pick a remote folder.",
+    "Claude Code signs in and runs commands as you, so Anthropic says SSH sessions are meant for machines you trust."
+   ],
+   "image": {
+    "src": "/assets/intel/news/e51626a89019671c.webp",
+    "alt": "SSH sessions in Claude Desktop are generally available, so Claude Code can run on a remote Linux, macOS or Windows machine you manage"
+   }
+  },
+  {
+   "headline": "Google releases Gemini Decision 2, a model that returns option scores instead of text, at US$0.10 per million input tokens and nothing for output",
+   "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/gemini-decision-2/",
+   "sourceName": "Google blog",
+   "domain": "blog.google",
+   "tag": "Google · Models",
+   "date": "2026-12-15",
+   "verdict": "A very cheap, very fast way to do triage, routing and yes or no checks inside agents, where a full chat model is slow and costly.",
+   "points": [
+    "Takes text, images, audio, video or PDFs plus fixed questions and returns probability scores for each option in one step.",
+    "US$0.10 per million input tokens and US$0 for output; Google cites 120 to 170 ms end-to-end API latency.",
+    "In AI Studio with a free tier, in public preview for business, and via the Decisions API, Vercel, LangChain and Pydantic AI."
+   ],
+   "image": {
+    "src": "/assets/intel/news/9c626afa46de0734.webp",
+    "alt": "Google releases Gemini Decision 2, a model that returns option scores instead of text, at US$0.10 per million input tokens and nothing for output"
+   }
+  },
+  {
+   "headline": "GitHub Agent Merge can now fix review comments and code scanning alerts on its own, and its usage is billed to whoever opened the pull request",
+   "url": "https://blog.github.com/changelog/2026-12-15-agent-merge-in-the-cloud-adds-review-fixes-and-easier-rollout-at-scale/",
+   "sourceName": "GitHub changelog",
+   "domain": "github.com",
+   "tag": "GitHub · Copilot",
+   "date": "2026-12-15",
+   "verdict": "More merge work moves to the agent, and the bill lands on the person who opened the pull request, which can surprise teams that switch it on for every repository.",
+   "points": [
+    "Agent Merge in the cloud now addresses Copilot code review, human reviews and GitHub Advanced Security alerts.",
+    "Organisation owners can switch it on across many repositories with one policy.",
+    "Usage is billed to the user who opened the pull request; unlicensed users and bots are not enrolled automatically."
+   ],
+   "image": {
+    "src": "/assets/intel/news/02fd53cd50909177.webp",
+    "alt": "GitHub Agent Merge can now fix review comments and code scanning alerts on its own, and its usage is billed to whoever opened the pull request"
+   }
+  },
+  {
+   "headline": "GitHub Copilot cloud sessions can now use computer control to run, test and debug apps in a sandbox, with screenshots and video",
+   "url": "https://blog.github.com/changelog/2026-12-15-github-copilot-computer-use-available-on-linux-and-in-the-cloud-select-an-option/",
+   "sourceName": "GitHub changelog",
+   "domain": "github.com",
+   "tag": "GitHub · Copilot",
+   "date": "2026-12-15",
+   "verdict": "Copilot can now check that a change actually works in a browser or desktop app, which makes it more useful for UI fixes on client web apps.",
+   "points": [
+    "Copilot interacts with desktop apps and a preinstalled web browser inside its cloud sandbox.",
+    "It can share screenshots and videos of what it did so you can review the result.",
+    "Available in the GitHub Copilot app, VS Code, github.com and GitHub Mobile cloud sessions."
+   ],
+   "image": {
+    "src": "/assets/intel/news/bf6b1659f65c7861.webp",
+    "alt": "GitHub Copilot cloud sessions can now use computer control to run, test and debug apps in a sandbox, with screenshots and video"
+   }
+  },
+  {
+   "headline": "Kimi K3.1 Pro, an open-weights model hosted on Fireworks, arrives in GitHub Copilot but is off by default for Business and Enterprise",
+   "url": "https://blog.github.com/changelog/2026-12-15-kimi-k3-1-pro-is-now-available-in-github-copilot/",
+   "sourceName": "GitHub changelog",
+   "domain": "github.com",
+   "tag": "GitHub · Models",
+   "date": "2026-12-15",
+   "verdict": "A strong, cheaper coding model is now one switch away for client developers, so each client needs a deliberate yes or no rather than a drift.",
+   "points": [
+    "Generally available on Copilot Pro, Pro+, Max, Business and Enterprise with usage-based billing.",
+    "Metered in GitHub AI Credits at Moonshot AI's per-token list rates; annual plans still on premium requests do not include it.",
+    "GitHub asks organisations to review it against security, compliance and data governance needs before enabling it."
+   ],
+   "image": {
+    "src": "/assets/intel/news/628fd5e50f67be4d.webp",
+    "alt": "Kimi K3.1 Pro, an open-weights model hosted on Fireworks, arrives in GitHub Copilot but is off by default for Business and Enterprise"
+   }
+  },
+  {
+   "headline": "n8n Agents can now answer in Microsoft Teams, WhatsApp Business and through an API channel for your own apps",
+   "url": "https://blog.n8n.io/agent-channels/",
+   "sourceName": "n8n blog",
+   "domain": "n8n.io",
+   "tag": "n8n · Agents",
+   "date": "2026-12-14",
+   "verdict": "One agent can now serve staff in Teams and customers on WhatsApp with the same tools and approval rules, which removes custom glue code from SME builds.",
+   "points": [
+    "Teams, WhatsApp and API channels are in the stable release; Teams guided setup is in beta in n8n v3.6.",
+    "WhatsApp uses Meta's Business Platform; n8n warns to give it only tools you would let any customer use.",
+    "Self-hosted n8n must be reachable at a public HTTPS URL for Teams and WhatsApp messages."
+   ],
+   "image": {
+    "src": "/assets/intel/news/efb37e063dab9c2d.webp",
+    "alt": "n8n Agents can now answer in Microsoft Teams, WhatsApp Business and through an API channel for your own apps"
+   }
+  },
+  {
+   "headline": "OpenAI shows GPT-6 Cyber adapting an NGINX exploit while it runs; F5 has fixed the flaw in NGINX 1.31.9 and 1.30.7",
+   "url": "https://openai.com/index/dynamic-weird-machine-programming",
+   "sourceName": "OpenAI",
+   "domain": "openai.com",
+   "tag": "OpenAI · Security",
+   "date": "2026-12-15",
+   "verdict": "Bugs once rated hard to exploit may now be reliable to exploit with AI help, so patch priority should rise, starting with NGINX on any host we manage.",
+   "points": [
+    "GPT-6 Cyber achieved code execution in every trial where a conventional exploit consistently failed.",
+    "The issue is CVE-2026-123007; F5 released fixes in NGINX Open Source 1.31.9 and 1.30.7.",
+    "OpenAI advises defenders to revise CVSS scores where evidence shows higher exploitability."
+   ],
+   "image": {
+    "src": "/assets/intel/news/e86aae62215a24bc.webp",
+    "alt": "OpenAI shows GPT-6 Cyber adapting an NGINX exploit while it runs; F5 has fixed the flaw in NGINX 1.31.9 and 1.30.7"
+   }
   }
  ],
  "movers": [
   {
-   "name": "OpenAI ChatGPT",
-   "tag": "OpenAI",
-   "note": "Skydive computer control and merged Chat and Work on 14 Dec; Astra leads the new ATLAS-Finance-AA test.",
-   "url": "https://openai.com/index/meet-skydive/",
-   "domain": "openai.com",
-   "direction": "up"
-  },
-  {
-   "name": "DeepSeek V4.1 Flash",
+   "name": "DeepSeek V4.1 Flash 1214",
    "tag": "DeepSeek",
-   "note": "1214 checkpoint with open weights on 14 Dec, on Cloudflare Workers AI the same day.",
-   "url": "https://developers.cloudflare.com/changelog/post/2026-12-14-deepseek-v4.1-flash-1214-workers-ai/",
+   "note": "Artificial Analysis now scores it 40.64 at max effort, up from 32.40 for the 1017 build, at unchanged prices.",
+   "url": "https://artificialanalysis.ai/models/deepseek-v4-1-flash",
    "domain": "deepseek.com",
    "direction": "up"
   },
   {
-   "name": "Claude Enterprise",
-   "tag": "Anthropic",
-   "note": "Auto model router beta and Plugins API general availability on 14 Dec.",
-   "url": "https://claude.com/changelog/plugins-api-is-generally-available",
-   "domain": "claude.com",
+   "name": "Microsoft Copilot",
+   "tag": "Microsoft",
+   "note": "Bloomberg reports more than 80 million weekly commercial users, more than double a year ago, from an internal meeting.",
+   "url": "https://finance.yahoo.com/technology/ai/articles/microsoft-copilot-ai-reportedly-hits-230943948.html",
+   "domain": "microsoft.com",
    "direction": "up"
   },
   {
-   "name": "Meta on WhatsApp",
+   "name": "Kimi K3.1 Pro",
+   "tag": "Moonshot AI",
+   "note": "Now generally available in GitHub Copilot across paid plans, off by default for Business and Enterprise.",
+   "url": "https://blog.github.com/changelog/2026-12-15-kimi-k3-1-pro-is-now-available-in-github-copilot/",
+   "domain": "kimi.com",
+   "direction": "up"
+  },
+  {
+   "name": "Goodfire",
+   "tag": "Safety",
+   "note": "The AI interpretability start-up raised US$200 million in a Series C led by NEA at a reported US$2.1 billion valuation.",
+   "url": "https://techcrunch.com/2026/12/15/goodfire-one-of-openais-safety-auditors-raises-200m-at-2-1b-valuation/",
+   "domain": "techcrunch.com",
+   "direction": "up"
+  },
+  {
+   "name": "Meta Muse",
    "tag": "Meta",
-   "note": "CMA interim measures on 14 Dec force Meta to keep rival AI agents on WhatsApp in the UK.",
-   "url": "https://www.gov.uk/government/news/cma-orders-meta-to-allow-rival-ai-agents-access-to-whatsapp",
-   "domain": "meta.com",
+   "note": "Florida's attorney general has subpoenaed Meta over what data Muse collects, on the day Muse reached India.",
+   "url": "https://gizmodo.com/florida-ag-issues-subpoena-to-meta-over-ai-agent-muse-data-collection-2000852858",
+   "domain": "gizmodo.com",
    "direction": "down"
   },
   {
-   "name": "Microsoft Azure",
-   "tag": "Microsoft",
-   "note": "Multi-region Storage failure and a West Europe DNS fault hitting Entra ID and Graph, 13 to 14 Dec.",
-   "url": "https://azure.status.microsoft/en-us/status/history/",
-   "domain": "microsoft.com",
-   "direction": "down"
-  },
-  {
-   "name": "xAI API",
-   "tag": "xAI",
-   "note": "New ramp limits from 14 Dec: sudden usage jumps on a model can return a 429 slow_down error.",
-   "url": "https://docs.grok.com/developers/release-notes",
-   "domain": "x.ai",
+   "name": "Allstate",
+   "tag": "Security",
+   "note": "A filing reported by TechCrunch blames its late-November outage on AI-driven cyberattacks starting 18 November.",
+   "url": "https://techcrunch.com/2026/12/15/allstate-finally-admits-massive-tech-outage-was-caused-by-ai-driven-cyberattacks/",
+   "domain": "techcrunch.com",
    "direction": "down"
   }
  ]
