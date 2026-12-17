@@ -23,6 +23,9 @@ const PATTERNS = [
   { name: 'Supabase personal access token', re: /sbp_[A-Za-z0-9]{20,}/ },
   { name: 'service_role literal', re: /service_role/ },
   { name: 'DB connection string', re: /postgres(ql)?:\/\/[^\s"']+:[^\s"'@]+@/ },
+  // A value assigned to the name. The bare name is allowed: better-auth's env getter ships it in the
+  // Next client bundle as `get BETTER_AUTH_SECRET(){return a("BETTER_AUTH_SECRET")}`, which holds no secret.
+  { name: 'Better Auth secret value', re: /BETTER_AUTH_SECRET["']?\s*[:=]\s*["'`][^"'`\s]{8,}/ },
 ];
 
 function walk(dir) {

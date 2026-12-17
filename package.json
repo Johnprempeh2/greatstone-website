@@ -38,7 +38,7 @@
     "a11y:check": "node scripts/a11y-check.mjs",
     "preflight": "node contracts/check.mjs && npm test && npm run build && npm run build:next && npm run check:next-links && npm run redirects:check && npm run secrets:check && npm run rls:check && npm run org-scope:check && npm run org-scope:check:netlify",
     "preflight:db": "node --test netlify/tests/*.test.mjs",
-    "build:next": "node scripts/gen-seo-files.mjs --no-sitemap && node scripts/gen-contract-file.mjs && node scripts/prepare-puck-css.mjs && node next-proof/scripts/export-build-release.mjs && next build",
+    "build:next": "node scripts/gen-seo-files.mjs --no-sitemap && node scripts/gen-contract-file.mjs && node scripts/prepare-puck-css.mjs && node next-proof/scripts/export-build-release.mjs && next build && node scripts/check-dist-secrets.mjs .next/static",
     "check:legacy:next": "node next-proof/scripts/check-legacy-urls.mjs",
     "dev:next": "node scripts/gen-seo-files.mjs --no-sitemap && node scripts/gen-contract-file.mjs && node scripts/prepare-puck-css.mjs && node next-proof/scripts/export-pages.mjs && next dev --port 5181",
     "check:next-links": "node scripts/check-next-links.mjs"

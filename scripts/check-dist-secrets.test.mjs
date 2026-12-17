@@ -100,3 +100,30 @@ test('an explicit Next client directory is scanned and a planted secret fails it
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('every Next build scans .next/static: a Better Auth secret value fails, the bare name does not', async () => {
+  // GRE-8957: staging and the public site ship the Next build, so build:next itself must run the gate.
+  const { readFileSync } = await import('node:fs');
+  const pkg = JSON.parse(readFileSync(join(dirname(SCRIPT), '..', 'package.json'), 'utf8'));
+  assert.match(pkg.scripts['build:next'], /next build && node scripts\/check-dist-secrets\.mjs \.next\/static$/);
+
+  const scanNext = (content) => {
+    const dir = mkdtempSync(join(tmpdir(), 'nextscan-'));
+    const client = join(dir, '.next', 'static', 'chunks');
+    mkdirSync(client, { recursive: true });
+    writeFileSync(join(client, 'app.js'), content);
+    try {
+      return { code: 0, out: execFileSync(process.execPath, [SCRIPT, join(dir, '.next', 'static')], { encoding: 'utf8' }) };
+    } catch (e) {
+      return { code: e.status, out: `${e.stdout || ''}${e.stderr || ''}` };
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  };
+  // The name as better-auth's env getter ships it in the real Next bundle.
+  const nameOnly = scanNext('Object.freeze({get BETTER_AUTH_SECRET(){return a("BETTER_AUTH_SECRET")}})');
+  assert.equal(nameOnly.code, 0, `the bare name failed the gate: ${nameOnly.out}`);
+  const withValue = scanNext('const env={BETTER_AUTH_SECRET:"Zq8v3kLm2Pn7Rt4xWy9b"};');
+  assert.equal(withValue.code, 1, `a Better Auth secret value passed: ${withValue.out}`);
+  assert.match(withValue.out, /Better Auth secret value/);
+});
