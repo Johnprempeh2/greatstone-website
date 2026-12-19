@@ -1,21 +1,21 @@
 {
  "version": 1,
- "date": "2026-12-18",
- "headline": "Claude Sheets goes live for everyone and switches on for Enterprise on 6 January; Mistral 5 Flash brings a cheap European open model; zero data retention widens",
+ "date": "2026-12-19",
+ "headline": "Claude Code auto mode needs current versions by 16 February; Gemini Helium undercuts on price; Claude gains file transfers and browser sign-in help",
  "boards": [
   {
    "board": "ai_systems",
-   "date": "2026-12-18",
-   "comparedTo": "2026-12-11",
+   "date": "2026-12-19",
+   "comparedTo": "2026-12-12",
    "entries": [
     {
      "rank": 1,
      "name": "Le Chat / Vibe",
      "maker": "Mistral",
      "score": 100,
-     "url": "https://mistral.ai/news/mistral-5/",
+     "url": "https://docs.mistral.ai/resources/release-notes/workflows-ga",
      "domain": "mistral.ai",
-     "summary": "European assistant with self-hostable open weights; on 17 Dec Mistral 5 Flash arrived as an open-weight preview at US$0.21/US$0.60 per million tokens, also for paid Vibe users. Vibe Pro US$14.99 a month.",
+     "summary": "European assistant with self-hostable open weights; on 17 Dec Mistral Workflows became generally available with audit logs and human approval steps, and self-serve use will be charged from February 2027. Vibe Pro US$14.99 a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -35,7 +35,7 @@
      "score": 100,
      "url": "https://docs.perplexity.ai/docs/resources/changelog",
      "domain": "perplexity.ai",
-     "summary": "Research and computer-use agent that can run locally on a Mac; Enterprise Pro starts at US$40 a seat a month and Enterprise Max at US$325. From 16 Dec its Orchestrator API bills DeepSeek V4.1 Flash at list price.",
+     "summary": "Research and computer-use agent that can run locally on a Mac; Enterprise Pro starts at US$40 a seat a month. From 18 Dec its Agent and Orchestrator APIs offer Gemini Helium at US$1.50/US$7.50 per million tokens.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -55,7 +55,7 @@
      "score": 100,
      "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
      "domain": "kimi.com",
-     "summary": "Open, ungated flagship weights plus a hosted API at US$2/US$10 per million tokens; from 15 Dec Kimi K3.1 Pro can also be switched on inside GitHub Copilot.",
+     "summary": "Open flagship weights on Hugging Face plus a hosted API at US$2/US$10 per million tokens; the API pricing pages have moved to platform.kimi.ai.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -73,9 +73,9 @@
      "name": "Claude",
      "maker": "Anthropic",
      "score": 90,
-     "url": "https://claude.com/changelog/claude-sheets-is-generally-available",
+     "url": "https://claude.com/changelog/files-now-work-with-connectors",
      "domain": "anthropic.com",
-     "summary": "Files, code and connectors with full admin controls; on 17 Dec Claude Sheets became generally available on all plans, and Enterprise turns it on by default on 6 Jan unless admins choose. Hosted only.",
+     "summary": "Files, code and connectors with full admin controls; from 18 Dec Claude can send files to connected apps and save files from them, off on Team and Enterprise until an owner turns it on. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -93,9 +93,9 @@
      "name": "Gemini",
      "maker": "Google",
      "score": 90,
-     "url": "https://gemini.google/release-notes/",
+     "url": "https://workspaceupdates.googleblog.com/2026/12/introducing-gemini-helium-in-google-workspace.html",
      "domain": "google.com",
-     "summary": "Agent platform with permission-aware connectors and spending limits; from 16 Dec the Gemini agent is included in Workspace Business Standard and Plus, opt-in for existing accounts, without Data Regions at launch. Hosted only.",
+     "summary": "Agent platform with permission-aware connectors and spending limits; from 18 Dec the cheaper Gemini Helium model is rolling out to Workspace Business and Enterprise plans. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -115,7 +115,7 @@
      "score": 90,
      "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
      "domain": "openai.com",
-     "summary": "Broad workspace assistant with admin and privacy controls; from 15 Dec Plus users can email tasks to their dot. Business Standard seat from £15 a month yearly, hosted only.",
+     "summary": "Broad workspace assistant with admin and privacy controls; from 18 Dec Plus and Pro users can share their camera or screen in Voice on phones. Business Standard from £15 a month yearly, hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -195,7 +195,7 @@
      "score": 90,
      "url": "https://api-docs.deepseek.com/updates",
      "domain": "deepseek.com",
-     "summary": "Very cheap open models and API; V4.1 Flash 1214 (14 Dec) now scores 40.6 on the Artificial Analysis index at unchanged prices (US$0.30/US$1.20), but no published central admin or audit controls.",
+     "summary": "Very cheap open models and API; V4.1 Flash 1214 (14 Dec) scores 37.7 on the new Artificial Analysis index v5.1 at unchanged prices (US$0.30/US$1.20), but no published central admin or audit controls.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -215,7 +215,7 @@
      "score": 80,
      "url": "https://about.fb.com/news/2026/12/introducing-muse-image-2-muse-video-2-new-ai-features/",
      "domain": "meta.com",
-     "summary": "Muse is free with optional paid plans and asks before sensitive actions; on 16 Dec Muse Image 2 and Video 2 arrived, also for developers, but there is no team admin and it is hosted only.",
+     "summary": "Consumer assistant whose Muse Image 2 and Video 2 (16 Dec) build new scenes from a reference image or clip; there is no team admin and it is hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -232,23 +232,23 @@
   },
   {
    "board": "frontier_models",
-   "date": "2026-12-18",
-   "comparedTo": "2026-12-11",
+   "date": "2026-12-19",
+   "comparedTo": "2026-12-12",
    "entries": [
     {
      "rank": 1,
      "name": "Claude",
      "maker": "Anthropic",
      "flagship": "Claude Fable 5.2 (max, default fallback)",
-     "score": 65,
+     "score": 62,
      "url": "https://artificialanalysis.ai/models/claude-fable-5-2",
      "domain": "anthropic.com",
      "movement": {
       "rankDelta": 0,
-      "scoreDelta": 0
+      "scoreDelta": -3
      },
      "specs": {
-      "speed": 109,
+      "speed": 108,
       "context": "1M",
       "priceIn": 8,
       "priceOut": 40
@@ -259,15 +259,15 @@
      "name": "ChatGPT",
      "maker": "OpenAI",
      "flagship": "GPT-6.3 Astra (max)",
-     "score": 64,
+     "score": 61,
      "domain": "openai.com",
      "movement": {
       "rankDelta": 0,
-      "scoreDelta": 2
+      "scoreDelta": -3
      },
      "review": true,
      "specs": {
-      "speed": 59,
+      "speed": 54,
       "context": "1M",
       "priceIn": 8,
       "priceOut": 40
@@ -278,15 +278,15 @@
      "name": "Gemini",
      "maker": "Google",
      "flagship": "Gemini 4 Neon (xhigh)",
-     "score": 62,
+     "score": 59,
      "url": "https://artificialanalysis.ai/models/gemini-4-neon",
      "domain": "google.com",
      "movement": {
       "rankDelta": 0,
-      "scoreDelta": 0
+      "scoreDelta": -3
      },
      "specs": {
-      "speed": 122,
+      "speed": 126,
       "context": "1M",
       "priceIn": 3,
       "priceOut": 15
@@ -297,11 +297,11 @@
      "name": "Meta AI",
      "maker": "Meta",
      "flagship": "Muse Wonder Full (max)",
-     "score": 50,
+     "score": 46,
      "domain": "meta.com",
      "movement": {
       "rankDelta": 0,
-      "scoreDelta": 0
+      "scoreDelta": -4
      },
      "review": true,
      "specs": {
@@ -313,15 +313,15 @@
      "name": "Kimi",
      "maker": "Moonshot AI",
      "flagship": "Kimi K3.1 Pro (max)",
-     "score": 47,
+     "score": 43,
      "url": "https://artificialanalysis.ai/models/kimi-k3-1-pro",
      "domain": "kimi.com",
      "movement": {
       "rankDelta": 0,
-      "scoreDelta": 0
+      "scoreDelta": -4
      },
      "specs": {
-      "speed": 36,
+      "speed": 35,
       "context": "1M",
       "priceIn": 2,
       "priceOut": 10
@@ -332,15 +332,15 @@
      "name": "Qwen",
      "maker": "Alibaba",
      "flagship": "Qwen4 Max (xhigh)",
-     "score": 43,
+     "score": 39,
      "url": "https://artificialanalysis.ai/models/qwen4-max",
      "domain": "qwen.ai",
      "movement": {
       "rankDelta": 0,
-      "scoreDelta": 0
+      "scoreDelta": -4
      },
      "specs": {
-      "speed": 86,
+      "speed": 84,
       "context": "984k",
       "priceIn": 1.5,
       "priceOut": 4.5
@@ -351,15 +351,15 @@
      "name": "DeepSeek",
      "maker": "DeepSeek",
      "flagship": "DeepSeek V4.1 Flash 1214 (max)",
-     "score": 41,
+     "score": 38,
      "url": "https://artificialanalysis.ai/models/deepseek-v4-1-flash",
      "domain": "deepseek.com",
      "movement": {
       "rankDelta": 1,
-      "scoreDelta": 9
+      "scoreDelta": 6
      },
      "specs": {
-      "speed": 229,
+      "speed": 233,
       "context": "1M",
       "priceIn": 0.3,
       "priceOut": 1.2
@@ -370,15 +370,15 @@
      "name": "Le Chat / Vibe",
      "maker": "Mistral",
      "flagship": "Mistral 5 Flash (max, preview)",
-     "score": 40,
+     "score": 37,
      "url": "https://artificialanalysis.ai/models/mistral-5-0-flash",
      "domain": "mistral.ai",
      "movement": {
       "rankDelta": 1,
-      "scoreDelta": 14
+      "scoreDelta": 11
      },
      "specs": {
-      "speed": 253,
+      "speed": 213,
       "context": "1M",
       "priceIn": 0.21,
       "priceOut": 0.6
@@ -389,12 +389,12 @@
      "name": "Grok",
      "maker": "xAI",
      "flagship": "Grok 4.7 (xhigh)",
-     "score": 35,
+     "score": 34,
      "url": "https://artificialanalysis.ai/models/grok-4-7",
      "domain": "x.ai",
      "movement": {
       "rankDelta": -2,
-      "scoreDelta": 0
+      "scoreDelta": -1
      },
      "specs": {
       "speed": 97,
@@ -407,17 +407,17 @@
   },
   {
    "board": "tools_agents",
-   "date": "2026-12-18",
-   "comparedTo": "2026-12-11",
+   "date": "2026-12-19",
+   "comparedTo": "2026-12-12",
    "entries": [
     {
      "rank": 1,
      "name": "OpenHands",
      "maker": "OpenHands",
      "score": 100,
-     "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.55.0",
+     "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.56.0",
      "domain": "openhands.dev",
-     "summary": "Open coding agent you can run locally, self-host or use as a hosted cloud; v1.55.0 (18 Dec) lets people share a conversation with their organisation. Teams US$500 a month for 10 users.",
+     "summary": "Open coding agent you can run locally, self-host or use as a hosted cloud; v1.56.0 (18 Dec) adds per-run budgets to prompt automations. Teams US$500 a month for 10 users.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -435,9 +435,9 @@
      "name": "Kilo Code",
      "maker": "Kilo",
      "score": 100,
-     "url": "https://github.com/Kilo-Org/kilocode/releases/tag/v7.9.0",
+     "url": "https://github.com/Kilo-Org/kilocode/releases/tag/v7.10.0",
      "domain": "kilo.ai",
-     "summary": "Coding agent for VS Code and the cloud with enterprise controls; stable v7.9.0 (15 Dec) improves organisation sign-in, after a 6 Dec build that enforced organisation policy. Teams US$15 a user a month.",
+     "summary": "Coding agent for VS Code and the cloud with enterprise controls; v7.10.0 (18 Dec) enforces organisation permissions on MCP, plugin and project tool calls. Teams US$15 a user a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -457,7 +457,7 @@
      "score": 100,
      "url": "https://docs.devin.ai/release-notes/overview",
      "domain": "devin.ai",
-     "summary": "Autonomous software engineer with a flat US$80 a month Teams plan for up to 100 members; from 15 Dec enterprise admins can give a member or identity-provider group several roles at once.",
+     "summary": "Autonomous software engineer with a flat US$80 a month Teams plan for up to 100 members; from 17 Dec organisation admins can also give members and identity-provider groups several roles.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -497,7 +497,7 @@
      "score": 100,
      "url": "https://replit.com/news/replit-acquires-cline",
      "domain": "replit.com",
-     "summary": "Builds and hosts full apps from a prompt, with enterprise controls and private cloud; on 16 Dec Replit bought Cline, its largest acquisition, to give enterprises more control over models. Core US$20, Pro US$100 a month.",
+     "summary": "Builds and hosts full apps from a prompt, with enterprise controls and private cloud; on 16 Dec Replit bought Cline to give enterprises more control over models. Core US$20, Pro US$100 a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -515,9 +515,9 @@
      "name": "Hermes Agent",
      "maker": "Nous Research",
      "score": 100,
-     "url": "https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.6",
+     "url": "https://github.com/NousResearch/hermes-agent/releases/tag/v1.0.7",
      "domain": "nousresearch.com",
-     "summary": "Open agent you can self-host or run on Hermes Cloud; v1.0.6 (16 Dec) fixes mobile push notifications for Team Gateway, after v1.0.5 rolled up 358 pull requests. Plans free to US$200 a month.",
+     "summary": "Open agent you can self-host or run on Hermes Cloud; v1.0.7 (18 Dec) rolls 148 merged pull requests into a stable release for desktop, CLI, Docker and Cloud. Plans free to US$200 a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -557,7 +557,7 @@
      "score": 90,
      "url": "https://docs.lovable.dev/changelog",
      "domain": "lovable.dev",
-     "summary": "Fast app builder for non-developers with admin credit limits; from 15 Dec Enterprise workspaces sort apps into protection levels, and it asks before media that uses 5 credits or more. Hosted only.",
+     "summary": "Fast app builder for non-developers with admin credit limits; from 18 Dec workspace admins can require advanced security checks before anyone publishes. Hosted only.",
      "movement": {
       "rankDelta": 1,
       "scoreDelta": 0
@@ -575,9 +575,9 @@
      "name": "OpenClaw",
      "maker": "OpenClaw",
      "score": 80,
-     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.14",
+     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.15",
      "domain": "openclaw.ai",
-     "summary": "Open, self-run personal agent; stable v2026.12.14 was published on 17 Dec with 104 merged pull requests. No hosted service or published price.",
+     "summary": "Open, self-run personal agent; stable v2026.12.15 was published on 18 Dec. No hosted service or published price.",
      "movement": {
       "rankDelta": 1,
       "scoreDelta": 0
@@ -615,9 +615,9 @@
      "name": "Bernstein",
      "maker": "Bernstein",
      "score": 70,
-     "url": "https://github.com/sipyourdrink-ltd/bernstein/releases/tag/v4.1.0",
+     "url": "https://github.com/sipyourdrink-ltd/bernstein/releases/tag/v4.1.1",
      "domain": "bernstein.run",
-     "summary": "Free, open multi-agent coding orchestrator you run yourself; v4.1.0 (17 Dec) adds signed EU AI Act Article 50 export packs and audit digests, but no central admin or hosted service.",
+     "summary": "Free, open multi-agent coding orchestrator you run yourself; v4.1.1 (19 Dec) adds a signed agent card for agent-to-agent calls, but there is no central admin or hosted service.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -635,259 +635,263 @@
  ],
  "news": [
   {
-   "headline": "Claude Sheets is generally available on every plan, and Enterprise organisations get it switched on by default on 6 January",
-   "url": "https://claude.com/changelog/claude-sheets-is-generally-available",
+   "headline": "Claude auto mode will need server-side safety checks from 16 February 2027, and old Claude Code, SDK and CI versions may stop working",
+   "url": "https://claude.com/changelog/auto-mode-changes-february-16",
    "sourceName": "Claude changelog",
    "domain": "claude.com",
-   "tag": "Anthropic · Apps",
-   "date": "2026-12-17",
+   "tag": "Anthropic · Claude Code",
+   "date": "2026-12-18",
    "lead": true,
-   "verdict": "Claude now builds working spreadsheets with tabs and formulas on all plans, and Enterprise admins who have not chosen a setting will see it switched on for staff on 6 January.",
+   "verdict": "Any agent, script or CI job that runs Claude Code in auto mode must be on current versions, and any gateway must pass traffic through unchanged, before 16 February.",
    "points": [
-    "Generally available from 17 Dec on all plans, including Free; Claude builds trackers, budgets and models you keep editing together.",
-    "Connected sheets fill a tab from a connector and refresh with a click; dynamic sheets add sliders and formula tracing.",
-    "On Enterprise it turns on by default on 6 January for eligible organisations that have not chosen a setting; Motion follows the same date."
+    "From 16 February 2027 client-side auto mode checks stop working; checks run on Anthropic's servers instead.",
+    "Minimums: Claude Code 2.1.345, Desktop 19.9903.1, Agent SDK 0.3.345 (TypeScript) or 0.2.192 (Python), GitHub Action v1.0.298.",
+    "Self-hosted runners must remove CLAUDE_CODE_AUTO_MODE_SERVER=0, and LLM gateways must pass requests and responses through unchanged."
    ],
    "image": {
-    "src": "/assets/intel/news/ac1855c3cea39686.webp",
-    "alt": "Claude Sheets is generally available on every plan, and Enterprise organisations get it switched on by default on 6 January"
+    "src": "/assets/intel/news/d4e674cb4bd77496.webp",
+    "alt": "Claude auto mode will need server-side safety checks from 16 February 2027, and old Claude Code, SDK and CI versions may stop working"
    }
   },
   {
-   "headline": "Claude Data live sharing lets colleagues see dashboard results from connections they cannot access themselves",
-   "url": "https://claude.com/changelog/claude-data-certified-queries-live-sharing-ga",
+   "headline": "Anthropic will block work on LLM pretraining, tokenisers and architectures, starting with its next Opus model",
+   "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
+   "sourceName": "Anthropic",
+   "domain": "anthropic.com",
+   "tag": "Anthropic · Policy",
+   "date": "2026-12-18",
+   "verdict": "Most client work is untouched, but any client using Claude for machine-learning research should expect visible blocks and a fallback to an older model on the next Opus.",
+   "points": [
+    "The next Opus will block work on LLM pretraining data, tokenisers, model architectures, optimisers and scaling, at all model sizes.",
+    "Blocked work falls back to an earlier Claude model automatically in Anthropic's apps; API developers can opt in to that fallback.",
+    "The blocks apply to all users by default; Anthropic says it often cannot tell who is behind a request."
+   ],
+   "image": {
+    "src": "/assets/intel/news/d6aa18c5f02ff355.webp",
+    "alt": "Anthropic will block work on LLM pretraining, tokenisers and architectures, starting with its next Opus model"
+   }
+  },
+  {
+   "headline": "Google launches Gemini Helium at US$1.50/US$7.50 per million tokens, scoring 55 on the Artificial Analysis index",
+   "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+   "sourceName": "Google",
+   "domain": "blog.google",
+   "tag": "Google · Models",
+   "date": "2026-12-18",
+   "verdict": "A cheaper, faster Google model that Google says matches Gemini Hydrogen's top score with over 40% fewer output tokens, now in the API and rolling into Workspace.",
+   "points": [
+    "Priced at US$1.50 per million input and US$7.50 per million output tokens, with a 1 million-token context window.",
+    "Scores 55 on the Artificial Analysis Intelligence Index v5.1 at xhigh, up from 50 for Gemini Hydrogen, and 52.0% on Zapier's AutomationBench v1.5.",
+    "Available in the Gemini API, AI Studio and Gemini for business, and rolling into Docs, Sheets, Slides and Apps Script."
+   ],
+   "image": {
+    "src": "/assets/intel/news/d5f66f509930544b.webp",
+    "alt": "Google launches Gemini Helium at US$1.50/US$7.50 per million tokens, scoring 55 on the Artificial Analysis index"
+   }
+  },
+  {
+   "headline": "Claude can now send files to connected apps and save files from them; Team and Enterprise must switch it on",
+   "url": "https://claude.com/changelog/files-now-work-with-connectors",
    "sourceName": "Claude changelog",
    "domain": "claude.com",
-   "tag": "Anthropic · Data",
-   "date": "2026-12-17",
-   "verdict": "Certified queries and live sharing in Claude Data are generally available; live sharing shows dashboard results to people without access to the data source, so it needs a deliberate admin choice.",
+   "tag": "Anthropic · Claude",
+   "date": "2026-12-18",
+   "verdict": "Claude can now put a finished deck or report straight into a client's cloud storage, but on Team and Enterprise the feature stays off until an owner turns it on.",
    "points": [
-    "Data teams can certify approved queries; any chart built on one carries a badge and new dashboards reuse it.",
-    "Live sharing shows results from your connections to colleagues who lack access to the data source behind it.",
-    "Both are on by default for Team plans; on Enterprise, live sharing stays off and certified queries default on from 6 January 2027."
+    "Works with directory connectors whose developers added file support; Claude asks before it sends the first file to each app.",
+    "Available on web, Desktop, iOS, Android and Claude Code, except Claude Code on the web.",
+    "On for Pro, Max and Ultra; Free works in chats only; Team and Enterprise stay off until an owner turns them on."
    ],
    "image": {
-    "src": "/assets/intel/news/34736dd4fa459ccd.webp",
-    "alt": "Claude Data live sharing lets colleagues see dashboard results from connections they cannot access themselves"
+    "src": "/assets/intel/news/2324cad272300665.webp",
+    "alt": "Claude can now send files to connected apps and save files from them; Team and Enterprise must switch it on"
    }
   },
   {
-   "headline": "Mistral releases Mistral 5 Flash and Nano as open-weight previews at very low prices",
-   "url": "https://mistral.ai/news/mistral-5/",
-   "sourceName": "Mistral AI",
-   "domain": "mistral.ai",
-   "tag": "Mistral · Models",
-   "date": "2026-12-17",
-   "verdict": "Mistral 5 Flash gives Europe a cheap open-weight model that scores 40.4 on the Artificial Analysis index, close to DeepSeek's best, but it is a preview with a licence that limits large companies.",
-   "points": [
-    "Flash costs US$0.21 input and US$0.60 output per million tokens; Nano costs US$0.105 and US$0.30.",
-    "Flash is 422B parameters with 24B active; Nano is 95B with 7B active and runs on a single NVIDIA Hopper GPU.",
-    "Both use the Mistral Ecosystem Open-Weight 5 licence, a modified MIT licence that is free unless you make a lot of money from it."
-   ],
-   "image": {
-    "src": "/assets/intel/news/d2c5683a0005f254.webp",
-    "alt": "Mistral releases Mistral 5 Flash and Nano as open-weight previews at very low prices"
-   }
-  },
-  {
-   "headline": "Anthropic lets companies that build on Claude offer their own customers zero data retention, in beta",
-   "url": "https://claude.com/changelog/enterprise-frontier-safeguards-for-platforms-beta",
+   "headline": "Anthropic's self-hosted Agent Proxy lets Claude Code sessions use internal APIs without holding the credentials",
+   "url": "https://claude.com/changelog/proxy-for-self-hosted-claude-code",
    "sourceName": "Claude changelog",
+   "domain": "claude.com",
+   "tag": "Anthropic · Claude Code",
+   "date": "2026-12-18",
+   "verdict": "A cleaner way to let Claude Code agents call internal systems: the proxy adds credentials to approved requests, though some request details still reach Anthropic.",
+   "points": [
+    "A Linux program that runs in your network, checks each request with Anthropic's servers and adds your credentials to allowed requests.",
+    "Some session data still reaches Anthropic, including request details that can contain cookies or API keys.",
+    "Beta for eligible Team and Enterprise organisations on self-hosted runners; it needs Claude Tag set up."
+   ],
+   "image": {
+    "src": "/assets/intel/news/a60927c0fbd62649.webp",
+    "alt": "Anthropic's self-hosted Agent Proxy lets Claude Code sessions use internal APIs without holding the credentials"
+   }
+  },
+  {
+   "headline": "Claude's browser tasks can now save logins, take PINs in a secure form and find two-step codes, on by default for Team",
+   "url": "https://claude.com/changelog/claude-finds-verification-codes",
+   "sourceName": "Claude changelog",
+   "domain": "claude.com",
+   "tag": "Anthropic · Claude",
+   "date": "2026-12-18",
+   "verdict": "Claude's browser can now sign in and pass two-step checks with less help, which is convenient but needs an admin decision before it reaches Enterprise by default on 19 January.",
+   "points": [
+    "Claude can find a two-step code in a connected app such as email and fill it with your OK; on by default for Team.",
+    "Enterprise plans get code finding on by default on 19 January 2027.",
+    "Saved logins (beta, Pro, Max, Ultra) lock passwords with a passkey; with Always allow, Anthropic holds the encryption key."
+   ],
+   "image": {
+    "src": "/assets/intel/news/177956916e8d6826.webp",
+    "alt": "Claude's browser tasks can now save logins, take PINs in a secure form and find two-step codes, on by default for Team"
+   }
+  },
+  {
+   "headline": "Claude's MCP connector now passes tool images to Claude, and Claude's TLS certificates are moving to P-384",
+   "url": "https://platform.claude.com/docs/en/release-notes/overview",
+   "sourceName": "Claude Platform",
    "domain": "claude.com",
    "tag": "Anthropic · Platform",
-   "date": "2026-12-17",
-   "verdict": "Platform builders can now pass zero data retention through to eligible customers with Enterprise Frontier Safeguards, but eligibility is by Anthropic's notice and Microsoft Foundry is not yet covered.",
+   "date": "2026-12-18",
+   "verdict": "Agents built on the Messages API can now see screenshots and charts returned by MCP tools, while old proxies need a TLS check.",
    "points": [
-    "Enterprise Frontier Safeguards pairs zero data retention with automated safety monitoring for sophisticated misuse.",
-    "In beta on the Claude Platform, Claude Platform on AWS, Amazon Bedrock and Claude on Google Cloud; Microsoft Foundry is coming soon.",
-    "Anthropic will notify eligible companies with set-up instructions; there is no open sign-up."
+    "With the mcp-client-2026-11-21 beta header, Claude receives images a remote MCP tool returns, inside the mcp_tool_result block.",
+    "Claude API, Console and claude.ai certificates move to P-384 keys; TLS 1.2 clients without P-384 should enable TLS 1.3 or P-384.",
+    "Anthropic says the Claude API will require TLS 1.3 in the future; teams that pin certificates should check their pins."
    ],
    "image": {
-    "src": "/assets/intel/news/c869d974daff0290.webp",
-    "alt": "Anthropic lets companies that build on Claude offer their own customers zero data retention, in beta"
+    "src": "/assets/intel/news/4182359e79e632d3.webp",
+    "alt": "Claude's MCP connector now passes tool images to Claude, and Claude's TLS certificates are moving to P-384"
    }
   },
   {
-   "headline": "Claude Code 2.1.352 can block one MCP tool by parameter, and proxies must allow new request paths from 5 January",
+   "headline": "Claude Code 2.1.353 makes Skills from MCP servers generally available; Opus 4.1 retires on Bedrock on 8 January",
    "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-   "sourceName": "Claude Code changelog",
-   "domain": "anthropic.com",
+   "sourceName": "GitHub",
+   "domain": "github.com",
    "tag": "Anthropic · Claude Code",
-   "date": "2026-12-17",
-   "verdict": "Permission rules can now target a single MCP tool parameter, and from 5 January paid subscriptions behind a proxy or custom CA send some requests to new paths that proxy rules must allow.",
+   "date": "2026-12-18",
+   "verdict": "Skills can now ship inside an MCP server, and any Bedrock set-up still pinned to Opus 4.1 needs a new model before 8 January.",
    "points": [
-    "Deny or ask rules can match one parameter, for example limiting GitHub pull request creation to named repositories.",
-    "A new pluginRedirects managed setting lets organisations move users from a plugin to a vetted copy in their own marketplace.",
-    "From 5 January 2027 or later, proxy rules should match the /v1/messages prefix, not one exact path."
+    "Skills from MCP servers are now generally available in Claude Code.",
+    "Claude Opus 4.1 retires on Bedrock on 8 January 2027.",
+    "Fixes auto mode denying some actions when its safety check failed on Opus 5, and refuses find commands that use -prune with -delete."
    ],
    "image": {
     "src": "/assets/intel/news/79752d666a235005.webp",
-    "alt": "Claude Code 2.1.352 can block one MCP tool by parameter, and proxies must allow new request paths from 5 January"
+    "alt": "Claude Code 2.1.353 makes Skills from MCP servers generally available; Opus 4.1 retires on Bedrock on 8 January"
    }
   },
   {
-   "headline": "Claude Enterprise admins can now ask Claude how their organisation uses Claude",
-   "url": "https://claude.com/changelog/smart-reports-mcp",
-   "sourceName": "Claude changelog",
-   "domain": "claude.com",
-   "tag": "Anthropic · Admin",
-   "date": "2026-12-17",
-   "verdict": "Smart Reports MCP, in beta and off by default, lets Enterprise admins ask usage questions in a normal chat and compare answers with their own connector data, such as a CRM.",
-   "points": [
-    "An Owner turns it on under Organisation settings, Capabilities, Analytics; each user then turns it on for themselves.",
-    "Owners, admins and custom roles with Analytics access can use it.",
-    "Usage data can take a few days to appear after it is turned on."
-   ],
-   "image": {
-    "src": "/assets/intel/news/7473cbb83c89fd0a.webp",
-    "alt": "Claude Enterprise admins can now ask Claude how their organisation uses Claude"
-   }
-  },
-  {
-   "headline": "Vercel AI Gateway can now route only to providers with audited zero data retention",
-   "url": "https://vercel.com/changelog/audited-zdr-is-now-live-on-ai-gateway",
-   "sourceName": "Vercel changelog",
-   "domain": "vercel.com",
-   "tag": "Vercel · Data protection",
-   "date": "2026-12-17",
-   "verdict": "Vercel adds a Strict mode that sends traffic only to providers whose zero data retention has been independently audited, giving clients evidence rather than a provider's promise.",
-   "points": [
-    "Two modes: Standard, and Strict, which allows audited providers only.",
-    "Baseten and Modal have completed audits, which run every quarter.",
-    "Audits check that no customer data is written to durable storage and that prompt caches stay in memory only."
-   ],
-   "image": {
-    "src": "/assets/intel/news/87a34437a73db3ec.webp",
-    "alt": "Vercel AI Gateway can now route only to providers with audited zero data retention"
-   }
-  },
-  {
-   "headline": "Meta opens Muse Realtime Voice to developers at about US$1.41 an hour of input audio",
-   "url": "https://research.meta.ai/blog/muse-realtime-voice",
-   "sourceName": "Meta AI Research",
-   "domain": "meta.ai",
-   "tag": "Meta · Voice",
-   "date": "2026-12-17",
-   "verdict": "Meta's real-time speech model is now open to developers through its Model API and partners LiveKit and Pipecat, at a low published price, and can hand work to your own agent.",
-   "points": [
-    "Priced at US$1.41 an hour of input audio: US$1.20 for voice plus US$0.21 for Ember 1.0 tokens.",
-    "More than 200 preset voices; trained on 70+ languages, of which 11, including English, are extensively verified.",
-    "Asynchronous delegation hands longer work to your own agent while the call continues."
-   ],
-   "image": {
-    "src": "/assets/intel/news/7e17b86936709554.webp",
-    "alt": "Meta opens Muse Realtime Voice to developers at about US$1.41 an hour of input audio"
-   }
-  },
-  {
-   "headline": "Cloudflare agent tracing records every model call, tool run and token, including prompts by default",
-   "url": "https://developers.cloudflare.com/changelog/post/2026-12-17-agent-tracing/",
-   "sourceName": "Cloudflare changelog",
-   "domain": "cloudflare.com",
-   "tag": "Cloudflare · Observability",
-   "date": "2026-12-17",
-   "verdict": "Agents on Cloudflare now get session replay and trace views that follow OpenTelemetry conventions, but prompts and responses are recorded by default, which needs a privacy decision.",
-   "points": [
-    "Session replay, a trace waterfall, a CLI and a SQL API cover each model call, tool run and token.",
-    "Follows OpenTelemetry GenAI semantic conventions and can export to other tools.",
-    "Prompts and responses are recorded by default."
-   ],
-   "image": {
-    "src": "/assets/intel/news/ef4bff91bc4153b4.webp",
-    "alt": "Cloudflare agent tracing records every model call, tool run and token, including prompts by default"
-   }
-  },
-  {
-   "headline": "GitHub Copilot cloud sessions now load your personal skills and agents from a dotfiles repository",
-   "url": "https://blog.github.com/changelog/2026-12-17-sync-your-copilot-customizations-to-the-cloud-with-dotfiles/",
-   "sourceName": "GitHub changelog",
-   "domain": "github.com",
-   "tag": "GitHub · Copilot",
-   "date": "2026-12-17",
-   "verdict": "Copilot cloud sessions now pick up each developer's own customisations from a dotfiles repository, so the same set-up follows them whichever client starts the session.",
-   "points": [
-    "Customisations follow you across cloud sessions, whichever client you use to start them.",
-    "Available on github.com and GitHub Enterprise Cloud.",
-    "GitHub Enterprise Server support is planned for version 3.25."
-   ],
-   "image": {
-    "src": "/assets/intel/news/f4c4a9a78fcbc394.webp",
-    "alt": "GitHub Copilot cloud sessions now load your personal skills and agents from a dotfiles repository"
-   }
-  },
-  {
-   "headline": "Google Workspace audit logs can now stream straight to Google Cloud Logging",
-   "url": "https://workspaceupdates.googleblog.com/2026/12/stream-google-workspace-audit-log-events-directly-to-Google-Cloud-Logging.html",
+   "headline": "Google Workspace MCP and CLI add Tasks and Chat tools, and users can now revoke saved AI agent permissions",
+   "url": "https://workspaceupdates.googleblog.com/2026/12/new-workspace-mcp-and-cli-updates-and-workspace-studio-approval-controls.html",
    "sourceName": "Google Workspace Updates",
    "domain": "workspaceupdates.googleblog.com",
    "tag": "Google · Workspace",
-   "date": "2026-12-17",
-   "verdict": "Enterprise editions of Workspace can stream audit events to Cloud Logging for longer retention and analysis, but Business plans are excluded and older events are not backfilled.",
+   "date": "2026-12-18",
+   "verdict": "Agents connected to Google Workspace can now manage Tasks and Chat, and staff get a place to see and revoke the Always allow permissions they gave.",
    "points": [
-    "Available on Enterprise Standard and Plus, Education Standard and Plus, Frontline Plus and Enterprise Essentials Plus.",
-    "Ingestion and storage costs are billed to the destination Google Cloud project.",
-    "Historical log events are not backfilled, so the trail starts when streaming is turned on."
-   ]
-  },
-  {
-   "headline": "Google's Agents CLI can now deploy Claude Agent SDK agents to Google Cloud",
-   "url": "https://cloud.google.com/blog/topics/developers-practitioners/run-langgraph-claude-agent-sdk-agents-with-agents-cli",
-   "sourceName": "Google Cloud blog",
-   "domain": "cloud.google.com",
-   "tag": "Google · Agents",
-   "date": "2026-12-16",
-   "verdict": "Google now offers experimental templates that deploy Claude Agent SDK agents to Agent Runtime or Cloud Run and LangGraph agents to Cloud Run or GKE, with evaluation and tracing included.",
-   "points": [
-    "Claude Agent SDK agents deploy to Agent Runtime or Cloud Run, with an optional Memory Bank.",
-    "Templates include evaluation, Terraform and OpenTelemetry tracing to Cloud Trace.",
-    "Google describes them as experimental first-party templates."
+    "New Tasks tools include create_task_list, update_task_list and move_task, plus new Chat tools such as create_conversation.",
+    "Users can revoke saved Always allow permissions for external AI agents; these still expire after 90 days.",
+    "Available now to all Workspace customers and personal Google accounts; the Workspace CLI needs Node.js 22 or newer."
    ],
    "image": {
-    "src": "/assets/intel/news/ebeb5557610f3065.webp",
-    "alt": "Google's Agents CLI can now deploy Claude Agent SDK agents to Google Cloud"
+    "src": "/assets/intel/news/c015e9c10deadd1a.webp",
+    "alt": "Google Workspace MCP and CLI add Tasks and Chat tools, and users can now revoke saved AI agent permissions"
+   }
+  },
+  {
+   "headline": "OpenAI releases GPT-Live-1.2: voice that can see live video and screens, in ChatGPT and the API",
+   "url": "https://openai.com/index/introducing-gpt-live-1-2/",
+   "sourceName": "OpenAI",
+   "domain": "openai.com",
+   "tag": "OpenAI · Voice",
+   "date": "2026-12-18",
+   "verdict": "Voice agents can now see a camera or shared screen while they talk, which opens support and guided-help uses that voice alone could not handle.",
+   "points": [
+    "Default voice model for Plus, Pro, Business and Enterprise in ChatGPT, with live video and screen sharing on iOS and Android.",
+    "In the API it accepts live video during a voice conversation, with a new speech_eagerness setting for response speed.",
+    "New voices include English (UK, India, Australia, Ireland)."
+   ],
+   "image": {
+    "src": "/assets/intel/news/54074e258ff9ea75.webp",
+    "alt": "OpenAI releases GPT-Live-1.2: voice that can see live video and screens, in ChatGPT and the API"
+   }
+  },
+  {
+   "headline": "OpenAI launches ChatGPT for Marketing, a plugin that plans and builds campaigns with Adobe, Canva, HubSpot and others",
+   "url": "https://openai.com/index/market-beyond-your-means/",
+   "sourceName": "OpenAI",
+   "domain": "openai.com",
+   "tag": "OpenAI · ChatGPT",
+   "date": "2026-12-18",
+   "verdict": "OpenAI now sells marketing campaign work inside ChatGPT, which overlaps with the simple marketing agents agencies build for small firms.",
+   "points": [
+    "The Marketing plugin turns one idea into a campaign plan, assets and drafts inside ChatGPT.",
+    "Partner plugins include Adobe, Canva, Figma, Runway, Suno and Supermetrics; drafts can go to HubSpot, ActiveCampaign or Salesforce Marketing Cloud.",
+    "After launch it can compare results with tools such as Adobe Customer Journey Analytics and Supermetrics."
+   ],
+   "image": {
+    "src": "/assets/intel/news/bd70d6a829ce37fb.webp",
+    "alt": "OpenAI launches ChatGPT for Marketing, a plugin that plans and builds campaigns with Adobe, Canva, HubSpot and others"
+   }
+  },
+  {
+   "headline": "GitHub Apps can now trust Actions workflows as credentials, so CI no longer needs stored App private keys",
+   "url": "https://blog.github.com/changelog/2026-12-18-github-apps-now-trust-actions-workflows-as-credentials/",
+   "sourceName": "GitHub Changelog",
+   "domain": "github.blog",
+   "tag": "GitHub · Security",
+   "date": "2026-12-18",
+   "verdict": "Agent and deploy pipelines that act as a GitHub App can drop long-lived private keys and get short-lived tokens from the workflow itself.",
+   "points": [
+    "A workflow's OpenID Connect token is exchanged at runtime for an installation access token.",
+    "In public preview; it needs actions/create-github-app-token v3.5.0 or later.",
+    "An organisation owner sets a federation policy that limits which repository, workflow file, branch and events may get tokens."
+   ],
+   "image": {
+    "src": "/assets/intel/news/8e8fbe7ca882a307.webp",
+    "alt": "GitHub Apps can now trust Actions workflows as credentials, so CI no longer needs stored App private keys"
    }
   }
  ],
  "movers": [
   {
-   "name": "Mistral",
-   "tag": "Mistral",
-   "note": "Two open-weight Mistral 5 previews on 17 Dec; Flash scores 40.4 on the Artificial Analysis index.",
-   "url": "https://mistral.ai/news/mistral-5/",
-   "domain": "mistral.ai",
+   "name": "Google",
+   "tag": "Google",
+   "note": "Gemini Helium launched with lower cost per task, and Workspace MCP gained Tasks and Chat tools on 18 Dec.",
+   "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
+   "domain": "google.com",
    "direction": "up"
   },
   {
-   "name": "Meta",
+   "name": "OpenAI",
+   "tag": "OpenAI",
+   "note": "GPT-Live-1.2 with live video, ChatGPT for Marketing, and Skydive on Windows, all on 18 Dec.",
+   "url": "https://openai.com/index/meet-skydive/",
+   "domain": "openai.com",
+   "direction": "up"
+  },
+  {
+   "name": "Perplexity",
+   "tag": "Perplexity",
+   "note": "Engineering Teammates launched, and Gemini Helium added to its Agent and Orchestrator APIs on 18 Dec.",
+   "url": "https://docs.perplexity.ai/docs/resources/changelog",
+   "domain": "perplexity.ai",
+   "direction": "up"
+  },
+  {
+   "name": "Meta Muse",
    "tag": "Meta",
-   "note": "Muse Realtime Voice opened to developers on 17 Dec, a day after Muse Image 2 and Video 2.",
-   "url": "https://research.meta.ai/blog/muse-realtime-voice",
-   "domain": "meta.ai",
+   "note": "Muse models reach Microsoft Foundry in public preview, giving them an enterprise cloud route.",
+   "url": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/announcing-availability-of-muse-models-from-meta-in-microsoft-foundry/4582214",
+   "domain": "meta.com",
    "direction": "up"
   },
   {
-   "name": "Anthropic",
-   "tag": "Anthropic",
-   "note": "Seven Claude releases on 17 Dec, including Sheets, Whiteboards and Motion GA, plus Conjectures with up to US$100m in research grants.",
-   "url": "https://www.anthropic.com/conjectures",
-   "domain": "anthropic.com",
+   "name": "Kilo Code",
+   "tag": "Kilo",
+   "note": "v7.10.0 (18 Dec) enforces organisation permissions on MCP, plugin and project tool calls.",
+   "url": "https://github.com/Kilo-Org/kilocode/releases/tag/v7.10.0",
+   "domain": "kilo.ai",
    "direction": "up"
-  },
-  {
-   "name": "Thinking Machines Lab",
-   "tag": "Thinking Machines",
-   "note": "First real-time interaction model, Inkling Interaction, released 17 Dec.",
-   "url": "https://thinkingmachines.ai/news/inkling-interaction/",
-   "domain": "thinkingmachines.ai",
-   "direction": "up"
-  },
-  {
-   "name": "Mercor",
-   "tag": "Mercor",
-   "note": "Said on 17 Dec that some customers paused projects after a late-November security incident.",
-   "url": "https://techcrunch.com/2026/12/17/mercor-acknowledges-customers-paused-projects-after-security-incident/",
-   "domain": "techcrunch.com",
-   "direction": "down"
   }
  ]
 }
