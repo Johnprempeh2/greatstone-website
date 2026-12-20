@@ -1,12 +1,12 @@
 {
  "version": 1,
- "date": "2026-12-19",
- "headline": "Claude Code auto mode needs current versions by 16 February; Gemini Helium undercuts on price; Claude gains file transfers and browser sign-in help",
+ "date": "2026-12-20",
+ "headline": "Opus 5.5 safety checks stop some non-biology work; OpenAI shows agent decisions slip past reviewers; Claude Fable 5.2 leads the new index",
  "boards": [
   {
    "board": "ai_systems",
-   "date": "2026-12-19",
-   "comparedTo": "2026-12-12",
+   "date": "2026-12-20",
+   "comparedTo": "2026-12-13",
    "entries": [
     {
      "rank": 1,
@@ -73,9 +73,9 @@
      "name": "Claude",
      "maker": "Anthropic",
      "score": 90,
-     "url": "https://claude.com/changelog/files-now-work-with-connectors",
+     "url": "https://claude.com/changelog/also-shipped-december-14-2026",
      "domain": "anthropic.com",
-     "summary": "Files, code and connectors with full admin controls; from 18 Dec Claude can send files to connected apps and save files from them, off on Team and Enterprise until an owner turns it on. Hosted only.",
+     "summary": "Files, code and connectors with full admin controls; the 19 Dec roundup lets Team and Enterprise owners turn off personal cloud environments and send staff to vetted plugin copies. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -232,8 +232,8 @@
   },
   {
    "board": "frontier_models",
-   "date": "2026-12-19",
-   "comparedTo": "2026-12-12",
+   "date": "2026-12-20",
+   "comparedTo": "2026-12-13",
    "entries": [
     {
      "rank": 1,
@@ -340,7 +340,7 @@
       "scoreDelta": -4
      },
      "specs": {
-      "speed": 84,
+      "speed": 85,
       "context": "984k",
       "priceIn": 1.5,
       "priceOut": 4.5
@@ -378,7 +378,7 @@
       "scoreDelta": 11
      },
      "specs": {
-      "speed": 213,
+      "speed": 198,
       "context": "1M",
       "priceIn": 0.21,
       "priceOut": 0.6
@@ -397,7 +397,7 @@
       "scoreDelta": -1
      },
      "specs": {
-      "speed": 97,
+      "speed": 93,
       "context": "500k",
       "priceIn": 2,
       "priceOut": 6
@@ -407,17 +407,17 @@
   },
   {
    "board": "tools_agents",
-   "date": "2026-12-19",
-   "comparedTo": "2026-12-12",
+   "date": "2026-12-20",
+   "comparedTo": "2026-12-13",
    "entries": [
     {
      "rank": 1,
      "name": "OpenHands",
      "maker": "OpenHands",
      "score": 100,
-     "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.56.0",
+     "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.57.0",
      "domain": "openhands.dev",
-     "summary": "Open coding agent you can run locally, self-host or use as a hosted cloud; v1.56.0 (18 Dec) adds per-run budgets to prompt automations. Teams US$500 a month for 10 users.",
+     "summary": "Open coding agent you can run locally, self-host or use as a hosted cloud; v1.57.0 (18 Dec) adds an Overview page with run totals, after per-run budgets in v1.56.0. Teams US$500 a month for 10 users.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -557,7 +557,7 @@
      "score": 90,
      "url": "https://docs.lovable.dev/changelog",
      "domain": "lovable.dev",
-     "summary": "Fast app builder for non-developers with admin credit limits; from 18 Dec workspace admins can require advanced security checks before anyone publishes. Hosted only.",
+     "summary": "Fast app builder for non-developers with admin credit limits; from 19 Dec Enterprise admins can require SSO for new accounts on their company's email domain. Hosted only.",
      "movement": {
       "rankDelta": 1,
       "scoreDelta": 0
@@ -575,9 +575,9 @@
      "name": "OpenClaw",
      "maker": "OpenClaw",
      "score": 80,
-     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.15",
+     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.16",
      "domain": "openclaw.ai",
-     "summary": "Open, self-run personal agent; stable v2026.12.15 was published on 18 Dec. No hosted service or published price.",
+     "summary": "Open, self-run personal agent; stable v2026.12.16 was published on 19 Dec. No hosted service or published price.",
      "movement": {
       "rankDelta": 1,
       "scoreDelta": 0
@@ -615,9 +615,9 @@
      "name": "Bernstein",
      "maker": "Bernstein",
      "score": 70,
-     "url": "https://github.com/sipyourdrink-ltd/bernstein/releases/tag/v4.1.1",
+     "url": "https://github.com/sipyourdrink-ltd/bernstein/releases/tag/v4.1.2",
      "domain": "bernstein.run",
-     "summary": "Free, open multi-agent coding orchestrator you run yourself; v4.1.1 (19 Dec) adds a signed agent card for agent-to-agent calls, but there is no central admin or hosted service.",
+     "summary": "Free, open multi-agent coding orchestrator you run yourself; v4.1.2 (19 Dec) lets a lost subtask request be retried safely with a stable key, but there is no central admin or hosted service.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -635,262 +635,208 @@
  ],
  "news": [
   {
-   "headline": "Claude auto mode will need server-side safety checks from 16 February 2027, and old Claude Code, SDK and CI versions may stop working",
-   "url": "https://claude.com/changelog/auto-mode-changes-february-16",
-   "sourceName": "Claude changelog",
-   "domain": "claude.com",
-   "tag": "Anthropic · Claude Code",
+   "headline": "Opus 5.5 safety checks are stopping non-biology work such as genealogy and sensor data, and users report switching models to finish",
+   "url": "https://github.com/anthropics/claude-code/issues/118606",
+   "sourceName": "GitHub (anthropics/claude-code)",
+   "domain": "github.com",
+   "tag": "Anthropic · Models",
    "date": "2026-12-18",
    "lead": true,
-   "verdict": "Any agent, script or CI job that runs Claude Code in auto mode must be on current versions, and any gateway must pass traffic through unchanged, before 16 February.",
+   "verdict": "Client agents on Opus 5.5 can stop mid-task on a [bio] safety flag even when the work has nothing to do with biology, so plan a tested fallback model now.",
    "points": [
-    "From 16 February 2027 client-side auto mode checks stop working; checks run on Anthropic's servers instead.",
-    "Minimums: Claude Code 2.1.345, Desktop 19.9903.1, Agent SDK 0.3.345 (TypeScript) or 0.2.192 (Python), GitHub Action v1.0.298.",
-    "Self-hosted runners must remove CLAUDE_CODE_AUTO_MODE_SERVER=0, and LLM gateways must pass requests and responses through unchanged."
+    "An issue opened 18 Dec says the [bio] check stopped long Claude Code runs on sensor data across several accounts; it is still open.",
+    "A 16 Dec issue reports flags on early 1900s probate records on Opus 5.5 and Fable 5.2; neither issue shows an Anthropic reply.",
+    "The 18 Dec reporter says Sonnet 5.5 finished the same work; a Hacker News thread on the problem passed 1,300 points."
    ],
    "image": {
-    "src": "/assets/intel/news/d4e674cb4bd77496.webp",
-    "alt": "Claude auto mode will need server-side safety checks from 16 February 2027, and old Claude Code, SDK and CI versions may stop working"
+    "src": "/assets/intel/news/325cb797fe8cb999.webp",
+    "alt": "Opus 5.5 safety checks are stopping non-biology work such as genealogy and sensor data, and users report switching models to finish"
    }
   },
   {
-   "headline": "Anthropic will block work on LLM pretraining, tokenisers and architectures, starting with its next Opus model",
-   "url": "https://www.anthropic.com/news/expanding-safeguards-ai-research",
-   "sourceName": "Anthropic",
-   "domain": "anthropic.com",
-   "tag": "Anthropic · Policy",
+   "headline": "OpenAI study: researchers often could not say what their Codex agents had decided, and many objections came hours later",
+   "url": "https://openai.com/index/human-oversight-of-ai-research/",
+   "sourceName": "OpenAI",
+   "domain": "openai.com",
+   "tag": "OpenAI · Research",
    "date": "2026-12-18",
-   "verdict": "Most client work is untouched, but any client using Claude for machine-learning research should expect visible blocks and a fallback to an older model on the next Opus.",
+   "verdict": "Hard evidence that a final summary is not oversight: build decision logs and approval checkpoints into client agents that make design choices on their own.",
    "points": [
-    "The next Opus will block work on LLM pretraining data, tokenisers, model architectures, optimisers and scaling, at all model sizes.",
-    "Blocked work falls back to an earlier Claude model automatically in Anthropic's apps; API developers can opt in to that fallback.",
-    "The blocks apply to all users by default; Anthropic says it often cannot tell who is behind a request."
+    "Codex made 16 times more research design decisions in November than in April.",
+    "Researchers said they were unsure what their agent had done 43 percent of the time, and answered 45 percent of checks correctly.",
+    "The median objection came after 1.5 hours; 35 percent came more than six hours later."
    ],
    "image": {
-    "src": "/assets/intel/news/d6aa18c5f02ff355.webp",
-    "alt": "Anthropic will block work on LLM pretraining, tokenisers and architectures, starting with its next Opus model"
+    "src": "/assets/intel/news/55ec1bd4e6a6cc10.webp",
+    "alt": "OpenAI study: researchers often could not say what their Codex agents had decided, and many objections came hours later"
    }
   },
   {
-   "headline": "Google launches Gemini Helium at US$1.50/US$7.50 per million tokens, scoring 55 on the Artificial Analysis index",
-   "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
-   "sourceName": "Google",
-   "domain": "blog.google",
-   "tag": "Google · Models",
+   "headline": "Artificial Analysis Intelligence Index v5.1: Claude Fable 5.2 leads at 62, GPT-6.3 Astra 61 at about a quarter of the cost per task",
+   "url": "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1",
+   "sourceName": "Artificial Analysis",
+   "domain": "artificialanalysis.ai",
+   "tag": "Artificial Analysis · Benchmarks",
    "date": "2026-12-18",
-   "verdict": "A cheaper, faster Google model that Google says matches Gemini Hydrogen's top score with over 40% fewer output tokens, now in the API and rolling into Workspace.",
+   "verdict": "Claude still leads on raw capability, but OpenAI is one point behind at a quarter of the cost per task, so price the model choice per client job.",
    "points": [
-    "Priced at US$1.50 per million input and US$7.50 per million output tokens, with a 1 million-token context window.",
-    "Scores 55 on the Artificial Analysis Intelligence Index v5.1 at xhigh, up from 50 for Gemini Hydrogen, and 52.0% on Zapier's AutomationBench v1.5.",
-    "Available in the Gemini API, AI Studio and Gemini for business, and rolling into Docs, Sheets, Slides and Apps Script."
+    "Claude Fable 5.2 (max) 62, GPT-6.3 Astra (max) 61, Gemini 4 Neon (xhigh) 59, Claude Opus 5.5 (max) 55.",
+    "Cost per task: US$32.63 for Fable 5.2 (max) against US$8.06 for GPT-6.3 Astra (max).",
+    "Version 5.1 swaps CritPt v2 for FrontierPhysics; scores fall about 3 points on average from v5.0.2."
    ],
    "image": {
-    "src": "/assets/intel/news/d5f66f509930544b.webp",
-    "alt": "Google launches Gemini Helium at US$1.50/US$7.50 per million tokens, scoring 55 on the Artificial Analysis index"
+    "src": "/assets/intel/news/a22e125b806c06ac.webp",
+    "alt": "Artificial Analysis Intelligence Index v5.1: Claude Fable 5.2 leads at 62, GPT-6.3 Astra 61 at about a quarter of the cost per task"
    }
   },
   {
-   "headline": "Claude can now send files to connected apps and save files from them; Team and Enterprise must switch it on",
-   "url": "https://claude.com/changelog/files-now-work-with-connectors",
+   "headline": "Meta releases Muse Glimmer 1.5, a 30B open-weights model under Apache 2.0 that runs on one 24 GB graphics card",
+   "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
+   "sourceName": "Hugging Face (Meta)",
+   "domain": "huggingface.co",
+   "tag": "Meta · Models",
+   "date": "2026-12-18",
+   "verdict": "A strong small open model for on-site agents: Apache 2.0 licence, long context and quantised builds meant for one consumer GPU.",
+   "points": [
+    "About 29.6B parameters, Apache 2.0 licence, 1M+ token context; takes text, images and video and returns text.",
+    "INT4 and NVFP4 builds target 24 to 32 GB consumer GPUs; Transformers, vLLM, SGLang and Docker Model Runner are listed.",
+    "Meta's model card gives 74.1 on DeepSWE v1.1 and 32.1 on OSWorld v2.1; Meta does not serve it on its own API."
+   ],
+   "image": {
+    "src": "/assets/intel/news/ff6a9d3ae94fffbf.webp",
+    "alt": "Meta releases Muse Glimmer 1.5, a 30B open-weights model under Apache 2.0 that runs on one 24 GB graphics card"
+   }
+  },
+  {
+   "headline": "CarMax says AI now handles every inbound call to its stores and customer centre, which fell from over 3,000 staff at peak to 900",
+   "url": "https://www.aol.com/articles/carmax-kmx-q3-2027-earnings-221414000.html",
+   "sourceName": "CarMax Q3 earnings call transcript (AOL)",
+   "domain": "carmax.com",
+   "tag": "Customer service · Voice agents",
+   "date": "2026-12-17",
+   "verdict": "A large, named retailer now runs all inbound calls through AI voice agents, which gives clients a real reference case for a phone front end with human handover.",
+   "points": [
+    "Chief executive: 100 percent of inbound calls to its customer experience centre and stores are handled by AI.",
+    "AI from Salient makes 60 percent of first collection calls.",
+    "Centre staffing fell from a peak of over 3,000 associates to 900, down 30 percent on last year."
+   ],
+   "image": {
+    "src": "/assets/intel/news/8d91edd55d0ed07e.webp",
+    "alt": "CarMax says AI now handles every inbound call to its stores and customer centre, which fell from over 3,000 staff at peak to 900"
+   }
+  },
+  {
+   "headline": "Claude's weekly roundup adds company sign-in through device management, shared-environment controls and plugin redirects",
+   "url": "https://claude.com/changelog/also-shipped-december-14-2026",
    "sourceName": "Claude changelog",
    "domain": "claude.com",
-   "tag": "Anthropic · Claude",
-   "date": "2026-12-18",
-   "verdict": "Claude can now put a finished deck or report straight into a client's cloud storage, but on Team and Enterprise the feature stays off until an owner turns it on.",
+   "tag": "Anthropic · Admin",
+   "date": "2026-12-19",
+   "verdict": "Small admin items that matter for client rollouts: owners can now push company sign-in, keep work in shared environments and steer staff to vetted plugin copies.",
    "points": [
-    "Works with directory connectors whose developers added file support; Claude asks before it sends the first file to each app.",
-    "Available on web, Desktop, iOS, Android and Claude Code, except Claude Code on the web.",
-    "On for Pro, Max and Ultra; Free works in chats only; Team and Enterprise stay off until an owner turns them on."
+    "Companies running Claude Code through their LLM gateway can set up company sign-in through device management.",
+    "Team and Enterprise owners can keep new sessions in shared organisation environments instead of personal cloud ones.",
+    "A pluginRedirects setting sends users to vetted plugin copies; developers also get /code-review --stack across stacked branches."
    ],
    "image": {
-    "src": "/assets/intel/news/2324cad272300665.webp",
-    "alt": "Claude can now send files to connected apps and save files from them; Team and Enterprise must switch it on"
+    "src": "/assets/intel/news/2cf56a0efdc74a55.webp",
+    "alt": "Claude's weekly roundup adds company sign-in through device management, shared-environment controls and plugin redirects"
    }
   },
   {
-   "headline": "Anthropic's self-hosted Agent Proxy lets Claude Code sessions use internal APIs without holding the credentials",
-   "url": "https://claude.com/changelog/proxy-for-self-hosted-claude-code",
-   "sourceName": "Claude changelog",
-   "domain": "claude.com",
-   "tag": "Anthropic · Claude Code",
+   "headline": "Cloudflare Access adds device-code sign-in, so command-line tools over SSH or in containers can reach protected apps",
+   "url": "https://developers.cloudflare.com/changelog/post/2026-12-18-access-oauth-device-flow/",
+   "sourceName": "Cloudflare changelog",
+   "domain": "cloudflare.com",
+   "tag": "Cloudflare · Security",
    "date": "2026-12-18",
-   "verdict": "A cleaner way to let Claude Code agents call internal systems: the proxy adds credentials to approved requests, though some request details still reach Anthropic.",
+   "verdict": "Useful for agent hosts: a remote CLI can now sign in to Access-protected apps with a short code instead of a forwarded callback port.",
    "points": [
-    "A Linux program that runs in your network, checks each request with Anthropic's servers and adds your credentials to allowed requests.",
-    "Some session data still reaches Anthropic, including request details that can contain cookies or API keys.",
-    "Beta for eligible Team and Enterprise organisations on self-hosted runners; it needs Claude Tag set up."
+    "The CLI shows a URL and a short code; the user approves in a browser on another device.",
+    "No callback port needs forwarding, which suits tools running on remote hosts or in containers.",
+    "Device posture and source IP checks apply to the approving device, not the remote machine."
    ],
    "image": {
-    "src": "/assets/intel/news/a60927c0fbd62649.webp",
-    "alt": "Anthropic's self-hosted Agent Proxy lets Claude Code sessions use internal APIs without holding the credentials"
+    "src": "/assets/intel/news/83731891f66806a8.webp",
+    "alt": "Cloudflare Access adds device-code sign-in, so command-line tools over SSH or in containers can reach protected apps"
    }
   },
   {
-   "headline": "Claude's browser tasks can now save logins, take PINs in a secure form and find two-step codes, on by default for Team",
-   "url": "https://claude.com/changelog/claude-finds-verification-codes",
-   "sourceName": "Claude changelog",
-   "domain": "claude.com",
-   "tag": "Anthropic · Claude",
-   "date": "2026-12-18",
-   "verdict": "Claude's browser can now sign in and pass two-step checks with less help, which is convenient but needs an admin decision before it reaches Enterprise by default on 19 January.",
-   "points": [
-    "Claude can find a two-step code in a connected app such as email and fill it with your OK; on by default for Team.",
-    "Enterprise plans get code finding on by default on 19 January 2027.",
-    "Saved logins (beta, Pro, Max, Ultra) lock passwords with a passkey; with Always allow, Anthropic holds the encryption key."
-   ],
-   "image": {
-    "src": "/assets/intel/news/177956916e8d6826.webp",
-    "alt": "Claude's browser tasks can now save logins, take PINs in a secure form and find two-step codes, on by default for Team"
-   }
-  },
-  {
-   "headline": "Claude's MCP connector now passes tool images to Claude, and Claude's TLS certificates are moving to P-384",
-   "url": "https://platform.claude.com/docs/en/release-notes/overview",
-   "sourceName": "Claude Platform",
-   "domain": "claude.com",
-   "tag": "Anthropic · Platform",
-   "date": "2026-12-18",
-   "verdict": "Agents built on the Messages API can now see screenshots and charts returned by MCP tools, while old proxies need a TLS check.",
-   "points": [
-    "With the mcp-client-2026-11-21 beta header, Claude receives images a remote MCP tool returns, inside the mcp_tool_result block.",
-    "Claude API, Console and claude.ai certificates move to P-384 keys; TLS 1.2 clients without P-384 should enable TLS 1.3 or P-384.",
-    "Anthropic says the Claude API will require TLS 1.3 in the future; teams that pin certificates should check their pins."
-   ],
-   "image": {
-    "src": "/assets/intel/news/4182359e79e632d3.webp",
-    "alt": "Claude's MCP connector now passes tool images to Claude, and Claude's TLS certificates are moving to P-384"
-   }
-  },
-  {
-   "headline": "Claude Code 2.1.353 makes Skills from MCP servers generally available; Opus 4.1 retires on Bedrock on 8 January",
-   "url": "https://github.com/anthropics/claude-code/blob/main/CHANGELOG.md",
-   "sourceName": "GitHub",
+   "headline": "GitHub AI Scan now flags weak and classical cryptography to help plan a post-quantum move (public preview)",
+   "url": "https://blog.github.com/changelog/2026-12-18-ai-scan-support-for-cryptographic-strength-and-pqc-migration-alerts-public-previ/",
+   "sourceName": "GitHub changelog",
    "domain": "github.com",
-   "tag": "Anthropic · Claude Code",
-   "date": "2026-12-18",
-   "verdict": "Skills can now ship inside an MCP server, and any Bedrock set-up still pinned to Opus 4.1 needs a new model before 8 January.",
-   "points": [
-    "Skills from MCP servers are now generally available in Claude Code.",
-    "Claude Opus 4.1 retires on Bedrock on 8 January 2027.",
-    "Fixes auto mode denying some actions when its safety check failed on Opus 5, and refuses find commands that use -prune with -delete."
-   ],
-   "image": {
-    "src": "/assets/intel/news/79752d666a235005.webp",
-    "alt": "Claude Code 2.1.353 makes Skills from MCP servers generally available; Opus 4.1 retires on Bedrock on 8 January"
-   }
-  },
-  {
-   "headline": "Google Workspace MCP and CLI add Tasks and Chat tools, and users can now revoke saved AI agent permissions",
-   "url": "https://workspaceupdates.googleblog.com/2026/12/new-workspace-mcp-and-cli-updates-and-workspace-studio-approval-controls.html",
-   "sourceName": "Google Workspace Updates",
-   "domain": "workspaceupdates.googleblog.com",
-   "tag": "Google · Workspace",
-   "date": "2026-12-18",
-   "verdict": "Agents connected to Google Workspace can now manage Tasks and Chat, and staff get a place to see and revoke the Always allow permissions they gave.",
-   "points": [
-    "New Tasks tools include create_task_list, update_task_list and move_task, plus new Chat tools such as create_conversation.",
-    "Users can revoke saved Always allow permissions for external AI agents; these still expire after 90 days.",
-    "Available now to all Workspace customers and personal Google accounts; the Workspace CLI needs Node.js 22 or newer."
-   ],
-   "image": {
-    "src": "/assets/intel/news/c015e9c10deadd1a.webp",
-    "alt": "Google Workspace MCP and CLI add Tasks and Chat tools, and users can now revoke saved AI agent permissions"
-   }
-  },
-  {
-   "headline": "OpenAI releases GPT-Live-1.2: voice that can see live video and screens, in ChatGPT and the API",
-   "url": "https://openai.com/index/introducing-gpt-live-1-2/",
-   "sourceName": "OpenAI",
-   "domain": "openai.com",
-   "tag": "OpenAI · Voice",
-   "date": "2026-12-18",
-   "verdict": "Voice agents can now see a camera or shared screen while they talk, which opens support and guided-help uses that voice alone could not handle.",
-   "points": [
-    "Default voice model for Plus, Pro, Business and Enterprise in ChatGPT, with live video and screen sharing on iOS and Android.",
-    "In the API it accepts live video during a voice conversation, with a new speech_eagerness setting for response speed.",
-    "New voices include English (UK, India, Australia, Ireland)."
-   ],
-   "image": {
-    "src": "/assets/intel/news/54074e258ff9ea75.webp",
-    "alt": "OpenAI releases GPT-Live-1.2: voice that can see live video and screens, in ChatGPT and the API"
-   }
-  },
-  {
-   "headline": "OpenAI launches ChatGPT for Marketing, a plugin that plans and builds campaigns with Adobe, Canva, HubSpot and others",
-   "url": "https://openai.com/index/market-beyond-your-means/",
-   "sourceName": "OpenAI",
-   "domain": "openai.com",
-   "tag": "OpenAI · ChatGPT",
-   "date": "2026-12-18",
-   "verdict": "OpenAI now sells marketing campaign work inside ChatGPT, which overlaps with the simple marketing agents agencies build for small firms.",
-   "points": [
-    "The Marketing plugin turns one idea into a campaign plan, assets and drafts inside ChatGPT.",
-    "Partner plugins include Adobe, Canva, Figma, Runway, Suno and Supermetrics; drafts can go to HubSpot, ActiveCampaign or Salesforce Marketing Cloud.",
-    "After launch it can compare results with tools such as Adobe Customer Journey Analytics and Supermetrics."
-   ],
-   "image": {
-    "src": "/assets/intel/news/bd70d6a829ce37fb.webp",
-    "alt": "OpenAI launches ChatGPT for Marketing, a plugin that plans and builds campaigns with Adobe, Canva, HubSpot and others"
-   }
-  },
-  {
-   "headline": "GitHub Apps can now trust Actions workflows as credentials, so CI no longer needs stored App private keys",
-   "url": "https://blog.github.com/changelog/2026-12-18-github-apps-now-trust-actions-workflows-as-credentials/",
-   "sourceName": "GitHub Changelog",
-   "domain": "github.blog",
    "tag": "GitHub · Security",
    "date": "2026-12-18",
-   "verdict": "Agent and deploy pipelines that act as a GitHub App can drop long-lived private keys and get short-lived tokens from the workflow itself.",
+   "verdict": "A free way to start a post-quantum inventory on public repos, and on private ones with Code Security or Advanced Security; not on Enterprise Server.",
    "points": [
-    "A workflow's OpenID Connect token is exchanged at runtime for an installation access token.",
-    "In public preview; it needs actions/create-github-app-token v3.5.0 or later.",
-    "An organisation owner sets a federation policy that limits which repository, workflow file, branch and events may get tokens."
+    "Alerts cover weak cryptography to replace or configure more securely.",
+    "A second alert type marks classical cryptography to review when planning a post-quantum migration.",
+    "Public preview on GitHub.com for public repos and for private or internal repos with GitHub Code Security or Advanced Security."
    ],
    "image": {
-    "src": "/assets/intel/news/8e8fbe7ca882a307.webp",
-    "alt": "GitHub Apps can now trust Actions workflows as credentials, so CI no longer needs stored App private keys"
+    "src": "/assets/intel/news/35182766d781e081.webp",
+    "alt": "GitHub AI Scan now flags weak and classical cryptography to help plan a post-quantum move (public preview)"
+   }
+  },
+  {
+   "headline": "Claude voice mode can now take tasks such as building a presentation, and dictation grows to 60 languages",
+   "url": "https://claude.com/resources/articles/talk-instead-of-type",
+   "sourceName": "Claude",
+   "domain": "claude.com",
+   "tag": "Anthropic · Voice",
+   "date": "2026-12-17",
+   "verdict": "Voice is becoming a way to hand Claude real work, including on Team plans, so client training should cover spoken task hand-offs.",
+   "points": [
+    "Voice mode can now take tasks such as presentations, documents and spreadsheets on Pro, Max, Ultra and Team.",
+    "Dictation covers 60 languages, up from 23; voice mode 50, up from 15, with non-English in beta.",
+    "Live translation is in beta on iPhone and Android for Pro, Max and Ultra."
+   ],
+   "image": {
+    "src": "/assets/intel/news/2fc4686162fc2a23.webp",
+    "alt": "Claude voice mode can now take tasks such as building a presentation, and dictation grows to 60 languages"
    }
   }
  ],
  "movers": [
   {
-   "name": "Google",
-   "tag": "Google",
-   "note": "Gemini Helium launched with lower cost per task, and Workspace MCP gained Tasks and Chat tools on 18 Dec.",
-   "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
-   "domain": "google.com",
-   "direction": "up"
+   "name": "Anthropic",
+   "tag": "Anthropic",
+   "note": "User reports of [bio] safety stops on non-biology work with Opus 5.5 and Fable 5.2 pile up; no Anthropic reply on the issues yet.",
+   "url": "https://news.ycombinator.com/item?id=50968353",
+   "domain": "anthropic.com",
+   "direction": "down"
   },
   {
    "name": "OpenAI",
    "tag": "OpenAI",
-   "note": "GPT-Live-1.2 with live video, ChatGPT for Marketing, and Skydive on Windows, all on 18 Dec.",
-   "url": "https://openai.com/index/meet-skydive/",
+   "note": "GPT-6.3 Astra (max) scores 61 on Intelligence Index v5.1, one point behind the leader at US$8.06 against US$32.63 per task.",
+   "url": "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v5-1",
    "domain": "openai.com",
    "direction": "up"
   },
   {
-   "name": "Perplexity",
-   "tag": "Perplexity",
-   "note": "Engineering Teammates launched, and Gemini Helium added to its Agent and Orchestrator APIs on 18 Dec.",
-   "url": "https://docs.perplexity.ai/docs/resources/changelog",
-   "domain": "perplexity.ai",
-   "direction": "up"
-  },
-  {
-   "name": "Meta Muse",
+   "name": "Meta",
    "tag": "Meta",
-   "note": "Muse models reach Microsoft Foundry in public preview, giving them an enterprise cloud route.",
-   "url": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/announcing-availability-of-muse-models-from-meta-in-microsoft-foundry/4582214",
+   "note": "Muse Glimmer 1.5 brings a 30B Apache 2.0 model with 1M+ context to single consumer GPUs.",
+   "url": "https://huggingface.co/meta-models/Muse-Glimmer-1.5-30B",
    "domain": "meta.com",
    "direction": "up"
   },
   {
-   "name": "Kilo Code",
-   "tag": "Kilo",
-   "note": "v7.10.0 (18 Dec) enforces organisation permissions on MCP, plugin and project tool calls.",
-   "url": "https://github.com/Kilo-Org/kilocode/releases/tag/v7.10.0",
-   "domain": "kilo.ai",
+   "name": "Sierra",
+   "tag": "Voice agents",
+   "note": "CarMax says Sierra-built AI now handles all inbound calls to its stores and customer centre.",
+   "url": "https://www.aol.com/articles/carmax-kmx-q3-2027-earnings-221414000.html",
+   "domain": "sierra.ai",
+   "direction": "up"
+  },
+  {
+   "name": "Cloudflare",
+   "tag": "Cloudflare",
+   "note": "Access gains device-code sign-in for CLIs and single sign-in to authorised MCP servers through portals.",
+   "url": "https://developers.cloudflare.com/changelog/post/2026-12-18-mcp-portals-ema/",
+   "domain": "cloudflare.com",
    "direction": "up"
   }
  ]
