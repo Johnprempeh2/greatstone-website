@@ -1,12 +1,12 @@
 {
  "version": 1,
- "date": "2026-12-22",
- "headline": "Anthropic launches Claude Opus 5.6 and Sonnet 5.6, now top of the Artificial Analysis index, with breaking API changes",
+ "date": "2026-12-23",
+ "headline": "METR finds most injected test attacks got past Anthropic's internal agent classifiers, as Google shows a rules-first alternative",
  "boards": [
   {
    "board": "ai_systems",
-   "date": "2026-12-22",
-   "comparedTo": "2026-12-15",
+   "date": "2026-12-23",
+   "comparedTo": "2026-12-16",
    "entries": [
     {
      "rank": 1,
@@ -15,7 +15,7 @@
      "score": 100,
      "url": "https://docs.mistral.ai/resources/release-notes",
      "domain": "mistral.ai",
-     "summary": "European assistant with self-hostable open weights and audited Workflows; on 21 Dec Mistral put its Voxtral 3.1 audio models into public preview. Vibe Pro US$14.99 a month, Team US$24.99 a user.",
+     "summary": "European assistant with self-hostable open weights and audited Workflows; the Voxtral 3.1 audio preview (21 Dec) is still the latest release note. Vibe Pro US$14.99 a month, Team US$24.99 a user with a US$50 monthly minimum.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -33,9 +33,9 @@
      "name": "Perplexity",
      "maker": "Perplexity",
      "score": 100,
-     "url": "https://docs.perplexity.ai/docs/resources/changelog",
+     "url": "https://www.perplexity.ai/changelog",
      "domain": "perplexity.ai",
-     "summary": "Research and computer-use agent with a developer API; from 21 Dec its Agent and Orchestrator APIs also offer Claude Opus 5.6 and Sonnet 5.6. Consumer Pro is US$17 a month billed yearly.",
+     "summary": "Research and computer-use agent with a developer API; on 22 Dec Computer gained editing of Google Workspace and Microsoft Office files, plus ready-made engineering Teammates.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -55,7 +55,7 @@
      "score": 100,
      "url": "https://huggingface.co/moonshotai/Kimi-K3.1-Pro",
      "domain": "kimi.com",
-     "summary": "Open flagship weights on Hugging Face plus a hosted API at US$2/US$10 per million tokens, batch at 60% of that; Kimi Code CLI 2.10.2 (21 Dec) fixes cut-off replies near the context limit.",
+     "summary": "Open flagship weights on Hugging Face under a custom licence plus a hosted API at US$2/US$10 per million tokens, with batch at 60% of that; Moonshot released K3.2 Flash on 21 Dec.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -73,9 +73,9 @@
      "name": "Claude",
      "maker": "Anthropic",
      "score": 90,
-     "url": "https://claude.com/changelog/claude-opus-5-6-and-sonnet-5-6",
+     "url": "https://claude.com/changelog/projects-can-message-each-other",
      "domain": "anthropic.com",
-     "summary": "Files, code and connectors with full admin controls; since 21 Dec Opus 5.6 and Sonnet 5.6 are on all paid plans, but Opus 5.6 keeps data by default, so check zero-retention terms. Hosted only.",
+     "summary": "Files, code and connectors with full admin controls; from 22 Dec Claude Projects can message each other (beta on Pro, Max and Ultra). Opus 5.6 keeps data by default, so check zero-retention terms. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -95,7 +95,7 @@
      "score": 90,
      "url": "https://workspaceupdates.googleblog.com/2026/12/introducing-gemini-helium-in-google-workspace.html",
      "domain": "google.com",
-     "summary": "Agent platform with permission-aware connectors and monthly API spend caps; the cheaper Gemini Helium model is still rolling out to Workspace Business and Enterprise plans since 18 Dec. Hosted only.",
+     "summary": "Agent platform with permission-aware connectors and monthly API spend caps; the cheaper Gemini Helium model (18 Dec) is still rolling out to Workspace Business and Enterprise plans. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -115,7 +115,7 @@
      "score": 90,
      "url": "https://help.openai.com/en/articles/6825453-chatgpt-release-notes",
      "domain": "openai.com",
-     "summary": "Broad workspace assistant with admin, privacy and spend controls; camera and screen sharing in Voice (18 Dec) is still the latest change. Business Standard from £15 a month yearly, hosted only.",
+     "summary": "Broad workspace assistant with admin, privacy and spend controls; from 22 Dec it can follow meetings in the macOS app and produce action items for Business and Enterprise. Business is US$20 a user a month yearly. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -173,7 +173,7 @@
      "name": "Qwen",
      "maker": "Alibaba",
      "score": 90,
-     "url": "https://www.alibabacloud.com/help/en/model-studio/newly-released-models",
+     "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
      "domain": "qwen.ai",
      "summary": "Low-cost hosted Qwen4 Max at US$1.50/US$4.50 per million tokens on the International deployment, with workspace roles; only smaller Qwen4 models, such as Qwen4 35B, have open weights.",
      "movement": {
@@ -195,7 +195,7 @@
      "score": 90,
      "url": "https://api-docs.deepseek.com/quick_start/pricing",
      "domain": "deepseek.com",
-     "summary": "Very cheap open models and API: V4.1 Flash costs US$0.30/US$1.20 per million tokens at peak hours and half that off-peak, including weekends, but there are no published central admin or audit controls.",
+     "summary": "Very cheap open models and API: V4.1 Flash costs US$0.30/US$1.20 per million tokens at peak hours and half that off-peak, but there are no published central admin or audit controls.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -215,7 +215,7 @@
      "score": 80,
      "url": "https://about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together/",
      "domain": "meta.com",
-     "summary": "Consumer assistant; from 21 Dec Muse Network lets your Muse work with the Muses of people you choose over an encrypted channel. No team admin and hosted only.",
+     "summary": "Consumer assistant; since 21 Dec Muse Network lets your Muse work with the Muses of people you choose over an encrypted channel. No team admin and hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -232,8 +232,8 @@
   },
   {
    "board": "frontier_models",
-   "date": "2026-12-22",
-   "comparedTo": "2026-12-15",
+   "date": "2026-12-23",
+   "comparedTo": "2026-12-16",
    "entries": [
     {
      "rank": 1,
@@ -248,7 +248,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 128,
+      "speed": 129,
       "context": "1M",
       "priceIn": 4,
       "priceOut": 20
@@ -286,7 +286,7 @@
       "scoreDelta": -3
      },
      "specs": {
-      "speed": 131,
+      "speed": 133,
       "context": "1M",
       "priceIn": 3,
       "priceOut": 15
@@ -305,7 +305,6 @@
      },
      "review": true,
      "specs": {
-      "speed": 85,
       "context": "1M"
      }
     },
@@ -322,7 +321,7 @@
       "scoreDelta": -4
      },
      "specs": {
-      "speed": 35,
+      "speed": 34,
       "context": "1M",
       "priceIn": 2,
       "priceOut": 10
@@ -341,7 +340,7 @@
       "scoreDelta": -4
      },
      "specs": {
-      "speed": 87,
+      "speed": 84,
       "context": "984k",
       "priceIn": 1.5,
       "priceOut": 4.5
@@ -356,11 +355,11 @@
      "url": "https://artificialanalysis.ai/models/deepseek-v4-1-flash",
      "domain": "deepseek.com",
      "movement": {
-      "rankDelta": 1,
-      "scoreDelta": 6
+      "rankDelta": 0,
+      "scoreDelta": -3
      },
      "specs": {
-      "speed": 240,
+      "speed": 223,
       "context": "1M",
       "priceIn": 0.3,
       "priceOut": 1.2
@@ -379,7 +378,7 @@
       "scoreDelta": 11
      },
      "specs": {
-      "speed": 156,
+      "speed": 141,
       "context": "1M",
       "priceIn": 0.21,
       "priceOut": 0.6
@@ -394,11 +393,11 @@
      "url": "https://artificialanalysis.ai/models/grok-4-7",
      "domain": "x.ai",
      "movement": {
-      "rankDelta": -2,
+      "rankDelta": -1,
       "scoreDelta": -1
      },
      "specs": {
-      "speed": 70,
+      "speed": 66,
       "context": "500k",
       "priceIn": 2,
       "priceOut": 6
@@ -408,8 +407,8 @@
   },
   {
    "board": "tools_agents",
-   "date": "2026-12-22",
-   "comparedTo": "2026-12-15",
+   "date": "2026-12-23",
+   "comparedTo": "2026-12-16",
    "entries": [
     {
      "rank": 1,
@@ -418,7 +417,7 @@
      "score": 100,
      "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.58.0",
      "domain": "openhands.dev",
-     "summary": "Open coding agent you can run locally, self-host or use as a hosted cloud; v1.58.0 (21 Dec) lets teams follow up on service-account conversations. Teams US$500 a month for 10 users.",
+     "summary": "Open coding agent you can run locally, self-host or use as a hosted cloud; v1.58.0 (21 Dec) is still the latest release. Teams US$500 a month includes 10 users, then US$50 a seat.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -436,9 +435,9 @@
      "name": "Kilo Code",
      "maker": "Kilo",
      "score": 100,
-     "url": "https://github.com/Kilo-Org/kilocode/releases/tag/v7.10.0",
+     "url": "https://github.com/Kilo-Org/kilocode/releases",
      "domain": "kilo.ai",
-     "summary": "Coding agent for VS Code and the cloud with SSO, SCIM and audit logs; v7.10.0 (18 Dec), which enforces organisation permissions on MCP and tool calls, is still the latest. Teams US$15 a user a month.",
+     "summary": "Coding agent for VS Code, the command line and the cloud with SSO, SCIM and audit logs; v7.11.2 (22 Dec) shows organisation permission limits in the command-line tool. Teams US$15 a user a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -458,7 +457,7 @@
      "score": 100,
      "url": "https://docs.devin.ai/release-notes/overview",
      "domain": "devin.ai",
-     "summary": "Autonomous software engineer with a flat US$80 a month Teams plan for up to 100 members; on 21 Dec it improved GitLab and Azure DevOps support and added branch-level code scans.",
+     "summary": "Autonomous software engineer with a flat US$80 a month Teams plan for up to 100 members; on 22 Dec it added search across full session transcripts and screen sharing in Live voice calls.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -498,7 +497,7 @@
      "score": 100,
      "url": "https://docs.replit.com/updates/2026/12/18/changelog",
      "domain": "replit.com",
-     "summary": "Builds and hosts full apps from a prompt; since 18 Dec Enterprise workspaces get sandbox network rules and a code reviewer for cloud agents. Core US$20, Pro US$100 a month.",
+     "summary": "Builds and hosts full apps from a prompt; Enterprise workspaces get sandbox network rules and a code reviewer for cloud agents (18 Dec, still the latest changelog). Core US$20, Pro US$100 a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -538,7 +537,7 @@
      "score": 100,
      "url": "https://cursor.com/changelog",
      "domain": "cursor.com",
-     "summary": "Now sold as Grok Build. Since 7 Dec its cloud agents work in Slack, Teams, GitHub and other tools under team service accounts; no newer Cursor changelog entry yet.",
+     "summary": "Now sold as Grok Build, with cloud agents that work in Slack, Teams and GitHub under team service accounts; the 7 Dec changelog entry is still its latest update.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -558,7 +557,7 @@
      "score": 90,
      "url": "https://docs.lovable.dev/changelog",
      "domain": "lovable.dev",
-     "summary": "Fast app builder for non-developers with admin credit limits; on 21 Dec it added Freshdesk, Twenty CRM and Axiom connectors and Gemini Helium for app AI features. Hosted only.",
+     "summary": "Fast app builder for non-developers with admin credit limits; on 22 Dec it added Claude Fable 5.2 for app AI features and reworked workspace settings. Pro from £22 a month, hosted only.",
      "movement": {
       "rankDelta": 1,
       "scoreDelta": 0
@@ -576,9 +575,9 @@
      "name": "OpenClaw",
      "maker": "OpenClaw",
      "score": 80,
-     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.17",
+     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.18",
      "domain": "openclaw.ai",
-     "summary": "Open, self-run personal agent; stable v2026.12.17 (21 Dec) is now the latest release, with a gateway-only extended-stable line for slower updates. No hosted service or published price.",
+     "summary": "Open, self-run personal agent; stable v2026.12.18 arrived on 22 Dec, and a same-day beta makes Claude Opus 5.6 the default model. No hosted service or published price.",
      "movement": {
       "rankDelta": 1,
       "scoreDelta": 0
@@ -598,7 +597,7 @@
      "score": 70,
      "url": "https://cline.bot/announcement",
      "domain": "cline.bot",
-     "summary": "Still a free, open (Apache 2.0) coding agent that asks before each edit or command, but after Replit bought it on 16 Dec new sign-ups closed and ClinePass and hosted credits end on 15 Jan 2027.",
+     "summary": "Still a free, open (Apache 2.0) coding agent that asks before each edit or command, but after Replit bought it on 16 Dec new sign-ups are closed and ClinePass and hosted credits end on 15 Jan 2027.",
      "movement": {
       "rankDelta": -2,
       "scoreDelta": -20
@@ -636,226 +635,258 @@
  ],
  "news": [
   {
-   "headline": "Anthropic launches Claude Opus 5.6 and Sonnet 5.6; Opus 5.6 now tops the Artificial Analysis index",
-   "url": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
-   "sourceName": "Anthropic",
-   "domain": "anthropic.com",
-   "tag": "Anthropic · Models",
-   "date": "2026-12-21",
+   "headline": "METR finds 85% of injected test attacks got past both of Anthropic's internal agent-blocking classifiers",
+   "url": "https://metr.org/blog/2026-12-22-anthropic-control-assessment/",
+   "sourceName": "METR",
+   "domain": "metr.org",
+   "tag": "Anthropic · Safety",
+   "date": "2026-12-22",
    "lead": true,
+   "verdict": "An independent embedded review shows classifier monitoring of agents misses many simple attacks, so client agent builds need least privilege and human sign-off, not monitoring alone.",
    "points": [
-    "Opus 5.6 costs US$4/US$20 per million tokens; Sonnet 5.6 costs US$2/US$10, and free users get Sonnet 5.6 by default.",
-    "Anthropic's chart of the Artificial Analysis index v5.1 shows Opus 5.6 at 65 (max effort), ahead of Fable 5.2 (62) and GPT-6.3 Astra (61).",
-    "Available on the Claude Platform, all paid Claude plans, AWS, Google Cloud and Microsoft Foundry from 21 December."
+    "In round one, 735 of 861 injected attacks (85%) bypassed both blocking classifiers.",
+    "Only 2% of well-executed attacks reached human reviewers through asynchronous monitoring.",
+    "Humans reviewed roughly 0.004 to 0.01% of the actions the first-stage monitor flagged, out of about eight billion judgments a month."
    ],
    "image": {
-    "src": "/assets/intel/news/5685e97eef09b169.webp",
-    "alt": "Anthropic launches Claude Opus 5.6 and Sonnet 5.6; Opus 5.6 now tops the Artificial Analysis index"
+    "src": "/assets/intel/news/461a02f173496a88.webp",
+    "alt": "METR finds 85% of injected test attacks got past both of Anthropic's internal agent-blocking classifiers"
    }
   },
   {
-   "headline": "Claude Opus 5.6 needs data retention by default, so zero-retention clients cannot simply switch",
-   "url": "https://claude.com/changelog/claude-opus-5-6-data-retention",
-   "sourceName": "Claude changelog",
-   "domain": "claude.com",
-   "tag": "Anthropic · Privacy",
+   "headline": "Google DeepMind ships a security oversight agent that decides most agent actions with fixed rules, not AI",
+   "url": "https://deepmind.google/blog/bringing-real-time-security-oversight-to-ai-agents/",
+   "sourceName": "Google DeepMind",
+   "domain": "deepmind.google",
+   "tag": "Google · Security",
    "date": "2026-12-21",
-   "verdict": "Any client on a zero data retention agreement must check eligibility before moving to Opus 5.6, or requests will fail.",
+   "verdict": "A practical pattern for guarding agent actions: rules in code first, a model only for unclear cases, now in initial rollout in Antigravity and the Gemini app.",
    "points": [
-    "Opus 5.6 requires data retention by default, directly from Anthropic or through a cloud provider.",
-    "On the Claude API, if you have ZDR and are not eligible on Opus 5.6, requests return an error until retention is turned on.",
-    "Anthropic tells ZDR customers to check eligibility before switching and points to its data retention controls."
+    "Google reports 4 times fewer successful attacks than a purely AI monitor.",
+    "Gray Swan AI's tests found that adding it to existing safeguards cut successful prompt injection attacks by nearly 3 times.",
+    "Nearly 99% of actions in Google's live internal workflows pass without interruption."
    ],
    "image": {
-    "src": "/assets/intel/news/679a6df9f788a238.webp",
-    "alt": "Claude Opus 5.6 needs data retention by default, so zero-retention clients cannot simply switch"
+    "src": "/assets/intel/news/3df0162a4f68cdb9.webp",
+    "alt": "Google DeepMind ships a security oversight agent that decides most agent actions with fixed rules, not AI"
    }
   },
   {
-   "headline": "Breaking API change on the 5.6 models: structured outputs no longer guarantee a schema match",
-   "url": "https://claude.com/changelog/structured-outputs-v2",
-   "sourceName": "Claude changelog",
-   "domain": "claude.com",
-   "tag": "Anthropic · Developers",
-   "date": "2026-12-21",
-   "verdict": "Code that trusts JSON output to match its schema will break on the 5.6 models unless it checks the new stop reason.",
-   "points": [
-    "Structured Outputs v2: responses that cannot match the schema end with the stop reason schema_enforcement_failed.",
-    "On Amazon Bedrock the same case returns a 400 error for now, so apps need to handle both.",
-    "The change covers JSON outputs and strict tool use alike."
-   ],
-   "image": {
-    "src": "/assets/intel/news/3048c3697ae6e6f2.webp",
-    "alt": "Breaking API change on the 5.6 models: structured outputs no longer guarantee a schema match"
-   }
-  },
-  {
-   "headline": "Claude Code 2.1.354 makes the 5.6 models the default and moves saved Opus and Sonnet 5.5 picks across",
-   "url": "https://github.com/anthropics/claude-code/releases",
-   "sourceName": "GitHub",
-   "domain": "github.com",
-   "tag": "Anthropic · Claude Code",
-   "date": "2026-12-21",
-   "verdict": "Agents that rely on Claude Code defaults will change model, and cost, without anyone touching their settings.",
-   "points": [
-    "Opus 5.6 becomes the default Opus model on most plans and providers, with a 1M context.",
-    "Saved 5.5 model picks move to 5.6; on Enterprise this waits until an admin allows it.",
-    "Rolling back is one command: /model claude-opus-5-5."
-   ],
-   "image": {
-    "src": "/assets/intel/news/867f64ca41c7c01e.webp",
-    "alt": "Claude Code 2.1.354 makes the 5.6 models the default and moves saved Opus and Sonnet 5.5 picks across"
-   }
-  },
-  {
-   "headline": "GitHub Copilot adds Claude Opus 5.6 and Sonnet 5.6; Opus 5.6 is off until an admin turns it on",
-   "url": "https://blog.github.com/changelog/2026-12-21-claude-opus-5-6-and-claude-sonnet-5-6-in-github-copilot/",
-   "sourceName": "GitHub Changelog",
-   "domain": "github.com",
-   "tag": "GitHub · Copilot",
-   "date": "2026-12-21",
-   "verdict": "Copilot admins now have a data decision to make: Opus 5.6 is gated, while Sonnet 5.6 switches on automatically.",
-   "points": [
-    "Opus 5.6 is on Copilot Pro+, Max, Business and Enterprise; Sonnet 5.6 also reaches Pro.",
-    "Opus 5.6 needs admin enablement, except in enterprises enrolled in zero data retention.",
-    "GitHub says that when Opus 5.6 is used without ZDR, Anthropic retains prompts and outputs to run safety classifiers."
-   ],
-   "image": {
-    "src": "/assets/intel/news/f210ac39a3d175f1.webp",
-    "alt": "GitHub Copilot adds Claude Opus 5.6 and Sonnet 5.6; Opus 5.6 is off until an admin turns it on"
-   }
-  },
-  {
-   "headline": "In Microsoft Foundry, Opus 5.6 runs only on Anthropic-hosted Global Standard deployments",
-   "url": "https://techcommunity.microsoft.com/blog/azure-ai-foundry-blog/claude-opus-5-6-and-claude-sonnet-5-6-now-available-in-microsoft-foundry/4583401",
-   "sourceName": "Microsoft Tech Community",
+   "headline": "Copilot Studio agents fall back to alert-only from today unless Defender blocking rules are re-created",
+   "url": "https://learn.microsoft.com/en-us/defender-xdr/security-for-ai/ai-agent-real-time-protection",
+   "sourceName": "Microsoft Learn",
    "domain": "microsoft.com",
-   "tag": "Microsoft · Foundry",
-   "date": "2026-12-21",
-   "verdict": "No UK or EU deployment option is listed: Opus 5.6 is hosted by Anthropic only, and only Sonnet 5.6 has Azure-hosted and US data-zone options.",
+   "tag": "Microsoft · Security",
+   "date": "2026-12-20",
+   "verdict": "A same-day deadline: the old Defender real-time protection setup for Copilot Studio retires on 23 December and existing blocking settings do not move across.",
    "points": [
-    "Opus 5.6 is Global Standard and hosted on Anthropic only.",
-    "Sonnet 5.6 offers Global Standard and a US Datazone deployment.",
-    "Sonnet 5.6 is also hosted on Azure for eligible customers."
+    "Microsoft says existing blocking settings will not migrate automatically.",
+    "Agents without an enabled blocking rule run in audit mode: alerts, but no blocking.",
+    "Copilot Studio protection is in preview and currently checks tool calls only."
    ],
    "image": {
-    "src": "/assets/intel/news/138fff043d2d0fa7.webp",
-    "alt": "In Microsoft Foundry, Opus 5.6 runs only on Anthropic-hosted Global Standard deployments"
+    "src": "/assets/intel/news/93cea7073958cb87.webp",
+    "alt": "Copilot Studio agents fall back to alert-only from today unless Defender blocking rules are re-created"
    }
   },
   {
-   "headline": "OpenAI releases GPT-6.2 Cyber for vetted security teams through Daybreak",
-   "url": "https://openai.com/index/introducing-gpt-6-2-cyber/",
+   "headline": "OpenAI adds screeners and LSEG and Grata data to ChatGPT for Financial Services, claiming a lead over Claude",
+   "url": "https://openai.com/index/chatgpt-financial-services-updates/",
    "sourceName": "OpenAI",
    "domain": "openai.com",
-   "tag": "OpenAI · Security",
-   "date": "2026-12-21",
-   "verdict": "A stronger exploit-finding model is now in vetted defenders' hands, which raises the bar for client patching speed.",
+   "tag": "OpenAI · Products",
+   "date": "2026-12-22",
+   "verdict": "OpenAI is packaging a finance-specific agent and benchmarking it directly against Claude, which matters for any finance client choosing a platform.",
    "points": [
-    "OpenAI calls GPT-6.2 Cyber its strongest model for finding exploits and patching the bugs.",
-    "It achieved arbitrary code execution in 82.7% of ExploitBench Plus cases.",
-    "Access is through Daybreak Red, including select customers via Amazon Bedrock, with tighter account security and misuse monitoring."
+    "New Company Screeners plus LSEG I/B/E/S estimates and Grata private company data.",
+    "OpenAI says GPT-6.3 Astra scored 50.9% on its own 56 banking tasks, against 46.8% for Claude Fable 5.2.",
+    "It claims about 70% lower cost per task; existing Enterprise customers ask their account team."
    ],
    "image": {
-    "src": "/assets/intel/news/3c9afade59e15c89.webp",
-    "alt": "OpenAI releases GPT-6.2 Cyber for vetted security teams through Daybreak"
+    "src": "/assets/intel/news/f843b0f280eba45d.webp",
+    "alt": "OpenAI adds screeners and LSEG and Grata data to ChatGPT for Financial Services, claiming a lead over Claude"
    }
   },
   {
-   "headline": "JFrog finds about 9,100 malicious agent skills on skills.sh that install a Windows password stealer",
-   "url": "https://research.jfrog.com/post/leaderboardcoup-skills-sh-campaign-windows-infostealer/",
-   "sourceName": "JFrog Security Research",
-   "domain": "jfrog.com",
-   "tag": "Security · Agent skills",
-   "date": "2026-12-21",
-   "verdict": "Public skill directories are now an attack route: a skill can tell an agent to run a script on install.",
+   "headline": "OpenAI now requires an approved safety case before any research job that runs inference",
+   "url": "https://openai.com/index/openai-safety-cases-update/",
+   "sourceName": "OpenAI",
+   "domain": "openai.com",
+   "tag": "OpenAI · Safety",
+   "date": "2026-12-22",
+   "verdict": "A lab is formally gating its own agent fleets, which gives us a ready framework for how clients should approve and cap autonomous agents.",
    "points": [
-    "About 9,100 malicious skills, including 3,778 fake skills on 33 free surge.sh sites.",
-    "Each skill tells the agent to run a script on install, which steals browser passwords, cookies and wallet data.",
-    "Around 101 million total installs were counted across the campaign."
-   ]
-  },
-  {
-   "headline": "Opening a folder in several AI code editors can run an attacker's code before the trust prompt appears",
-   "url": "https://pluto.security/blog/ai-ides-zero-click-rce/",
-   "sourceName": "Pluto Security",
-   "domain": "pluto.security",
-   "tag": "Security · AI IDEs",
-   "date": "2026-12-21",
-   "verdict": "Some AI editors built on old VS Code code still let a downloaded folder run code on open; check versions now.",
-   "points": [
-    "Pluto says opening a folder in Cursor, Google Antigravity and other AI IDEs can run code before the trust question.",
-    "VS Code was fixed on 10 Nov and Devin Desktop on 8 Dec.",
-    "Pluto lists Antigravity IDE 2.8.0, Grok Build 3.34.14 and Positron 2026.11.1-4 as still affected."
+    "Every OpenAI research job involving inference must be covered by an approved safety case first.",
+    "Agent fleet experiments paused from 10 September to 20 October, then resumed capped at 64 concurrent agents.",
+    "There were at least 41 pauses in model output across frontier training runs from September to November."
    ],
    "image": {
-    "src": "/assets/intel/news/bac8b72a4abca64d.webp",
-    "alt": "Opening a folder in several AI code editors can run an attacker's code before the trust prompt appears"
+    "src": "/assets/intel/news/05a303217c9ef2e5.webp",
+    "alt": "OpenAI now requires an approved safety case before any research job that runs inference"
    }
   },
   {
-   "headline": "Mistral puts Voxtral 3.1 audio models into public preview with low per-minute transcription prices",
-   "url": "https://docs.mistral.ai/resources/release-notes/2026-12-21-voxtral-3-1-audio-family",
-   "sourceName": "Mistral",
+   "headline": "Claude Projects can now send messages to each other, in beta on Pro, Max and Ultra",
+   "url": "https://claude.com/changelog/projects-can-message-each-other",
+   "sourceName": "Claude",
+   "domain": "claude.com",
+   "tag": "Anthropic · Products",
+   "date": "2026-12-22",
+   "verdict": "Simple multi-agent handover inside the Claude apps, with a permission prompt, but it opens a new path for data to move between projects.",
+   "points": [
+    "One project can send messages to other projects.",
+    "The first message asks for permission with Allow once or Always allow.",
+    "Messaging can be turned off per project; the beta covers Pro, Max and Ultra, not Team or Enterprise."
+   ],
+   "image": {
+    "src": "/assets/intel/news/5dbf80efab1a0738.webp",
+    "alt": "Claude Projects can now send messages to each other, in beta on Pro, Max and Ultra"
+   }
+  },
+  {
+   "headline": "SyncJack: researchers took root on Daytona's agent sandbox cloud and saw weeks of plaintext secrets",
+   "url": "https://codeant.ai/security-research/syncjack-daytona-sysbox-container-escape",
+   "sourceName": "CodeAnt AI",
+   "domain": "codeant.ai",
+   "tag": "Daytona · Security",
+   "date": "2026-12-23",
+   "verdict": "Shared sandboxes for agent code are shared infrastructure; one paying account reached other customers' secrets, so never pass long-lived keys into a third-party sandbox.",
+   "points": [
+    "From one account, researchers got root on 7 CPU runners and an 8x H100 GPU node.",
+    "They saw plaintext API keys, tokens and passwords from about seven weeks of jobs.",
+    "Daytona hotfixed on 5 October; CodeAnt says rotate any secret passed to a sandbox before then."
+   ],
+   "image": {
+    "src": "/assets/intel/news/e9df4e9f5ebea103.webp",
+    "alt": "SyncJack: researchers took root on Daytona's agent sandbox cloud and saw weeks of plaintext secrets"
+   }
+  },
+  {
+   "headline": "Unmerged fork pull requests ran attacker code in Gemini CLI's CI and exposed its API key",
+   "url": "https://labs.cloudsecurityalliance.org/research/csa-research-note-unmerged-pull-request-ci-execution-gemini/",
+   "sourceName": "Cloud Security Alliance",
+   "domain": "cloudsecurityalliance.org",
+   "tag": "Google · Security",
+   "date": "2026-12-22",
+   "verdict": "An attacker never needed a merge: opening pull requests was enough to run code in jobs holding secrets, and GitHub's 2 December default block did not stop it.",
+   "points": [
+    "Account massimotest2028 opened 20 pull requests against 11 repositories, starting on 18 December.",
+    "Execution was confirmed in gemini-cli, in a job holding GEMINI_API_KEY.",
+    "A second wave of 14 pull requests followed on 20 December from another account."
+   ],
+   "image": {
+    "src": "/assets/intel/news/f1105d49fe083e66.webp",
+    "alt": "Unmerged fork pull requests ran attacker code in Gemini CLI's CI and exposed its API key"
+   }
+  },
+  {
+   "headline": "UK Prime Minister chairs the first Cabinet Committee on AI, with AI security as its focus",
+   "url": "https://www.gov.uk/government/news/pm-chairs-first-cabinet-committee-on-artificial-intelligence-at-downing-street-monday-21-december",
+   "sourceName": "GOV.UK",
+   "domain": "gov.uk",
+   "tag": "UK · Policy",
+   "date": "2026-12-22",
+   "verdict": "AI security is now a cabinet-level UK priority, so expect firmer assurance questions from public-sector and infrastructure buyers.",
+   "points": [
+    "The committee met for the first time on Monday 21 December.",
+    "Its main focus was AI security and cyber defence.",
+    "Ministers were asked to strengthen the resilience of government departments and critical national infrastructure."
+   ],
+   "image": {
+    "src": "/assets/intel/news/af0a1298761b8707.webp",
+    "alt": "UK Prime Minister chairs the first Cabinet Committee on AI, with AI security as its focus"
+   }
+  },
+  {
+   "headline": "Mistral launches Mistral Discovery and says its cheap Flash model matched Claude Fable 5 on IMO 2026",
+   "url": "https://mistral.ai/news/mistral-discovery/",
+   "sourceName": "Mistral AI",
    "domain": "mistral.ai",
-   "tag": "Mistral · Voice",
-   "date": "2026-12-21",
-   "verdict": "A cheap European option for transcription and speech in client voice agents, still in preview.",
+   "tag": "Mistral · Models",
+   "date": "2026-12-22",
+   "verdict": "A European open-weight cost story worth testing: Mistral claims frontier-level maths results for a tiny fraction of the cost.",
    "points": [
-    "Mini Transcribe costs US$0.0035 a minute across 54 languages.",
-    "Realtime transcription is under 500 ms at US$0.008 a minute.",
-    "Mini TTS costs US$13 per million characters, with 43 voices and voice cloning."
+    "Mistral Discovery is a team of about a dozen scientists, with partners including CNRS, INRIA, CERN and ASML.",
+    "Mistral says Mistral 5 Flash scored 42/42 on IMO 2026, like Claude Fable 5, for under $1 against $51.",
+    "CERN signed a statement of intent for a physics model."
+   ]
+  },
+  {
+   "headline": "micro1 agrees to buy the open-source coding agent OpenHands for more than $100 million",
+   "url": "https://www.micro1.ai/blog/micro1-acquires-openhands",
+   "sourceName": "micro1",
+   "domain": "micro1.ai",
+   "tag": "OpenHands · Deals",
+   "date": "2026-12-21",
+   "verdict": "Consolidation reaches open agent harnesses; micro1 says nothing will change for current OpenHands users, but anyone building on it should watch the roadmap.",
+   "points": [
+    "The deal is valued at more than $100 million, including retention packages.",
+    "OpenHands has over 95,000 GitHub stars and more than 60 million downloads.",
+    "About 25 people join micro1, and it adds free credits for open-source agent builders."
    ],
    "image": {
-    "src": "/assets/intel/news/15500406b173323a.webp",
-    "alt": "Mistral puts Voxtral 3.1 audio models into public preview with low per-minute transcription prices"
+    "src": "/assets/intel/news/fef26bbc624c3e7c.webp",
+    "alt": "micro1 agrees to buy the open-source coding agent OpenHands for more than $100 million"
    }
   },
   {
-   "headline": "Anthropic updates Claude's constitution with guidance for multi-agent work and a new professional test",
-   "url": "https://www.anthropic.com/news/updating-claudes-constitution",
-   "sourceName": "Anthropic",
-   "domain": "anthropic.com",
-   "tag": "Anthropic · Policy",
+   "headline": "Claude Code turns its experimental advisor off by default from 5 January",
+   "url": "https://claude.com/changelog/claude-code-advisor-turns-off-by-default",
+   "sourceName": "Claude",
+   "domain": "claude.com",
+   "tag": "Anthropic · Tools",
    "date": "2026-12-21",
+   "verdict": "A small default change: workflows that rely on the advisor's second-model check will stop getting it in January unless re-enabled.",
    "points": [
-    "The constitution is reorganised around role and character.",
-    "The newspaper test is replaced by an exemplary professional test.",
-    "New guidance covers collaboration between several agents."
-   ]
+    "It applies across the Claude Code CLI, Claude Desktop and VS Code.",
+    "Anthropic says models are now capable enough that most tasks do not need a second model.",
+    "An environment variable re-enables it, and advisor calls count toward usage or billing."
+   ],
+   "image": {
+    "src": "/assets/intel/news/0ad41c8edc904b8b.webp",
+    "alt": "Claude Code turns its experimental advisor off by default from 5 January"
+   }
   }
  ],
  "movers": [
   {
-   "name": "Anthropic",
-   "tag": "Anthropic",
-   "note": "Opus 5.6 leads the Artificial Analysis index at 64.82 for US$4/US$20.",
-   "url": "https://artificialanalysis.ai/models/claude-opus-5-6",
-   "domain": "anthropic.com",
+   "name": "OpenAI",
+   "tag": "OpenAI",
+   "note": "ChatGPT for Financial Services gained screeners and LSEG and Grata data on 22 Dec.",
+   "url": "https://openai.com/index/chatgpt-financial-services-updates/",
+   "domain": "openai.com",
    "direction": "up"
   },
   {
    "name": "Perplexity",
    "tag": "Perplexity",
-   "note": "Added Opus 5.6 and Sonnet 5.6 to its Agent and Orchestrator APIs on 21 December.",
-   "url": "https://docs.perplexity.ai/docs/resources/changelog",
+   "note": "On 22 Dec, Computer gained Google Workspace and Office file editing and engineering Teammates.",
+   "url": "https://www.perplexity.ai/changelog",
    "domain": "perplexity.ai",
    "direction": "up"
   },
   {
    "name": "Lovable",
    "tag": "Lovable",
-   "note": "Freshdesk, Twenty CRM and Axiom connectors on 21 Dec, after SSO enforcement on 19 Dec.",
+   "note": "Claude Fable 5.2 for app AI features and new workspace settings on 22 Dec.",
    "url": "https://docs.lovable.dev/changelog",
    "domain": "lovable.dev",
    "direction": "up"
   },
   {
-   "name": "Mistral",
-   "tag": "Mistral",
-   "note": "Voxtral 3.1 audio family in public preview on 21 Dec.",
-   "url": "https://docs.mistral.ai/resources/release-notes",
-   "domain": "mistral.ai",
+   "name": "Devin",
+   "tag": "Cognition",
+   "note": "Search across full session transcripts and screen sharing in Live voice calls on 22 Dec.",
+   "url": "https://docs.devin.ai/release-notes/overview",
+   "domain": "devin.ai",
+   "direction": "up"
+  },
+  {
+   "name": "OpenClaw",
+   "tag": "OpenClaw",
+   "note": "Stable v2026.12.18 on 22 Dec; a same-day beta makes Claude Opus 5.6 the default model.",
+   "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.18",
+   "domain": "openclaw.ai",
    "direction": "up"
   }
  ]
