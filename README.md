@@ -38,6 +38,14 @@ Run `npm run design:detect` and post its summary on the task and in the PR, one 
 (fixed or justified). This is required for every website PR. See
 [docs/design-detector.md](docs/design-detector.md).
 
+## Merges need green CI
+
+`main` is protected (GRE-9911): a pull request merges only when the CI checks `build-test` and
+`Netlify Database migrations and RLS (Postgres 18)` have passed on its last commit. Admins are not
+exempt, and a direct push to `main` is refused unless its commit already passed them. The warn-only
+accessibility job is not required. The daily Insights refresh obeys the same rule: it pushes its
+commit to the `insights-refresh` branch, runs CI there and moves `main` to it only when CI passes.
+
 ## Guarded Netlify uploads
 
 ### Optional portal OneDrive mirror

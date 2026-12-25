@@ -24,7 +24,7 @@ jobs:
     if: github.ref == 'refs/heads/main'
     # The labels as JSON in the repository variable INSIGHTS_RUNNER, else GSAM's PC. Only the PC can reach live GSAM.
     runs-on: ${{ fromJSON(vars.INSIGHTS_RUNNER || '["self-hosted","gsam-pc"]') }}
-    timeout-minutes: 20
+    timeout-minutes: 35
     env:
       GSAM_URL: ${{ vars.GSAM_INTEL_URL || 'http://127.0.0.1:3100' }}
       GSAM_COMPANY: ${{ vars.GSAM_COMPANY_ID || '34dad57e-b5ad-4a72-9400-9eba645c99f6' }}
@@ -60,7 +60,9 @@ jobs:
         run: node next-proof/scripts/intelligence-snapshot.mjs "$RUNNER_TEMP/insights/boards.json" "$RUNNER_TEMP/insights/briefing.json"
       - name: Check it
         run: node --test next-proof/intelligence-public.test.mjs next-proof/landing-insights.test.mjs
-      - name: Commit to main if it changed
+      # main requires green CI on a commit before it can move there, pushes included (GRE-9911). So the commit goes to
+      # the bot's own insights-refresh branch first, CI runs on it there, and main moves to it only when CI passes.
+      - name: Commit to the insights-refresh branch if it changed
         id: commit
         run: |
           set -euo pipefail
@@ -69,16 +71,32 @@ jobs:
           day=$(node -p 'require("./next-proof/data/intelligence-snapshot.json").date')
           git -c user.name='Greatstone Insights' -c user.email='41898282+github-actions[bot]@users.noreply.github.com' \
             commit -q -m "Insights: GSAM's leaderboards and briefing of $day" -m "Automatic daily refresh (.github/workflows/refresh-insights.yml)."
-          git push origin HEAD:main
+          git push --force origin HEAD:refs/heads/insights-refresh
           echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
       # A push made with the built-in token starts no workflows, so CI would never check this commit. A dispatch made
-      # with it does, so start CI on main (now this commit) by hand (GRE-7600).
-      - name: Run CI on the new commit
+      # with it does, so start CI on the branch by hand (GRE-7600) and wait for it.
+      - name: Run CI on the new commit and wait for it
         if: steps.commit.outputs.sha != ''
         env:
           GH_TOKEN: ${{ github.token }}
+          SHA: ${{ steps.commit.outputs.sha }}
         run: |
           set -euo pipefail
-          curl -fsS -X POST -H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json" \
-            "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/actions/workflows/ci.yml/dispatches" -d '{"ref":"main"}'
-          echo "CI started on main for ${{ steps.commit.outputs.sha }}."
+          api="$GITHUB_API_URL/repos/$GITHUB_REPOSITORY"
+          hdr=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
+          curl -fsS -X POST "${hdr[@]}" "$api/actions/workflows/ci.yml/dispatches" -d '{"ref":"insights-refresh"}'
+          echo "CI started on insights-refresh for $SHA."
+          for attempt in $(seq 1 60); do
+            sleep 20
+            run=$(curl -fsS "${hdr[@]}" "$api/actions/workflows/ci.yml/runs?head_sha=$SHA&event=workflow_dispatch&per_page=1" \
+              | node -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>{const r=JSON.parse(s).workflow_runs[0];console.log(r?`${r.status} ${r.conclusion}`:"none")})')
+            echo "CI: $run"
+            case "$run" in
+              "completed success") exit 0 ;;
+              completed*) echo "CI did not pass on $SHA; main is unchanged."; exit 1 ;;
+            esac
+          done
+          echo "CI did not finish in 20 minutes; main is unchanged."; exit 1
+      - name: Move main to the checked commit
+        if: steps.commit.outputs.sha != ''
+        run: git push origin "${{ steps.commit.outputs.sha }}:refs/heads/main"
