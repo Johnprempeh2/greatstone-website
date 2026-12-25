@@ -175,28 +175,28 @@ test('placeholder case studies show, marked, until verified cases exist; showPla
   }
 });
 
-test('story: client logos are one row of dark tiles that flows without end (GRE-5823)', async () => {
+test('story: client logos are one endless row a visitor can scroll and step through (GRE-5823, GRE-9961)', async () => {
   const vite = await createServer({ server: { middlewareMode: true }, appType: 'custom' });
   try {
     const { TwoDoorsStory, publicClientMarks } = await vite.ssrLoadModule('/src/blocks/TwoDoors.jsx');
     const { renderToStaticMarkup } = await import('react-dom/server');
     const dom = new Window();
     dom.document.body.innerHTML = renderToStaticMarkup(React.createElement(TwoDoorsStory, { tide: false }));
-    const marquee = dom.document.querySelector('[data-behaviour="marquee"]');
-    assert.equal(marquee.getAttribute('aria-label'), 'Clients');
-    assert.equal(dom.document.querySelector('.td-public-clients [data-behaviour="carousel"], .td-public-clients[data-behaviour="carousel"]'), null, 'no slides of four any more');
-    const rows = [...marquee.querySelectorAll('[data-marquee-track] > .td-clients-row')];
-    assert.equal(rows.length, 2, 'the marks once, then one copy so the loop has no seam');
-    assert.deepEqual(rows.map((row) => row.querySelectorAll('img').length), [publicClientMarks.length, publicClientMarks.length]);
-    assert.equal(rows[0].hasAttribute('aria-hidden'), false);
-    assert.equal(rows[1].getAttribute('aria-hidden'), 'true', 'a screen reader meets each client once');
-    assert.ok([...rows[0].querySelectorAll('img')].every((img) => img.getAttribute('src').startsWith('/assets/two-doors/clients/light/') && img.getAttribute('alt')));
-    assert.ok([...rows[1].querySelectorAll('img')].every((img) => img.getAttribute('alt') === ''), 'the copy is decorative');
-    assert.equal(marquee.querySelectorAll('li').length, 0, 'no orphan list items (axe listitem)');
-    assert.equal(marquee.querySelectorAll('[data-carousel-dot],[data-carousel-prev],[data-carousel-next]').length, 0, 'no stepping controls: the row flows');
-    assert.equal(marquee.querySelector('[data-carousel-pause]').getAttribute('aria-pressed'), 'false');
-    assert.equal(marquee.querySelector('.td-clients-viewport').getAttribute('tabindex'), '0', 'focus holds the row for keyboard visitors');
-    assert.equal(dom.document.querySelector('.td-clients-slide'), null, 'the old slides are gone');
+    const row = dom.document.querySelector('.td-public-clients');
+    assert.equal(row.getAttribute('data-behaviour'), 'carousel', 'the site carousel: scroll-snap, swipe, wheel, prev/next');
+    assert.equal(row.getAttribute('aria-label'), 'Clients');
+    assert.equal(dom.document.querySelector('[data-behaviour="marquee"]'), null, 'no CSS ticker that cannot be scrolled');
+    assert.ok(Number(row.getAttribute('data-autoplay')) >= 3000, 'it still moves on by itself');
+    assert.equal(row.getAttribute('data-carousel-copies'), String(publicClientMarks.length), 'enough copies to fill a wide screen at either end');
+    const track = row.querySelector('[data-carousel-track]');
+    assert.equal(track.getAttribute('tabindex'), '0', 'keyboard visitors can focus and scroll it');
+    const marks = [...track.children];
+    assert.equal(marks.length, publicClientMarks.length, 'each client once; the script adds the inert copies');
+    assert.ok(marks.every((mark) => mark.querySelector('img').getAttribute('src').startsWith('/assets/two-doors/clients/light/') && mark.querySelector('img').getAttribute('alt')));
+    assert.equal(row.querySelectorAll('li').length, 0, 'no orphan list items (axe listitem)');
+    assert.ok(row.querySelector('[data-carousel-prev]') && row.querySelector('[data-carousel-next]'), 'prev and next');
+    assert.equal(row.querySelector('[data-carousel-pause]').getAttribute('aria-pressed'), 'false');
+    assert.equal(dom.document.querySelector('.td-clients-slide'), null, 'the old slides of four are gone');
   } finally {
     await vite.close();
   }
