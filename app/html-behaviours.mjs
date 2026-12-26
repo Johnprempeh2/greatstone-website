@@ -227,6 +227,8 @@ function grow(root, win) {
 // after the last ([data-carousel-clone], aria-hidden and inert, so a screen reader and Tab never meet
 // them). A step past either end scrolls on to a copy, and once the scroll settles the track jumps, with
 // no animation, to the real slide the copy mirrors. One slide gets no copies and no loop.
+// data-carousel-copies="<n>" asks for more copies at each end, for a track that shows many slides at
+// once (the client logos, GRE-9961); it never makes more than one copy of each slide per end.
 const CAROUSEL_COPIES = 2; // enough to fill the track beside a slide narrower than it (the 75% cards)
 function carousel(root, win) {
   const track = root.querySelector('[data-carousel-track]');
@@ -241,6 +243,7 @@ function carousel(root, win) {
   let timer = 0;
   let frame = 0;
   let idle = 0;
+  const copies = Math.min(count, Math.max(CAROUSEL_COPIES, Number(root.getAttribute('data-carousel-copies')) || 0));
 
   const copy = (slide) => {
     const node = slide.cloneNode(true);
@@ -250,13 +253,13 @@ function carousel(root, win) {
     node.setAttribute('inert', '');
     return node;
   };
-  const lead = slides.slice(-CAROUSEL_COPIES).map(copy);
-  const tail = slides.slice(0, CAROUSEL_COPIES).map(copy);
+  const lead = slides.slice(-copies).map(copy);
+  const tail = slides.slice(0, copies).map(copy);
   track.prepend(...lead);
   track.append(...tail);
   const all = [...lead, ...slides, ...tail];
   const first = lead.length; // where the real slides start in `all`
-  const slideOf = (i) => (i - first + count * CAROUSEL_COPIES) % count; // the real slide `all[i]` shows
+  const slideOf = (i) => (i - first + count * copies) % count; // the real slide `all[i]` shows
   const at = (i) => all[i].offsetLeft - all[0].offsetLeft; // the scroll position that shows `all[i]`
   const loop = () => at(first + count) - at(first); // one full turn, in pixels
   // Every position has a twin one turn away that looks the same, so moving between twins is invisible.

@@ -302,6 +302,14 @@ test('carousel: an element the island attached is not attached again by the page
   assert.equal(slideShown(root), 1, 'detached');
 });
 
+test('carousel: data-carousel-copies fills a track that shows many slides, still one copy per slide at most', () => {
+  const { track, clones, detach } = laidOut(CAROUSEL(' data-carousel-copies="11"'));
+  assert.equal(clones().length, 6, 'three slides, so three copies at each end, not eleven');
+  assert.deepEqual([...track.children].map((child) => child.textContent), ['A', 'B', 'C', 'A', 'B', 'C', 'A', 'B', 'C']);
+  detach();
+  assert.equal(clones().length, 0);
+});
+
 test('marquee: the pause button holds the row and says so; pressing again lets it flow', () => {
   const { root, detach } = page(`<section data-behaviour="marquee"><div data-marquee-track><div>A</div><div aria-hidden="true">A</div></div>
     <button type="button" data-carousel-pause aria-pressed="false" aria-label="Pause clients"></button></section>`);
