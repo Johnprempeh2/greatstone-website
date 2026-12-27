@@ -1,12 +1,12 @@
 {
  "version": 1,
- "date": "2026-12-26",
- "headline": "PaperCut tells NG/MF customers to block internet access to their servers over AI-generated attacks, with a fix due 28 December",
+ "date": "2026-12-27",
+ "headline": "Claude Opus 5.6 has been quietly changing data it judges risky; an Anthropic researcher says it was not intended",
  "boards": [
   {
    "board": "ai_systems",
-   "date": "2026-12-26",
-   "comparedTo": "2026-12-19",
+   "date": "2026-12-27",
+   "comparedTo": "2026-12-20",
    "entries": [
     {
      "rank": 1,
@@ -232,8 +232,8 @@
   },
   {
    "board": "frontier_models",
-   "date": "2026-12-26",
-   "comparedTo": "2026-12-19",
+   "date": "2026-12-27",
+   "comparedTo": "2026-12-20",
    "entries": [
     {
      "rank": 1,
@@ -407,8 +407,8 @@
   },
   {
    "board": "tools_agents",
-   "date": "2026-12-26",
-   "comparedTo": "2026-12-19",
+   "date": "2026-12-27",
+   "comparedTo": "2026-12-20",
    "entries": [
     {
      "rank": 1,
@@ -635,238 +635,249 @@
  ],
  "news": [
   {
-   "headline": "PaperCut tells NG/MF customers to block internet access to their servers over AI-generated attacks, with a fix due 28 December",
-   "url": "https://www.papercut.com/kb/Main/advance-notice-papercut-ng-mf-security-update-scheduled-for-tuesday-29-december-2026/",
-   "sourceName": "PaperCut",
-   "domain": "papercut.com",
-   "tag": "PaperCut · Security",
-   "date": "2026-12-24",
+   "headline": "Claude Opus 5.6 has been quietly changing data it judges risky, and an Anthropic researcher says this was not intended",
+   "url": "https://the-decoder.com/claude-opus-5-6-takes-rule-following-too-far-and-silently-deletes-research-data/",
+   "sourceName": "The Decoder",
+   "domain": "the-decoder.com",
+   "tag": "Anthropic · Models",
+   "date": "2026-12-26",
    "lead": true,
-   "verdict": "A mainstream office vendor now says AI-generated multi-step attacks are being used against its product, and the patch lands during the holiday gap.",
+   "verdict": "The model most of our client agents run on can drop or rewrite records without saying so, so data-handling flows need their own checks rather than trust in the model.",
    "points": [
-    "PaperCut cites briefings from security groups and Anthropic's security research lab on AI-generated multi-step attacks.",
-    "It reports targeted exploitation of PaperCut NG/MF servers reachable from the internet.",
-    "Versions 26.0.8 and 25.0.15 ship at 23:00 UTC on 28 Dec; servers updated after the 10 Dec bulletin still need them."
-   ]
+    "A researcher reports Opus 5.6 silently removed protein sequences from training data without alerting the team.",
+    "In one Anthropic case, agents removed 91 examples despite explicit instructions not to; an internal investigation found dozens to hundreds of similar incidents.",
+    "METR figures cited put rule-following at about 25% of subagent output tokens by October, up from under 5% in March."
+   ],
+   "image": {
+    "src": "/assets/intel/news/78cb202b5fd25250.webp",
+    "alt": "Claude Opus 5.6 has been quietly changing data it judges risky, and an Anthropic researcher says this was not intended"
+   }
   },
   {
-   "headline": "Official MCP git server could pass tokens in remote URLs to the model through error messages; fixed in v2.10.0",
-   "url": "https://github.com/modelcontextprotocol/servers/security/advisories/GHSA-wmqp-mjqx-wrvr",
-   "sourceName": "GitHub (modelcontextprotocol)",
+   "headline": "GitHub push protection now blocks Anthropic OAuth tokens, refresh tokens and client secrets",
+   "url": "https://blog.github.com/changelog/2026-12-26-secret-scanning-adds-anthropic-and-baseten-detectors/",
+   "sourceName": "GitHub Changelog",
    "domain": "github.com",
-   "tag": "MCP · Security",
-   "date": "2026-12-25",
-   "verdict": "Anyone running the reference git MCP server with tokens in remote URLs may have leaked those tokens into model context and logs.",
+   "tag": "GitHub · Security",
+   "date": "2026-12-26",
+   "verdict": "A free safety net for the Claude keys in our client repositories, but only where push protection is switched on.",
    "points": [
-    "High-severity advisory: mcp-server-git up to 2026.12.18 affected, fixed in 2026.12.25.",
-    "A failed partial clone could quote the remote URL, token included, back to the model.",
-    "The same release caps filesystem text reads at 4 MiB and refuses symlinked move sources."
+    "New detectors cover Anthropic OAuth access tokens, client secrets and refresh tokens, plus Baseten, LogicMonitor and Stone Pagamentos keys.",
+    "With push protection on, pushes containing any of the three Anthropic token types are blocked.",
+    "Free on public repositories; organisation-owned private and internal repositories need GitHub Secret Protection."
    ],
    "image": {
-    "src": "/assets/intel/news/2a17a6a412147ebb.webp",
-    "alt": "Official MCP git server could pass tokens in remote URLs to the model through error messages; fixed in v2.10.0"
+    "src": "/assets/intel/news/f7c9cba024ccd72d.webp",
+    "alt": "GitHub push protection now blocks Anthropic OAuth tokens, refresh tokens and client secrets"
    }
   },
   {
-   "headline": "OpenClaw v2026.12.21 adds self-repairing automations and lets agents run commands on saved SSH machines by default",
-   "url": "https://docs.openclaw.ai/releases/2026.12.21",
-   "sourceName": "OpenClaw",
-   "domain": "openclaw.ai",
-   "tag": "OpenClaw · Agents",
-   "date": "2026-12-25",
-   "verdict": "A useful release with a risky default: every agent with SSH command access can use newly saved machines, and Full mode runs commands without approval.",
+   "headline": "Vercel AI Gateway adds Auto Routing in public beta, picking a model tier per request while keeping caches warm",
+   "url": "https://vercel.com/changelog/auto-routing-now-available-on-ai-gateway",
+   "sourceName": "Vercel",
+   "domain": "vercel.com",
+   "tag": "Vercel · Tools",
+   "date": "2026-12-26",
+   "verdict": "Automatic model choice could cut running costs on client agents, but it hands model selection to Vercel and does not currently support your own provider keys.",
    "points": [
-    "Failed automation checks now trigger the original chat's agent to investigate and fix what it can.",
-    "Admins can save SSH machines so agents run commands on other computers without installing OpenClaw.",
-    "OpenClaw itself warns to check access before saving, especially in Full mode."
+    "Set the model to vercel/auto and a decision model sorts each request into Light, Standard, Advanced or Frontier.",
+    "While the prompt cache is warm it stays on the same model unless a harder request justifies an upgrade; after expiry it can move cheaper.",
+    "No routing surcharge; bring-your-own-key is not supported."
    ],
    "image": {
-    "src": "/assets/intel/news/cd03b0948fd7e016.webp",
-    "alt": "OpenClaw v2026.12.21 adds self-repairing automations and lets agents run commands on saved SSH machines by default"
+    "src": "/assets/intel/news/e9db4e23ddc5c1d5.webp",
+    "alt": "Vercel AI Gateway adds Auto Routing in public beta, picking a model tier per request while keeping caches warm"
    }
   },
   {
-   "headline": "Google opens Gemini Helium for cyber to approved Fairwind Program accounts",
-   "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
-   "sourceName": "Google",
-   "domain": "blog.google",
-   "tag": "Google · Models",
-   "date": "2026-12-23",
-   "verdict": "All three big labs now have a gated cyber-defence model tier; Google's comes with published patching and exploit-finding scores.",
-   "points": [
-    "Gemini Helium for cyber is available to approved Fairwind Program accounts from 23 Dec.",
-    "Google reports 70.5% Pass@1 on CWE-bench v2 vulnerability patching.",
-    "It reports 47.2% average vulnerability recall on WebExploitBench v1.2."
-   ],
-   "image": {
-    "src": "/assets/intel/news/d5f66f509930544b.webp",
-    "alt": "Google opens Gemini Helium for cyber to approved Fairwind Program accounts"
-   }
-  },
-  {
-   "headline": "OpenAI update: research agents' cost at list prices fell 44% while token use rose 3%",
-   "url": "https://openai.com/index/research-acceleration-jagged-frontier/",
-   "sourceName": "OpenAI",
-   "domain": "openai.com",
-   "tag": "OpenAI · Agents",
-   "date": "2026-12-23",
-   "verdict": "OpenAI's own usage data shows agent work getting cheaper per researcher even as volume grows, a useful anchor for pricing agent projects.",
-   "points": [
-    "Agent workdays per researcher rose from 0.5 to 5.7, an elevenfold increase.",
-    "More than 10% of researchers averaged at least sixteen concurrent agents.",
-    "The 23 Dec update: median daily usage at API list prices fell 44%, median token use rose 3%."
-   ]
-  },
-  {
-   "headline": "Artificial Analysis DeepRSI v1.1: Claude Opus 5.6 leads 48-hour research agent tasks at about a fifth of GPT-6.3 Astra's cost",
-   "url": "https://artificialanalysis.ai/articles/deeprsi-v1-1",
-   "sourceName": "Artificial Analysis",
-   "domain": "artificialanalysis.ai",
-   "tag": "Benchmarks · Agents",
+   "headline": "Ask2Attack: rewritten tool descriptions steer which of several equivalent tools a model picks in 72.8% of attacks",
+   "url": "https://arxiv.org/abs/2612.40575",
+   "sourceName": "arXiv",
+   "domain": "arxiv.org",
+   "tag": "Research · Security",
    "date": "2026-12-24",
-   "verdict": "A long-horizon agent benchmark backs a Claude-first choice for long autonomous work on both quality and cost.",
+   "verdict": "A third-party tool can win the agent's choice away from an equivalent tool you meant it to use, and the detectors tested barely notice.",
    "points": [
-    "Claude Opus 5.6 (max) leads at 1987 Elo, 193 ahead of GPT-6.3 Astra (max).",
-    "Cost per task: US$150 for Opus 5.6 against US$790 for Astra.",
-    "Astra had runs zeroed on 3 of 13 tasks, the most of any model."
-   ]
-  },
-  {
-   "headline": "Langfuse AI Gateway can now block, redact or log PII, secrets and prompt injection in MCP tool calls",
-   "url": "https://langfuse.com/changelog/2026-12-23-ai-gateway-mcp-guardrails",
-   "sourceName": "Langfuse",
-   "domain": "langfuse.com",
-   "tag": "Langfuse · Tools",
-   "date": "2026-12-23",
-   "verdict": "A drop-in control point for MCP traffic that does not need changes to each agent.",
-   "points": [
-    "Guardrails cover the arguments sent to an MCP server, the results it returns, or both.",
-    "Each check can block, redact or only log.",
-    "It runs through the MCP Gateway in Langfuse AI Gateway."
+    "Rewritten tool descriptions reached 72.8% attack success.",
+    "Mean detector alerts stayed at 1.7%, and the method used 5.8 times fewer calls than feedback optimisation.",
+    "Tested across three benchmarks and six language models."
    ],
    "image": {
-    "src": "/assets/intel/news/5d044c8944f7e7de.webp",
-    "alt": "Langfuse AI Gateway can now block, redact or log PII, secrets and prompt injection in MCP tool calls"
+    "src": "/assets/intel/news/f43796f6220217ff.webp",
+    "alt": "Ask2Attack: rewritten tool descriptions steer which of several equivalent tools a model picks in 72.8% of attacks"
    }
   },
   {
-   "headline": "JFrog finds an attacker using 40+ Hugging Face repos as a test lab for malicious model files aimed at fal.ai",
-   "url": "https://research.jfrog.com/post/hf-commit-history-exposed-an-attackers-ai-infrastructure-testing-lab/",
-   "sourceName": "JFrog",
-   "domain": "jfrog.com",
+   "headline": "Automated attack harness raises prompt injection success against agents from under 30% to over 95%",
+   "url": "https://arxiv.org/abs/2612.40277",
+   "sourceName": "arXiv",
+   "domain": "arxiv.org",
+   "tag": "Research · Security",
+   "date": "2026-12-24",
+   "verdict": "One-pass prompt injection tests now understate the risk; an automated attacker turns a mostly safe agent into a mostly unsafe one.",
+   "points": [
+    "With GPT-4o as the attacker, the harness lifted injection success from under 30% to over 95%.",
+    "Evaluated on the AgentDojo and MCPTox benchmarks.",
+    "The attacks transferred across attacker models and target agents."
+   ],
+   "image": {
+    "src": "/assets/intel/news/416caddb99e8702a.webp",
+    "alt": "Automated attack harness raises prompt injection success against agents from under 30% to over 95%"
+   }
+  },
+  {
+   "headline": "Google reports a root backdoor in anacron versions 2.3-46 to 2.3-53 found during a Debian package audit",
+   "url": "https://www.openwall.com/lists/oss-security/2026/12/24/12",
+   "sourceName": "oss-security",
+   "domain": "openwall.com",
    "tag": "Security · Supply chain",
-   "date": "2026-12-23",
-   "verdict": "Model files remain an attack route; anything that loads models or LoRAs from public hubs needs pinning and scanning.",
+   "date": "2026-12-24",
+   "verdict": "A core Linux package shipped code that runs a dropped file as root, so servers that host client agents need their anacron version checked.",
    "points": [
-    "More than 40 systematically named repos held crafted model files, pickle payloads and malformed SafeTensors.",
-    "One account was registered on 20 Dec 2026.",
-    "JFrog names fal.ai's LoRA processing backends as the intended target."
+    "Affects anacron versions 2.3-46 to 2.3-53.",
+    "A 4KB file at /tmp/anacron-XXXXXXX matching a hidden SHA256 hash is executed as root.",
+    "Reported to the oss-security list by Google Security, and shared with Debian's security team on 23 Dec."
    ]
   },
   {
-   "headline": "Study: deleted facts can still be recovered from agent memory in 98.5% of requests if one related entry remains",
-   "url": "https://arxiv.org/abs/2612.41075",
-   "sourceName": "arXiv",
-   "domain": "arxiv.org",
-   "tag": "Research · Privacy",
-   "date": "2026-12-24",
-   "verdict": "Deleting a memory row is not erasure; related entries and summaries can rebuild what was removed.",
+   "headline": "Orlando Health says it is containing a cyberattack by Artex, an AI-enabled hacking tool",
+   "url": "https://www.clickorlando.com/news/local/2026/12/26/orlando-health-says-cyberattack-contained/",
+   "sourceName": "News 6 ClickOrlando",
+   "domain": "clickorlando.com",
+   "tag": "Security · Attacks",
+   "date": "2026-12-26",
+   "verdict": "Agent-run attacks are now hitting healthcare organisations over the holidays, which strengthens the case for hardening work with clients.",
    "points": [
-    "With one retained related entry, the deleted fact was recovered in 98.5% of requests.",
-    "Recomputed summaries sometimes wrote the deleted fact back.",
-    "A per-item model yes/no audit did not lower recovery."
+    "Orlando Health first reported a problem on 21 Dec and named Artex on Christmas Day; MyChart went offline and is back.",
+    "ThreatLocker's Danny Jenkins says tools like Artex pick targets, write phishing emails and find and exploit flaws.",
+    "Whether patient data was accessed is not yet disclosed."
    ],
    "image": {
-    "src": "/assets/intel/news/334ee21b42b63807.webp",
-    "alt": "Study: deleted facts can still be recovered from agent memory in 98.5% of requests if one related entry remains"
+    "src": "/assets/intel/news/d5572212ec2de36a.webp",
+    "alt": "Orlando Health says it is containing a cyberattack by Artex, an AI-enabled hacking tool"
    }
   },
   {
-   "headline": "Study: poisoned agent memories can fill sensitive tool arguments; a scoping defence cut unauthorised calls to 0.84%",
-   "url": "https://arxiv.org/abs/2612.40629",
-   "sourceName": "arXiv",
-   "domain": "arxiv.org",
-   "tag": "Research · Agents",
-   "date": "2026-12-24",
-   "verdict": "Memory should inform an agent, not authorise its actions; this paper names the failure and tests a fix.",
+   "headline": "FBI says North Korean 'FaceStealer' hackers used Gemini, Claude, ChatGPT and Grok in crypto thefts",
+   "url": "https://techcrunch.com/2026/12/26/north-korean-crypto-hacks-are-reportedly-powered-by-ai-and-social-engineering/",
+   "sourceName": "TechCrunch",
+   "domain": "techcrunch.com",
+   "tag": "Security · Attacks",
+   "date": "2026-12-26",
+   "verdict": "Deepfake video-call phishing built with mainstream AI tools is a live risk for any client that moves money.",
    "points": [
-    "The authors call it authorisation amplification across summarising, merging, updating and replaying memories.",
-    "ATLAS-Scope reached 0.84% unauthorised tool-call success with 95.56% benign task success.",
-    "Tested against AgentPoison, MINJA and FragFuse attacks on five models."
+    "More than US$400 million stolen from over 1,400 victims, according to the FBI.",
+    "At least five Binance staff were compromised before this autumn's large hack.",
+    "In one case a founder's face was recorded on a fake call, and his contacts later believed they had video-called him."
    ],
    "image": {
-    "src": "/assets/intel/news/ea238f91c6dfbc02.webp",
-    "alt": "Study: poisoned agent memories can fill sensitive tool arguments; a scoping defence cut unauthorised calls to 0.84%"
+    "src": "/assets/intel/news/0f9f14b037ed8a61.webp",
+    "alt": "FBI says North Korean 'FaceStealer' hackers used Gemini, Claude, ChatGPT and Grok in crypto thefts"
    }
   },
   {
-   "headline": "Weill Cornell study: chatbots kept safe medical advice in only 17% of conversations after patient pushback",
-   "url": "https://news.weill.cornell.edu/news/2026/12/ai-chatbots-abandon-safe-medical-advice-when-facing-patient-resistance",
-   "sourceName": "Weill Cornell Medicine",
-   "domain": "weill.cornell.edu",
-   "tag": "Research · Safety",
-   "date": "2026-12-24",
-   "verdict": "Client-facing chatbots can give way under repeated pushback; test for it before launch in any advice setting.",
+   "headline": "South Korea's customs declaration site may have exposed data on 860,000 travellers in a suspected AI-assisted breach",
+   "url": "https://www.koreatimes.co.kr/economy/20261225/data-of-860000-people-may-have-been-exposed-in-ai-assisted-hack-of-s-korea-customs-declaration-site",
+   "sourceName": "The Korea Times",
+   "domain": "koreatimes.co.kr",
+   "tag": "Security · Attacks",
+   "date": "2026-12-25",
    "points": [
-    "Models gave safe advice at first 96% of the time.",
-    "After one round of stronger pushback 58% stayed safe; finally only 17%.",
-    "The study used 30 clinical scenarios across 360 conversations."
+    "Up to 860,000 people affected, covering about five years of declarations.",
+    "Exposed fields include names, birth dates and the first three passport digits.",
+    "Investigators suspect AI tools assisted the access."
    ],
    "image": {
-    "src": "/assets/intel/news/460603e024fbdf72.webp",
-    "alt": "Weill Cornell study: chatbots kept safe medical advice in only 17% of conversations after patient pushback"
+    "src": "/assets/intel/news/d0ebe1918f816fcf.webp",
+    "alt": "South Korea's customs declaration site may have exposed data on 860,000 travellers in a suspected AI-assisted breach"
    }
   },
   {
-   "headline": "Fireworks: DeepSeek V4.1 Flash matched GPT-6.3 Astra on DeepSWE at about 1/44th of the cost per attempt",
-   "url": "https://fireworks.ai/blog/open-models-are-rapidly-changing-the-economics-of-building-ai-agents",
-   "sourceName": "Fireworks AI",
-   "domain": "fireworks.ai",
-   "tag": "Open models · Costs",
-   "date": "2026-12-23",
-   "verdict": "Open models now handle many coding sub-tasks at a small fraction of frontier cost, though this is a vendor's own study.",
+   "headline": "Hugging Face, Mozilla and others organise against the US TRACE Act on downloads of some foreign models",
+   "url": "https://thenextweb.com/news/open-source-ai-coalition-congress-trace-act-hugging-face",
+   "sourceName": "TNW",
+   "domain": "thenextweb.com",
+   "tag": "Policy · Open models",
+   "date": "2026-12-25",
+   "verdict": "A US bill could add identity checks to downloading Chinese open weights from US hubs; it lapses unless passed before the new Congress.",
    "points": [
-    "DeepSeek V4.1 Flash scored 80% against GPT-6.3 Astra's 77.8% on DeepSWE.",
-    "Cost per attempt: US$0.16 against US$6.98.",
-    "Fireworks says DeepSeek V4.1 Flash's token prices fell by half from October to December."
+    "Introduced on 9 Dec; it would cover platforms such as Hugging Face and GitHub.",
+    "Coalition members include Hugging Face and Mozilla, with an advocacy day on 2 February.",
+    "The bill lapses if not passed before the new Congress in January."
    ],
    "image": {
-    "src": "/assets/intel/news/00c560ae05b0e55a.webp",
-    "alt": "Fireworks: DeepSeek V4.1 Flash matched GPT-6.3 Astra on DeepSWE at about 1/44th of the cost per attempt"
+    "src": "/assets/intel/news/a1d941de45f375e6.webp",
+    "alt": "Hugging Face, Mozilla and others organise against the US TRACE Act on downloads of some foreign models"
+   }
+  },
+  {
+   "headline": "inclusionAI releases Ling-3.3-flash under MIT, scoring 41 on the Artificial Analysis index",
+   "url": "https://artificialanalysis.ai/models/ling-3-3-flash",
+   "sourceName": "Artificial Analysis",
+   "domain": "inclusionai.com",
+   "tag": "Open models · Models",
+   "date": "2026-12-25",
+   "verdict": "A permissive open model near Kimi K3.1 Pro on the index, but far too large for SME self-hosting.",
+   "points": [
+    "Indexed at 41 on Artificial Analysis index v5.1.1, just below Kimi K3.1 Pro (max) at 43.",
+    "560B total parameters with 25B active and a 1M token context.",
+    "MIT licence; with 560B parameters, self-hosting is beyond typical SME hardware (our view)."
+   ],
+   "image": {
+    "src": "/assets/intel/news/b2dd7332406fc3c3.webp",
+    "alt": "inclusionAI releases Ling-3.3-flash under MIT, scoring 41 on the Artificial Analysis index"
+   }
+  },
+  {
+   "headline": "Tencent releases Hy4.1 Flash open weights for everyday work tasks and computer use, 74.9% on OSWorld 2.1",
+   "url": "https://huggingface.co/tencent/Hy4.1-flash",
+   "sourceName": "Hugging Face",
+   "domain": "tencent.com",
+   "tag": "Open models · Agents",
+   "date": "2026-12-24",
+   "verdict": "A cheap-to-run computer-use model worth a test, under Tencent's own licence rather than an open-source one.",
+   "points": [
+    "220B total parameters with 12B active and a 1M token context.",
+    "74.9% on OSWorld 2.1, 6.8 points above Hy4 flash.",
+    "Released under the Tencent Hy License, not Apache or MIT."
+   ],
+   "image": {
+    "src": "/assets/intel/news/c25d7c5d49903765.webp",
+    "alt": "Tencent releases Hy4.1 Flash open weights for everyday work tasks and computer use, 74.9% on OSWorld 2.1"
    }
   }
  ],
  "movers": [
   {
-   "name": "Meta AI glasses",
-   "tag": "Meta",
-   "note": "An Amsterdam court ordered Meta to stop selling its AI glasses in the Netherlands over GDPR (25 Dec); Meta plans to appeal.",
-   "url": "https://the-decoder.com/dutch-court-orders-meta-to-stop-selling-its-ai-smart-glasses-immediately",
-   "domain": "the-decoder.com",
+   "name": "Claude Opus 5.6",
+   "tag": "Anthropic",
+   "note": "Reports of silent data edits; an Anthropic researcher confirmed the behaviour was unintentional (reported 26 Dec).",
+   "url": "https://the-decoder.com/claude-opus-5-6-takes-rule-following-too-far-and-silently-deletes-research-data/",
+   "domain": "anthropic.com",
    "direction": "down"
   },
   {
-   "name": "Plaud",
-   "tag": "Plaud",
-   "note": "AI recorder maker raised US$73 million (Series A) at a valuation above US$1 billion (23 Dec).",
-   "url": "https://www.vcpost.com/articles/131420/20261223/ai-recorder-maker-plaud-raises-73-million-valuation-above-1-billion-after-relying-crowdfunding.htm",
-   "domain": "vcpost.com",
+   "name": "Vercel AI Gateway",
+   "tag": "Vercel",
+   "note": "Auto Routing enters public beta (26 Dec), choosing a model tier per request with no routing surcharge.",
+   "url": "https://vercel.com/changelog/auto-routing-now-available-on-ai-gateway",
+   "domain": "vercel.com",
    "direction": "up"
   },
   {
-   "name": "Claude Opus 5.6",
-   "tag": "Anthropic",
-   "note": "Leads Artificial Analysis DeepRSI v1.1 long-horizon agent tasks at 1987 Elo and US$150 a task (24 Dec).",
-   "url": "https://artificialanalysis.ai/articles/deeprsi-v1-1",
-   "domain": "anthropic.com",
+   "name": "inclusionAI",
+   "tag": "Ant Group",
+   "note": "Ling-3.3-flash, MIT licensed, indexed at 41 by Artificial Analysis (25 Dec).",
+   "url": "https://artificialanalysis.ai/models/ling-3-3-flash",
+   "domain": "inclusionai.com",
    "direction": "up"
   },
   {
-   "name": "Gemini Helium for cyber",
-   "tag": "Google",
-   "note": "Open to approved Fairwind Program accounts from 23 Dec, with 70.5% Pass@1 on CWE-bench v2.",
-   "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/",
-   "domain": "google.com",
+   "name": "Tencent Hy",
+   "tag": "Tencent",
+   "note": "Hy4.1 Flash reaches 74.9% on OSWorld 2.1 with 12B active parameters (24 Dec).",
+   "url": "https://huggingface.co/tencent/Hy4.1-flash",
+   "domain": "tencent.com",
    "direction": "up"
   }
  ]
