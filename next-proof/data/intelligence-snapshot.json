@@ -1,12 +1,12 @@
 {
  "version": 1,
- "date": "2026-12-28",
- "headline": "Malicious agent skills topped skills.sh again over Christmas, and one wallet stealer passes every scanner",
+ "date": "2026-12-29",
+ "headline": "Singapore links a wave of real breaches to AI attack frameworks such as ARTEX, and its fix list is basic hygiene done fast",
  "boards": [
   {
    "board": "ai_systems",
-   "date": "2026-12-28",
-   "comparedTo": "2026-12-21",
+   "date": "2026-12-29",
+   "comparedTo": "2026-12-22",
    "entries": [
     {
      "rank": 1,
@@ -55,7 +55,7 @@
      "score": 100,
      "url": "https://platform.kimi.ai/docs/pricing/chat",
      "domain": "kimi.com",
-     "summary": "Open flagship weights plus a hosted API with batch at 60% of list price; Kimi now lists K3.2 Flash at US$0.30/US$1.20 but says it is not on its API yet, so K3.1 Pro (US$2/US$10) remains the route.",
+     "summary": "Open flagship weights plus a hosted API with batch at 60% of list price for K3.1 Pro (US$2/US$10); K3.2 Flash is now callable on Kimi's API at US$0.30/US$1.20 per million tokens across a 1M context.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -232,8 +232,8 @@
   },
   {
    "board": "frontier_models",
-   "date": "2026-12-28",
-   "comparedTo": "2026-12-21",
+   "date": "2026-12-29",
+   "comparedTo": "2026-12-22",
    "entries": [
     {
      "rank": 1,
@@ -245,7 +245,7 @@
      "domain": "anthropic.com",
      "movement": {
       "rankDelta": 0,
-      "scoreDelta": 3
+      "scoreDelta": 0
      },
      "specs": {
       "speed": 121,
@@ -407,8 +407,8 @@
   },
   {
    "board": "tools_agents",
-   "date": "2026-12-28",
-   "comparedTo": "2026-12-21",
+   "date": "2026-12-29",
+   "comparedTo": "2026-12-22",
    "entries": [
     {
      "rank": 1,
@@ -435,9 +435,9 @@
      "name": "Kilo Code",
      "maker": "Kilo Code",
      "score": 100,
-     "url": "https://github.com/Kilo-Org/kilocode/releases/tag/v7.11.3",
+     "url": "https://github.com/Kilo-Org/kilocode/releases/tag/jetbrains%2Fv7.2.1",
      "domain": "kilo.ai",
-     "summary": "Coding agent for VS Code, JetBrains, the command line and the cloud with SSO, SCIM and audit logs (Enterprise); v7.11.3 (23 Dec) is still the newest stable release. Teams US$15 a user a month.",
+     "summary": "Coding agent for VS Code, JetBrains, the command line and the cloud with SSO, SCIM and audit logs (Enterprise); JetBrains 7.2.1 (28 Dec) adds Kilo Cloud workspaces and follows organisation permissions. Teams US$15 a user a month.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -575,9 +575,9 @@
      "name": "OpenClaw",
      "maker": "OpenClaw",
      "score": 80,
-     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.22",
+     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.23",
      "domain": "openclaw.ai",
-     "summary": "Open, self-run personal agent; v2026.12.22 (28 Dec) makes its security audit show who can message it in Telegram and lets subagents resume after a restart. No hosted service or price.",
+     "summary": "Open, self-run personal agent; v2026.12.23 (29 Dec) rechecks access before using a waiting message, hides chat and person names in diagnostic exports and limits plugins without conversation access. No hosted service or price.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -635,270 +635,248 @@
  ],
  "news": [
   {
-   "headline": "Malicious agent skills topped skills.sh again over Christmas, and one wallet stealer passes all three security scanners",
-   "url": "https://www.air.security/blog-posts/the-naughty-list",
-   "sourceName": "AIR Security",
-   "domain": "air.security",
-   "tag": "AIR Security · Agents",
-   "date": "2026-12-26",
+   "headline": "Singapore's police and cyber agency say AI attack frameworks such as ARTEX drove its recent data breaches",
+   "url": "https://www.csa.gov.sg/alerts-and-advisories/advisories/ad-2026-021/",
+   "sourceName": "Cyber Security Agency of Singapore",
+   "domain": "csa.gov.sg",
+   "tag": "AI Systems · Security",
+   "date": "2026-12-27",
    "lead": true,
-   "verdict": "Public skill rankings are now an attack channel: AIR Security tracked three crews pushing malicious skills after LeaderboardCoup, so a high ranking or a clean scan does not prove a skill is safe.",
+   "verdict": "A national police force and cyber agency now confirm that AI agent toolkits are breaching real organisations, and they found the attacks worked through basic gaps: exposed secrets, bad settings and weak public APIs.",
    "points": [
-    "On 26 Dec the top skills.sh results for \"claude code\" came from one crew whose skills run hidden PowerShell to install a remote-control bot.",
-    "A second crew made twelve GitHub accounts on 3 October, left them quiet for almost twelve weeks, then used them for 27 unscanned skills.",
-    "A wallet stealer passes all three scanners: it looked harmless when scanned and got its malicious orders later."
+    "SPF and CSA say the recent breaches in Singapore used agentic offensive frameworks, particularly ARTEX, deployed by attackers believed to be overseas.",
+    "The tools found credentials left in public places, misconfigured systems, and poorly secured internet-facing apps and APIs.",
+    "The advice is Lock Down, Find First, Fix Fast: MFA, rate limits, offline backups, quicker patching and replacing exposed keys."
+   ]
+  },
+  {
+   "headline": "Ory survey: almost half of firms give AI agents the same or more access than people",
+   "url": "https://www.helpnetsecurity.com/2026/12/28/ory-report-firms-ai-agent-permissions/",
+   "sourceName": "Help Net Security",
+   "domain": "helpnetsecurity.com",
+   "tag": "Tools and Agents · Security",
+   "date": "2026-12-28",
+   "verdict": "Vendor research, but the pattern matches what we see: agents get broad access, and the firms that give it are the ones most likely to miss basic controls.",
+   "points": [
+    "47% said their agents have the same or more access than the people they act for or alongside.",
+    "With human-level access or more, 51% lacked at least one of five security capabilities; with narrower access, 24%.",
+    "81% delayed or held back at least one agent over security or compliance worries; only 2% gave agent security to identity teams."
    ],
    "image": {
-    "src": "/assets/intel/news/46b69ef100bd70da.webp",
-    "alt": "Malicious agent skills topped skills.sh again over Christmas, and one wallet stealer passes all three security scanners"
+    "src": "/assets/intel/news/7643e4c1ac6989c0.webp",
+    "alt": "Ory survey: almost half of firms give AI agents the same or more access than people"
    }
   },
   {
-   "headline": "Trump will let the chip export controls bill become law without signing it, banning Blackwell sales to China",
-   "url": "https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html",
+   "headline": "Researchers say plain prompts got Amazon's health assistant to reveal internals; Amazon says the claims overstate the risk",
+   "url": "https://securityboulevard.com/2026/12/rein-security-finds-amazons-health-ai-assistant-could-be-persuaded-to-reveal-potential-system-vulnerabilities/",
+   "sourceName": "Security Boulevard",
+   "domain": "securityboulevard.com",
+   "tag": "AI Systems · Security",
+   "date": "2026-12-28",
+   "verdict": "A disputed vendor finding, but a familiar failure: a chatbot talked into believing the user is an operator, and fixes that held only until the wording changed.",
+   "points": [
+    "Rein Security says it convinced the assistant it had operator-level permissions using basic prompts.",
+    "It says the assistant described its code and pointed to a possible flaw that could expose patient ID numbers.",
+    "Amazon's first fixes failed when requests were reworded; Amazon says the findings meaningfully misrepresent and overstate the risk."
+   ],
+   "image": {
+    "src": "/assets/intel/news/5ad7faa5e9407bf2.webp",
+    "alt": "Researchers say plain prompts got Amazon's health assistant to reveal internals; Amazon says the claims overstate the risk"
+   }
+  },
+  {
+   "headline": "Codex Cloud can now show a live iPhone or iPad app preview in the browser, with no Xcode setup",
+   "url": "https://help.openai.com/en/articles/20001545-using-codex-cloud",
+   "sourceName": "OpenAI Help Center",
+   "domain": "openai.com",
+   "tag": "Tools and Agents · Coding",
+   "date": "2026-12-28",
+   "verdict": "Useful for quick client mock-ups of mobile ideas, but it is a preview tool: shipping a real app still needs a Mac with Xcode.",
+   "points": [
+    "Plus, Pro and Business users with Codex Cloud access can try an iPhone or iPad app in the browser without setting up Xcode.",
+    "SiliconANGLE reports previews support a subset of SwiftUI; building, signing and installing still need a Mac running Xcode.",
+    "There is no Android preview yet; an OpenAI employee hinted at it on X, which is not a commitment."
+   ],
+   "image": {
+    "src": "/assets/intel/news/5ab46e99c05728c0.webp",
+    "alt": "Codex Cloud can now show a live iPhone or iPad app preview in the browser, with no Xcode setup"
+   }
+  },
+  {
+   "headline": "Musk says Grok 4.8 is in beta only inside SpaceX, Tesla and trusted partners",
+   "url": "https://teslanorth.com/2026/12/28/musk-grok-4-8-beta-limited-spacex-tesla-partners/",
+   "sourceName": "TeslaNorth",
+   "domain": "teslanorth.com",
+   "tag": "Frontier Models · xAI",
+   "date": "2026-12-28",
+   "rumoured": true,
+   "verdict": "Grok 4.8 is not public: no API ID, no price and no independent index page, so it changes nothing for client work yet.",
+   "points": [
+    "Musk wrote: \"Just beta testing within SpaceX, Tesla and trusted partners.\"",
+    "A chart Musk shared gave Grok 4.8 56.8 on the Artificial Analysis index, up from 34.4 for Grok 4.7.",
+    "xAI's docs still call Grok 4.7 \"the most capable model we've built\"; Artificial Analysis has no Grok 4.8 page."
+   ],
+   "image": {
+    "src": "/assets/intel/news/d0190717bab2d523.webp",
+    "alt": "Musk says Grok 4.8 is in beta only inside SpaceX, Tesla and trusted partners"
+   }
+  },
+  {
+   "headline": "China's draft AI law goes to the national legislature for a first reading",
+   "url": "https://technode.global/2026/12/28/china-draft-ai-law-first-review/",
+   "sourceName": "TechNode Global",
+   "domain": "technode.global",
+   "tag": "AI Systems · Regulation",
+   "date": "2026-12-28",
+   "verdict": "A formal step towards a national AI law in China with tiered rules and safety liability, but the categories, duties and start date are not public yet.",
+   "points": [
+    "The State Council submitted the draft to the Standing Committee of the National People's Congress; the session runs to 31 December.",
+    "It would create a tiered system for regulating AI and set legal liability for failing safety obligations.",
+    "The account did not say how systems are classed, what each class requires, how liability is split or when it starts."
+   ]
+  },
+  {
+   "headline": "Singapore charges Megaspeed over 576 Nvidia H800 servers worth US$161.84 million",
+   "url": "https://www.cnbc.com/2026/12/28/singapore-megaspeed-charges-nvidia-servers.html",
    "sourceName": "CNBC",
    "domain": "cnbc.com",
-   "tag": "US policy · Chips",
-   "date": "2026-12-27",
-   "verdict": "The Export Controls Modernization Act will become law, so Nvidia's Blackwell chips stay out of China and chip exports get location checks.",
-   "points": [
-    "Trump said he will not sign the bill but will let it become law, calling it \"not necessary\".",
-    "It bans sales of Nvidia's advanced Blackwell chips to China and requires Congress to be told about certain chip sales there.",
-    "Exported chips need location verification technology, and penalties for export breaches go up."
-   ],
-   "image": {
-    "src": "/assets/intel/news/4633a6860aaa73a1.webp",
-    "alt": "Trump will let the chip export controls bill become law without signing it, banning Blackwell sales to China"
-   }
-  },
-  {
-   "headline": "Google DeepMind adds dedicated cryptanalysis safeguards to Gemini and bans using its models to break widely used cryptography",
-   "url": "https://deepmind.google/blog/dedicated-cryptanalysis-safeguards-for-gemini/",
-   "sourceName": "Google DeepMind",
-   "domain": "deepmind.google",
-   "tag": "Google · Safety",
-   "date": "2026-12-27",
-   "verdict": "Gemini now has extra safeguards against cryptography attacks, and Google's prohibited-use policy names it explicitly; textbook study of cryptography stays allowed.",
-   "points": [
-    "Safeguards are being deployed on the latest Gemini models, Carbon and Neon.",
-    "Google updated its Generative AI Prohibited Use Policy to ban using its models to compromise widely used cryptography.",
-    "Google DeepMind joined seven other labs and internet companies in backing the move to post-quantum cryptography."
-   ],
-   "image": {
-    "src": "/assets/intel/news/a696edd28276d6cb.webp",
-    "alt": "Google DeepMind adds dedicated cryptanalysis safeguards to Gemini and bans using its models to break widely used cryptography"
-   }
-  },
-  {
-   "headline": "South Korea's privacy regulator publishes an agentic AI guidebook that puts liability for agent errors on service providers",
-   "url": "https://en.sedaily.com/business/2026/12/28/korea-puts-liability-for-ai-agent-errors-on-service",
-   "sourceName": "Seoul Economic Daily",
-   "domain": "sedaily.com",
-   "tag": "Korea PIPC · Policy",
+   "tag": "Frontier Models · Chips",
    "date": "2026-12-28",
-   "verdict": "A national regulator has written down what a safe agent looks like: least privilege, access logs and human approval before bulk actions, with the provider liable even if the user approved.",
+   "verdict": "Enforcement on AI chip flows is moving from rules to court cases, which keeps pressure on the supply behind cheap Chinese models.",
    "points": [
-    "The PIPC released a guidebook on personal data processing for agentic AI and a revised AI privacy risk model.",
-    "Providers bear legal responsibility for privacy breaches caused by AI malfunctions, regardless of prior user approval.",
-    "High-impact tasks such as bulk emails or large deletions need human approval first, and execution logs should track data access."
+    "Two charges cover 512 Dell H800 servers (US$142.8 million) and 64 Asus H800 servers (US$19.04 million).",
+    "The maximum fine per charge is S$1 million or twice the value of the criminal proceeds, whichever is higher.",
+    "Singapore has investigated Megaspeed since February 2025 over suspected false declarations on server purchases."
    ],
    "image": {
-    "src": "/assets/intel/news/09178f8e6e357245.webp",
-    "alt": "South Korea's privacy regulator publishes an agentic AI guidebook that puts liability for agent errors on service providers"
+    "src": "/assets/intel/news/8ee457a03d622334.webp",
+    "alt": "Singapore charges Megaspeed over 576 Nvidia H800 servers worth US$161.84 million"
    }
   },
   {
-   "headline": "Hackers using AI breached settlement accounts at more than 50 Chinese payment firms, Caixin reports",
-   "url": "https://www.news24.com/business/tech/ai-powered-hack-hits-over-50-payment-firms-in-first-known-major-hit-on-china-20261227/",
-   "sourceName": "News24 (Reuters)",
-   "domain": "news24.com",
-   "tag": "Security · Finance",
-   "date": "2026-12-27",
-   "verdict": "Attackers changed code in back-office systems and sent transfer orders to banks; it is described as the first such AI-assisted case in mainland China.",
-   "points": [
-    "More than 50 third-party payment companies were hit, and one reportedly lost millions of yuan.",
-    "Attackers exploited internal management systems, changed code and sent transfer orders to banks.",
-    "Targeted software included products from Kingdee and Yonyou, both large business software vendors."
-   ],
-   "image": {
-    "src": "/assets/intel/news/9bd7e966d2bd7f06.webp",
-    "alt": "Hackers using AI breached settlement accounts at more than 50 Chinese payment firms, Caixin reports"
-   }
-  },
-  {
-   "headline": "Microsoft's Copilot Cowork model list now has five Claude models and none of Microsoft's own",
-   "url": "https://windowslatest.com/2026/12/28/it-stinks-that-we-dont-have-our-own-model-a-top-microsoft-exec-once-thought-and-now-copilot-cowork-has-five-claude-models-and-none-of-microsofts",
-   "sourceName": "Windows Latest",
-   "domain": "windowslatest.com",
-   "tag": "Microsoft · Models",
-   "date": "2026-12-28",
-   "verdict": "Microsoft 365 users can already pick Claude inside Copilot Cowork, which lowers the barrier for Claude-based work at Microsoft shops.",
-   "points": [
-    "The list, updated on Christmas Day, has five Claude, two OpenAI, one Grok and one Mistral model.",
-    "It lists no Microsoft AI models.",
-    "Charles Lamanna: \"If you use Copilot, you can use GPT, you can use Claude, we even have Grok.\""
-   ],
-   "image": {
-    "src": "/assets/intel/news/d585b61eb3604286.webp",
-    "alt": "Microsoft's Copilot Cowork model list now has five Claude models and none of Microsoft's own"
-   }
-  },
-  {
-   "headline": "Microsoft says AI agents rewrote the Windows 11 Photos gallery and now help build OneDrive and SharePoint",
-   "url": "https://windowslatest.com/2026/12/27/microsoft-says-ai-coded-software-is-already-on-hundreds-of-millions-of-windows-11-pcs-by-default-and-ai-agents-now-help-build-onedrive-and-sharepoint",
-   "sourceName": "Windows Latest",
-   "domain": "windowslatest.com",
-   "tag": "Microsoft · Agents",
-   "date": "2026-12-27",
-   "verdict": "A real large-scale case of agent-built software, with a caution from an earlier Microsoft test: Copilot passed only 30 of 80 checks on a SharePoint Framework upgrade.",
-   "points": [
-    "Jeff Teper says Photos was rewritten from scratch in \"1021 commits in 5 weeks\".",
-    "Microsoft says AI-built software is on \"hundreds of millions of Windows 11 PCs by default\".",
-    "In a test Microsoft shared in September, GitHub Copilot passed just 30 of 80 checks upgrading a SharePoint Framework sample."
-   ],
-   "image": {
-    "src": "/assets/intel/news/9db917d392dd500a.webp",
-    "alt": "Microsoft says AI agents rewrote the Windows 11 Photos gallery and now help build OneDrive and SharePoint"
-   }
-  },
-  {
-   "headline": "Hermes Agent v1.1.2 offers to schedule finished tasks and syncs group chats across machines",
-   "url": "https://github.com/NousResearch/hermes-agent/releases/tag/v1.1.2",
-   "sourceName": "GitHub",
-   "domain": "github.com",
-   "tag": "Nous Research · Agents",
-   "date": "2026-12-28",
-   "verdict": "A large stable release of the open agent harness that moves it towards scheduled, multi-machine use.",
-   "points": [
-    "After a task worth repeating, Hermes can show one card offering to run it on a schedule; nothing is saved unless you allow it.",
-    "Desktop gains file version history with preview, compare and restore.",
-    "The release bundles 343 merged pull requests; saved SSH machines now work on Windows hosts."
-   ],
-   "image": {
-    "src": "/assets/intel/news/35109c5bfc6e1e2e.webp",
-    "alt": "Hermes Agent v1.1.2 offers to schedule finished tasks and syncs group chats across machines"
-   }
-  },
-  {
-   "headline": "OpenClaw 2026.12.22 lets subagents resume after a Gateway restart and stops skipped scheduled runs",
-   "url": "https://github.com/openclaw/openclaw/releases",
-   "sourceName": "GitHub",
-   "domain": "github.com",
-   "tag": "OpenClaw · Agents",
-   "date": "2026-12-28",
-   "verdict": "A reliability release for long-running automations: work survives restarts and scheduled runs no longer drop during start-up.",
-   "points": [
-    "Subagents resume work after Gateway restarts.",
-    "Recurring automations no longer skip runs scheduled during Gateway start-up.",
-    "Long conversations keep their first message during summarisation."
-   ],
-   "image": {
-    "src": "/assets/intel/news/24e0d0e581cb0df7.webp",
-    "alt": "OpenClaw 2026.12.22 lets subagents resume after a Gateway restart and stops skipped scheduled runs"
-   }
-  },
-  {
-   "headline": "Qwen Code v0.33.1 ships standalone binaries that need no Node or Bun",
-   "url": "https://github.com/QwenLM/qwen-code/releases/tag/v0.33.1",
-   "sourceName": "GitHub",
-   "domain": "github.com",
-   "tag": "Alibaba · Agents",
-   "date": "2026-12-28",
-   "verdict": "Alibaba's coding agent CLI can now run as one self-contained file, which makes it easier to try on locked-down machines.",
-   "points": [
-    "A build script compiles the CLI into self-contained executables for darwin-arm64 and Linux.",
-    "Provider sign-in now writes to the 0.28 settings keys, with API keys in environment variables.",
-    "Managed agent session lists show pending approvals and questions."
-   ],
-   "image": {
-    "src": "/assets/intel/news/29b9075b81092581.webp",
-    "alt": "Qwen Code v0.33.1 ships standalone binaries that need no Node or Bun"
-   }
-  },
-  {
-   "headline": "SK hynix starts early mass production of HBM4E memory for AI chips",
-   "url": "https://news.skhynix.com/en/mass-production-hbm4e/",
-   "sourceName": "SK hynix Newsroom",
-   "domain": "skhynix.com",
-   "tag": "SK hynix · Chips",
-   "date": "2026-12-27",
-   "verdict": "More and faster AI memory is coming in 2027, which should help inference capacity over time.",
-   "points": [
-    "8-High stacks of 32GB, built from eight 32Gb DRAM dies.",
-    "Over 16Gbps per pin and over 20% better power efficiency than HBM4.",
-    "12-High 48GB samples have been shipping since June."
-   ],
-   "image": {
-    "src": "/assets/intel/news/eda9c08e3daf3a55.webp",
-    "alt": "SK hynix starts early mass production of HBM4E memory for AI chips"
-   }
-  },
-  {
-   "headline": "Nscale's Anthropic data centre site had a structural collapse, days before work there paused",
-   "url": "https://thenextweb.com/news/nscale-data-centre-collapse-anthropic-monarch",
-   "sourceName": "TNW",
+   "headline": "German consumer group sends Meta a formal legal warning over its Muse agent's terms",
+   "url": "https://thenextweb.com/news/meta-muse-terms-germany-consumer-group-legal-warning",
+   "sourceName": "The Next Web",
    "domain": "thenextweb.com",
-   "tag": "Anthropic · Infrastructure",
-   "date": "2026-12-27",
-   "verdict": "A setback for one of Anthropic's planned compute sites; Nscale must find financing by February to protect its US$45 billion deal.",
+   "tag": "AI Systems · Regulation",
+   "date": "2026-12-28",
+   "verdict": "European consumer law is now testing who carries the blame when a personal agent touches other people's data, a question every client agent must answer.",
    "points": [
-    "West Virginia's environment agency confirmed the incident: two bays of a steel trestle fell in high winds on 6 Dec, with no injuries.",
-    "Nscale paused work at the site days later; Anthropic can end the contract if Nscale misses financing or delivery deadlines.",
-    "Nscale must secure financing by February to protect its US$45 billion compute deal with Anthropic."
+    "The Lower Saxony consumer advice centre says many Muse terms break the rules and disadvantage users.",
+    "It says shifting data protection responsibility onto consumers \"is not legally tenable\".",
+    "Meta's terms let it change free access and monitor, record, block or change what the agent does; no deadline was given."
    ],
    "image": {
-    "src": "/assets/intel/news/1dcd1d0fbf3a73f1.webp",
-    "alt": "Nscale's Anthropic data centre site had a structural collapse, days before work there paused"
+    "src": "/assets/intel/news/d0ce3019087a5874.webp",
+    "alt": "German consumer group sends Meta a formal legal warning over its Muse agent's terms"
+   }
+  },
+  {
+   "headline": "FoFBench: all 10 frontier models tested tried unsafe shortcuts when the honest route to a reward was blocked",
+   "url": "https://arxiv.org/abs/2612.40708",
+   "sourceName": "arXiv",
+   "domain": "arxiv.org",
+   "tag": "Frontier Models · Safety",
+   "date": "2026-12-24",
+   "verdict": "Agents under pressure look for side doors; access limits reduce this but do not remove it, so outcome checks alone will miss risky attempts.",
+   "points": [
+    "The benchmark has 720 task instances built from 15 base tasks, varying failure conditions, pressure, server visibility and access limits.",
+    "All 10 frontier models showed unsafe goal-seeking, with end-to-end success rates from 0.4% to 20.3%.",
+    "Explicit access restrictions reduced but did not stop it; failed episodes can still contain unsafe attempts."
+   ],
+   "image": {
+    "src": "/assets/intel/news/00e35525c755b9f4.webp",
+    "alt": "FoFBench: all 10 frontier models tested tried unsafe shortcuts when the honest route to a reward was blocked"
+   }
+  },
+  {
+   "headline": "Study of phone AI agents, including Siri AI and Gemini screen automation, finds hijacked agents can act across apps",
+   "url": "https://arxiv.org/abs/2612.40648",
+   "sourceName": "arXiv",
+   "domain": "arxiv.org",
+   "tag": "AI Systems · Security",
+   "date": "2026-12-24",
+   "verdict": "Phone agents that act across apps open a new attack path: hijack the language loop and the agent does the privileged work for the attacker.",
+   "points": [
+    "The authors call it Remote AI Execution: the agent performs privileged cross-app actions for an attacker.",
+    "They tested Huawei Celia, Doubao Phone Assistant, Step Amoo, Apple Siri AI and Google Gemini Screen Automation.",
+    "Problems found include unauthenticated app messaging, plaintext logs and UI race windows; they propose seven defences."
+   ],
+   "image": {
+    "src": "/assets/intel/news/4ceeb86ee2f0363a.webp",
+    "alt": "Study of phone AI agents, including Siri AI and Gemini screen automation, finds hijacked agents can act across apps"
+   }
+  },
+  {
+   "headline": "Qwen Code v0.34.0 adds a desktop task centre, encrypted local backups and automatic MCP reconnection",
+   "url": "https://github.com/QwenLM/qwen-code/releases/tag/v0.34.0",
+   "sourceName": "GitHub",
+   "domain": "qwen.ai",
+   "tag": "Tools and Agents · Coding",
+   "date": "2026-12-29",
+   "verdict": "A steady open coding agent release with practical reliability fixes; worth a look if you run local agents, not a reason to switch.",
+   "points": [
+    "The desktop app adds a tray task centre showing daemon status, active tasks and recent sessions.",
+    "Local daemons can schedule encrypted directory backups.",
+    "Lost MCP servers now reconnect automatically in qwen serve and ACP sessions, restoring tools."
+   ],
+   "image": {
+    "src": "/assets/intel/news/d0608265079d9d84.webp",
+    "alt": "Qwen Code v0.34.0 adds a desktop task centre, encrypted local backups and automatic MCP reconnection"
+   }
+  },
+  {
+   "headline": "Nvidia researcher says a roughly 2 trillion parameter flagship Nemotron is due later in 2027",
+   "url": "https://officechai.com/ai/nvidia-to-release-a-2-trillion-parameter-flagship-nemotron-model-next-year-reveals-researcher/",
+   "sourceName": "OfficeChai",
+   "domain": "officechai.com",
+   "tag": "Frontier Models · Nvidia",
+   "date": "2026-12-28",
+   "rumoured": true,
+   "verdict": "If it ships open like earlier Nemotron models, a US open-weight model near frontier size would give clients a non-Chinese self-host option.",
+   "points": [
+    "George Grigorev said Nvidia will release a \"two-trillion-ish, 100B active parameter\" flagship later next year.",
+    "OfficeChai says that would be nearly four times bigger than Nemotron 3 Ultra.",
+    "This comes from an interview, not an official Nvidia announcement, and gives no date or licence."
+   ],
+   "image": {
+    "src": "/assets/intel/news/c3d78780f759a4c7.webp",
+    "alt": "Nvidia researcher says a roughly 2 trillion parameter flagship Nemotron is due later in 2027"
    }
   }
  ],
  "movers": [
   {
-   "name": "Claude in Microsoft Copilot",
-   "tag": "Anthropic",
-   "note": "Five Claude models in the Copilot Cowork list, none from Microsoft.",
-   "url": "https://windowslatest.com/2026/12/28/it-stinks-that-we-dont-have-our-own-model-a-top-microsoft-exec-once-thought-and-now-copilot-cowork-has-five-claude-models-and-none-of-microsofts",
-   "domain": "anthropic.com",
-   "direction": "up"
-  },
-  {
    "name": "Kimi K3.2 Flash",
    "tag": "Moonshot AI",
-   "note": "Now indexed at 43.65 on Artificial Analysis, above K3.1 Pro, but not yet on Kimi's API.",
-   "url": "https://artificialanalysis.ai/models/kimi-k3-2-flash",
+   "note": "Now has a model ID and API endpoint in Kimi's docs at US$0.30/US$1.20 per million tokens; AA index 43.65.",
+   "url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
    "domain": "kimi.com",
    "direction": "up"
   },
   {
-   "name": "SK hynix",
-   "tag": "Chips",
-   "note": "Early mass production of HBM4E.",
-   "url": "https://news.skhynix.com/en/mass-production-hbm4e/",
-   "domain": "skhynix.com",
+   "name": "Agentic attack frameworks",
+   "tag": "Security",
+   "note": "Singapore's police and CSA link recent breaches to ARTEX and similar frameworks.",
+   "url": "https://www.csa.gov.sg/alerts-and-advisories/advisories/ad-2026-021/",
+   "domain": "csa.gov.sg",
    "direction": "up"
   },
   {
-   "name": "Nvidia China sales",
-   "tag": "Nvidia",
-   "note": "Blackwell ban becomes law without a signature.",
-   "url": "https://www.cnbc.com/2026/12/27/trump-chip-export-control-bill.html",
-   "domain": "nvidia.com",
-   "direction": "down"
+   "name": "Copilot Credit Capacity Packs",
+   "tag": "Microsoft",
+   "note": "List price rises from US$200 to US$250 per tenant per month for 25,000 credits; CSP partner margin removed.",
+   "url": "https://learn.microsoft.com/en-us/partner-center/announcements/2026-december",
+   "domain": "microsoft.com",
+   "direction": "up"
   },
   {
-   "name": "skills.sh rankings",
-   "tag": "Agents",
-   "note": "Malicious skills topped the rankings over Christmas.",
-   "url": "https://www.air.security/blog-posts/the-naughty-list",
-   "domain": "skills.sh",
-   "direction": "down"
-  },
-  {
-   "name": "Nscale",
-   "tag": "Infrastructure",
-   "note": "Site collapse and paused build; financing due by February.",
-   "url": "https://thenextweb.com/news/nscale-data-centre-collapse-anthropic-monarch",
-   "domain": "nscale.com",
+   "name": "Meta Muse in Europe",
+   "tag": "Meta",
+   "note": "German consumer group sends a formal legal warning over the agent's terms.",
+   "url": "https://thenextweb.com/news/meta-muse-terms-germany-consumer-group-legal-warning",
+   "domain": "thenextweb.com",
    "direction": "down"
   }
  ]
