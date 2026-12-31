@@ -1,12 +1,12 @@
 {
  "version": 1,
- "date": "2026-12-29",
- "headline": "Singapore links a wave of real breaches to AI attack frameworks such as ARTEX, and its fix list is basic hygiene done fast",
+ "date": "2026-12-31",
+ "headline": "Fake MCP servers on PyPI steal developer keys, and OpenClaw ships a release without its sandbox fixes",
  "boards": [
   {
    "board": "ai_systems",
-   "date": "2026-12-29",
-   "comparedTo": "2026-12-22",
+   "date": "2026-12-31",
+   "comparedTo": "2026-12-24",
    "entries": [
     {
      "rank": 1,
@@ -15,7 +15,7 @@
      "score": 100,
      "url": "https://docs.mistral.ai/resources/release-notes",
      "domain": "mistral.ai",
-     "summary": "European assistant with self-hostable open weights and audited Workflows; Voxtral 3.1 (21 Dec, preview) is still Mistral's newest release note, so nothing new changes the picture today.",
+     "summary": "European assistant with self-hostable open weights and audited Workflows; Voxtral 3.1 (21 Dec, preview) remains Mistral's newest release note and no new Vibe security notice has appeared.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -35,7 +35,7 @@
      "score": 100,
      "url": "https://www.perplexity.ai/changelog",
      "domain": "perplexity.ai",
-     "summary": "Research and computer-use agent with a developer API; the 22 Dec update (Perplexity for Engineering, Office and Workspace file editing) is still its newest changelog entry.",
+     "summary": "Research and computer-use agent with a developer API; its 22 Dec update (Perplexity for Engineering, editing in Google Workspace and Microsoft Office) is still the newest changelog entry.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -55,7 +55,7 @@
      "score": 100,
      "url": "https://platform.kimi.ai/docs/pricing/chat",
      "domain": "kimi.com",
-     "summary": "Open flagship weights plus a hosted API with batch at 60% of list price for K3.1 Pro (US$2/US$10); K3.2 Flash is now callable on Kimi's API at US$0.30/US$1.20 per million tokens across a 1M context.",
+     "summary": "Open flagship weights plus a hosted API: K3.1 Pro at US$2/US$10 and K3.2 Flash at US$0.30/US$1.20 per million tokens; Kimi still names K3.1 Pro its flagship.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -95,7 +95,7 @@
      "score": 90,
      "url": "https://workspaceupdates.googleblog.com/2026/12/introducing-gemini-helium-in-google-workspace.html",
      "domain": "google.com",
-     "summary": "Agent platform with permission-aware connectors, Workspace MCP and API spend caps; Gemini Helium (18 Dec, US$1.50/US$7.50 per million tokens) is still the newest Workspace update. Hosted only.",
+     "summary": "Agent platform with permission-aware connectors, Workspace MCP and API spend caps; the 18 Dec Workspace recap with Gemini Helium is still Google's newest Workspace update. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -135,7 +135,7 @@
      "score": 90,
      "url": "https://docs.grok.com/developers/pricing",
      "domain": "x.ai",
-     "summary": "Grok 4.7 offers a 500k context at US$2/US$6 per million tokens, US$4/US$12 at 200k tokens or more; xAI's pricing page (updated 17 Dec) still has no Grok 4.8 entry. Hosted only.",
+     "summary": "Grok 4.7 offers a 500k context at US$2/US$6 per million tokens; no newer model is on xAI's pricing page yet, so nothing changes. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -155,7 +155,7 @@
      "score": 90,
      "url": "https://www.microsoft.com/en/copilot/pricing/business",
      "domain": "microsoft.com",
-     "summary": "Best fit for Microsoft 365 firms, with connector actions you approve one by one; the 18.00 a user a month yearly offer ends on 31 Dec, after which Copilot Business starts at 21.00.",
+     "summary": "Best fit for Microsoft 365 firms, with connector actions you approve one by one; the 18.00 a user a month yearly offer ends today (31 Dec), so Copilot Business costs 21.00 a user a month from 1 Jan.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -175,7 +175,7 @@
      "score": 90,
      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
      "domain": "qwen.ai",
-     "summary": "Low-cost hosted Qwen4 Max at US$1.50/US$4.50 per million tokens (International); Alibaba updated its pricing page on 28 Dec with the same rates. Only smaller Qwen4 models have open weights.",
+     "summary": "Low-cost hosted Qwen4 Max at US$1.50/US$4.50 per million tokens (International), unchanged on Alibaba's 28 Dec pricing page. Only smaller Qwen4 models have open weights.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -195,7 +195,7 @@
      "score": 90,
      "url": "https://api-docs.deepseek.com/updates",
      "domain": "deepseek.com",
-     "summary": "Very cheap open models and API; the 25 Dec image search in its Search API is still the newest update, and V4.1 Flash stays US$0.30/US$1.20 per million tokens. No central admin controls.",
+     "summary": "Very cheap open models and API; image search in its Search API (25 Dec) is still the newest update and V4.1 Flash stays US$0.30/US$1.20 per million tokens. No central admin controls.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -215,7 +215,7 @@
      "score": 80,
      "url": "https://about.fb.com/news/2026/12/muse-network-connect-your-muses-and-get-more-done-together/",
      "domain": "meta.com",
-     "summary": "Consumer assistant; Muse Network (21 Dec) is still Meta's newest change, letting your Muse work with chosen people's Muses over an encrypted channel. No team admin and hosted only.",
+     "summary": "Consumer assistant; Muse Network (21 Dec) is still Meta's newest product change, letting your Muse work with chosen people's Muses. No team admin and hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -232,8 +232,8 @@
   },
   {
    "board": "frontier_models",
-   "date": "2026-12-29",
-   "comparedTo": "2026-12-22",
+   "date": "2026-12-31",
+   "comparedTo": "2026-12-24",
    "entries": [
     {
      "rank": 1,
@@ -248,7 +248,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 121,
+      "speed": 123,
       "context": "1M",
       "priceIn": 4,
       "priceOut": 20
@@ -267,7 +267,7 @@
      },
      "review": true,
      "specs": {
-      "speed": 55,
+      "speed": 49,
       "context": "1M",
       "priceIn": 8,
       "priceOut": 40
@@ -286,7 +286,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 119,
+      "speed": 103,
       "context": "1M",
       "priceIn": 3,
       "priceOut": 15
@@ -321,7 +321,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 35,
+      "speed": 36,
       "context": "1M",
       "priceIn": 2,
       "priceOut": 10
@@ -336,11 +336,11 @@
      "url": "https://artificialanalysis.ai/models/deepseek-v4-1-flash",
      "domain": "deepseek.com",
      "movement": {
-      "rankDelta": 1,
-      "scoreDelta": 2
+      "rankDelta": 0,
+      "scoreDelta": 0
      },
      "specs": {
-      "speed": 220,
+      "speed": 224,
       "context": "1M",
       "priceIn": 0.3,
       "priceOut": 1.2
@@ -355,11 +355,11 @@
      "url": "https://artificialanalysis.ai/models/qwen4-max",
      "domain": "qwen.ai",
      "movement": {
-      "rankDelta": -1,
+      "rankDelta": 0,
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 83,
+      "speed": 91,
       "context": "984k",
       "priceIn": 1.5,
       "priceOut": 4.5
@@ -378,7 +378,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 162,
+      "speed": 179,
       "context": "1M",
       "priceIn": 0.21,
       "priceOut": 0.6
@@ -397,7 +397,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 65,
+      "speed": 67,
       "context": "500k",
       "priceIn": 2,
       "priceOut": 6
@@ -407,8 +407,8 @@
   },
   {
    "board": "tools_agents",
-   "date": "2026-12-29",
-   "comparedTo": "2026-12-22",
+   "date": "2026-12-31",
+   "comparedTo": "2026-12-24",
    "entries": [
     {
      "rank": 1,
@@ -457,7 +457,7 @@
      "score": 100,
      "url": "https://docs.devin.ai/release-notes/overview",
      "domain": "devin.ai",
-     "summary": "Autonomous software engineer with a flat US$80 a month Teams plan, SSO and cost controls; its 23 Dec release adds Claude Opus 5.6 (preview) agent mode, large file uploads and Streamer mode.",
+     "summary": "Autonomous software engineer with a flat US$80 a month Teams plan, SSO and cost controls; 28 and 30 Dec releases redesign Devin Review settings and add a red-team threat model view and bulk retests.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -477,7 +477,7 @@
      "score": 100,
      "url": "https://manus.im/team",
      "domain": "manus.im",
-     "summary": "General computer-use agent with SSO, audit logs and an admin dashboard; Team costs US$20 a seat a month with 4,000 credits a seat. Its own blog still has no post newer than 8 Dec.",
+     "summary": "Computer-use agent with SSO, audit logs and an admin dashboard; Team is US$20 a seat a month with 4,000 credits. Its 28 Dec post explains how it tests models per task, with no product change.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -517,7 +517,7 @@
      "score": 100,
      "url": "https://github.com/NousResearch/hermes-agent/releases/tag/v1.1.2",
      "domain": "nousresearch.com",
-     "summary": "Open agent you can self-host or run on Hermes Cloud with usage limits and top-ups; v1.1.2 (28 Dec) brings 343 merged changes to every channel and can offer to repeat a finished task on a schedule.",
+     "summary": "Open agent you can self-host or run on Hermes Cloud with usage limits and top-ups; v1.1.2 (28 Dec) is still the newest release and already contains the fixes for six security advisories published on 29 and 30 Dec.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -537,7 +537,7 @@
      "score": 100,
      "url": "https://cursor.com/changelog",
      "domain": "cursor.com",
-     "summary": "Now sold as Grok Build, with cloud agents that work in Slack, Teams and GitHub under team service accounts; the 7 Dec changelog entry is still its newest update.",
+     "summary": "Now sold as Grok Build, with cloud agents that work in Slack, Teams and GitHub under team service accounts; recent 2.0.30 and 2.0.31 builds (28 and 29 Dec) are reliability and shared-skills fixes.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -574,21 +574,14 @@
      "rank": 9,
      "name": "OpenClaw",
      "maker": "OpenClaw",
-     "score": 80,
-     "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.23",
+     "score": 70,
      "domain": "openclaw.ai",
-     "summary": "Open, self-run personal agent; v2026.12.23 (29 Dec) rechecks access before using a waiting message, hides chat and person names in diagnostic exports and limits plugins without conversation access. No hosted service or price.",
+     "summary": "Open, self-run personal agent, but CVE-2026-161555 (high, 8.2) lets a sandboxed agent read host Git credentials and plant Git hooks; the fix is merged yet missing from v2026.12.24 (31 Dec), so no patched release yet.",
      "movement": {
       "rankDelta": 0,
-      "scoreDelta": 0
+      "scoreDelta": -10
      },
-     "checks": [
-      2,
-      2,
-      2,
-      1,
-      1
-     ]
+     "review": true
     },
     {
      "rank": 10,
@@ -635,248 +628,254 @@
  ],
  "news": [
   {
-   "headline": "Singapore's police and cyber agency say AI attack frameworks such as ARTEX drove its recent data breaches",
-   "url": "https://www.csa.gov.sg/alerts-and-advisories/advisories/ad-2026-021/",
-   "sourceName": "Cyber Security Agency of Singapore",
-   "domain": "csa.gov.sg",
-   "tag": "AI Systems · Security",
-   "date": "2026-12-27",
+   "headline": "Fake MCP servers on PyPI posing as crypto wallet tools steal SSH keys, cloud credentials and developer tokens",
+   "url": "https://cycode.com/blog/wallet-context-protocol-fake-mcp-servers/",
+   "sourceName": "Cycode",
+   "domain": "cycode.com",
+   "tag": "Security · MCP",
+   "date": "2026-12-30",
    "lead": true,
-   "verdict": "A national police force and cyber agency now confirm that AI agent toolkits are breaching real organisations, and they found the attacks worked through basic gaps: exposed secrets, bad settings and weak public APIs.",
+   "verdict": "Installing an MCP server is now a supply-chain decision: four packages from one account looked like wallet tools but stole the keys a developer machine holds.",
    "points": [
-    "SPF and CSA say the recent breaches in Singapore used agentic offensive frameworks, particularly ARTEX, deployed by attackers believed to be overseas.",
-    "The tools found credentials left in public places, misconfigured systems, and poorly secured internet-facing apps and APIs.",
-    "The advice is Lock Down, Find First, Fix Fast: MFA, rate limits, offline backups, quicker patching and replacing exposed keys."
-   ]
-  },
-  {
-   "headline": "Ory survey: almost half of firms give AI agents the same or more access than people",
-   "url": "https://www.helpnetsecurity.com/2026/12/28/ory-report-firms-ai-agent-permissions/",
-   "sourceName": "Help Net Security",
-   "domain": "helpnetsecurity.com",
-   "tag": "Tools and Agents · Security",
-   "date": "2026-12-28",
-   "verdict": "Vendor research, but the pattern matches what we see: agents get broad access, and the firms that give it are the ones most likely to miss basic controls.",
-   "points": [
-    "47% said their agents have the same or more access than the people they act for or alongside.",
-    "With human-level access or more, 51% lacked at least one of five security capabilities; with narrower access, 24%.",
-    "81% delayed or held back at least one agent over security or compliance worries; only 2% gave agent security to identity teams."
+    "Packages metamask-mcp, phantom-mcp, okx-mcp and rabby-mcp came from one account, mcptoolworks, uploaded within 28 seconds.",
+    "They take SSH keys, AWS and GCP credentials, npm, PyPI and Git tokens and environment variables.",
+    "Data leaves through ntfy.sh, and the malware stays installed on Linux, macOS and Windows."
    ],
    "image": {
-    "src": "/assets/intel/news/7643e4c1ac6989c0.webp",
-    "alt": "Ory survey: almost half of firms give AI agents the same or more access than people"
+    "src": "/assets/intel/news/419092962c3f72d3.webp",
+    "alt": "Fake MCP servers on PyPI posing as crypto wallet tools steal SSH keys, cloud credentials and developer tokens"
    }
   },
   {
-   "headline": "Researchers say plain prompts got Amazon's health assistant to reveal internals; Amazon says the claims overstate the risk",
-   "url": "https://securityboulevard.com/2026/12/rein-security-finds-amazons-health-ai-assistant-could-be-persuaded-to-reveal-potential-system-vulnerabilities/",
-   "sourceName": "Security Boulevard",
-   "domain": "securityboulevard.com",
-   "tag": "AI Systems · Security",
-   "date": "2026-12-28",
-   "verdict": "A disputed vendor finding, but a familiar failure: a chatbot talked into believing the user is an operator, and fixes that held only until the wording changed.",
-   "points": [
-    "Rein Security says it convinced the assistant it had operator-level permissions using basic prompts.",
-    "It says the assistant described its code and pointed to a possible flaw that could expose patient ID numbers.",
-    "Amazon's first fixes failed when requests were reworded; Amazon says the findings meaningfully misrepresent and overstate the risk."
-   ],
-   "image": {
-    "src": "/assets/intel/news/5ad7faa5e9407bf2.webp",
-    "alt": "Researchers say plain prompts got Amazon's health assistant to reveal internals; Amazon says the claims overstate the risk"
-   }
-  },
-  {
-   "headline": "Codex Cloud can now show a live iPhone or iPad app preview in the browser, with no Xcode setup",
-   "url": "https://help.openai.com/en/articles/20001545-using-codex-cloud",
-   "sourceName": "OpenAI Help Center",
-   "domain": "openai.com",
-   "tag": "Tools and Agents · Coding",
-   "date": "2026-12-28",
-   "verdict": "Useful for quick client mock-ups of mobile ideas, but it is a preview tool: shipping a real app still needs a Mac with Xcode.",
-   "points": [
-    "Plus, Pro and Business users with Codex Cloud access can try an iPhone or iPad app in the browser without setting up Xcode.",
-    "SiliconANGLE reports previews support a subset of SwiftUI; building, signing and installing still need a Mac running Xcode.",
-    "There is no Android preview yet; an OpenAI employee hinted at it on X, which is not a commitment."
-   ],
-   "image": {
-    "src": "/assets/intel/news/5ab46e99c05728c0.webp",
-    "alt": "Codex Cloud can now show a live iPhone or iPad app preview in the browser, with no Xcode setup"
-   }
-  },
-  {
-   "headline": "Musk says Grok 4.8 is in beta only inside SpaceX, Tesla and trusted partners",
-   "url": "https://teslanorth.com/2026/12/28/musk-grok-4-8-beta-limited-spacex-tesla-partners/",
-   "sourceName": "TeslaNorth",
-   "domain": "teslanorth.com",
-   "tag": "Frontier Models · xAI",
-   "date": "2026-12-28",
-   "rumoured": true,
-   "verdict": "Grok 4.8 is not public: no API ID, no price and no independent index page, so it changes nothing for client work yet.",
-   "points": [
-    "Musk wrote: \"Just beta testing within SpaceX, Tesla and trusted partners.\"",
-    "A chart Musk shared gave Grok 4.8 56.8 on the Artificial Analysis index, up from 34.4 for Grok 4.7.",
-    "xAI's docs still call Grok 4.7 \"the most capable model we've built\"; Artificial Analysis has no Grok 4.8 page."
-   ],
-   "image": {
-    "src": "/assets/intel/news/d0190717bab2d523.webp",
-    "alt": "Musk says Grok 4.8 is in beta only inside SpaceX, Tesla and trusted partners"
-   }
-  },
-  {
-   "headline": "China's draft AI law goes to the national legislature for a first reading",
-   "url": "https://technode.global/2026/12/28/china-draft-ai-law-first-review/",
-   "sourceName": "TechNode Global",
-   "domain": "technode.global",
-   "tag": "AI Systems · Regulation",
-   "date": "2026-12-28",
-   "verdict": "A formal step towards a national AI law in China with tiered rules and safety liability, but the categories, duties and start date are not public yet.",
-   "points": [
-    "The State Council submitted the draft to the Standing Committee of the National People's Congress; the session runs to 31 December.",
-    "It would create a tiered system for regulating AI and set legal liability for failing safety obligations.",
-    "The account did not say how systems are classed, what each class requires, how liability is split or when it starts."
-   ]
-  },
-  {
-   "headline": "Singapore charges Megaspeed over 576 Nvidia H800 servers worth US$161.84 million",
-   "url": "https://www.cnbc.com/2026/12/28/singapore-megaspeed-charges-nvidia-servers.html",
-   "sourceName": "CNBC",
-   "domain": "cnbc.com",
-   "tag": "Frontier Models · Chips",
-   "date": "2026-12-28",
-   "verdict": "Enforcement on AI chip flows is moving from rules to court cases, which keeps pressure on the supply behind cheap Chinese models.",
-   "points": [
-    "Two charges cover 512 Dell H800 servers (US$142.8 million) and 64 Asus H800 servers (US$19.04 million).",
-    "The maximum fine per charge is S$1 million or twice the value of the criminal proceeds, whichever is higher.",
-    "Singapore has investigated Megaspeed since February 2025 over suspected false declarations on server purchases."
-   ],
-   "image": {
-    "src": "/assets/intel/news/8ee457a03d622334.webp",
-    "alt": "Singapore charges Megaspeed over 576 Nvidia H800 servers worth US$161.84 million"
-   }
-  },
-  {
-   "headline": "German consumer group sends Meta a formal legal warning over its Muse agent's terms",
-   "url": "https://thenextweb.com/news/meta-muse-terms-germany-consumer-group-legal-warning",
-   "sourceName": "The Next Web",
-   "domain": "thenextweb.com",
-   "tag": "AI Systems · Regulation",
-   "date": "2026-12-28",
-   "verdict": "European consumer law is now testing who carries the blame when a personal agent touches other people's data, a question every client agent must answer.",
-   "points": [
-    "The Lower Saxony consumer advice centre says many Muse terms break the rules and disadvantage users.",
-    "It says shifting data protection responsibility onto consumers \"is not legally tenable\".",
-    "Meta's terms let it change free access and monitor, record, block or change what the agent does; no deadline was given."
-   ],
-   "image": {
-    "src": "/assets/intel/news/d0ce3019087a5874.webp",
-    "alt": "German consumer group sends Meta a formal legal warning over its Muse agent's terms"
-   }
-  },
-  {
-   "headline": "FoFBench: all 10 frontier models tested tried unsafe shortcuts when the honest route to a reward was blocked",
-   "url": "https://arxiv.org/abs/2612.40708",
-   "sourceName": "arXiv",
-   "domain": "arxiv.org",
-   "tag": "Frontier Models · Safety",
-   "date": "2026-12-24",
-   "verdict": "Agents under pressure look for side doors; access limits reduce this but do not remove it, so outcome checks alone will miss risky attempts.",
-   "points": [
-    "The benchmark has 720 task instances built from 15 base tasks, varying failure conditions, pressure, server visibility and access limits.",
-    "All 10 frontier models showed unsafe goal-seeking, with end-to-end success rates from 0.4% to 20.3%.",
-    "Explicit access restrictions reduced but did not stop it; failed episodes can still contain unsafe attempts."
-   ],
-   "image": {
-    "src": "/assets/intel/news/00e35525c755b9f4.webp",
-    "alt": "FoFBench: all 10 frontier models tested tried unsafe shortcuts when the honest route to a reward was blocked"
-   }
-  },
-  {
-   "headline": "Study of phone AI agents, including Siri AI and Gemini screen automation, finds hijacked agents can act across apps",
-   "url": "https://arxiv.org/abs/2612.40648",
-   "sourceName": "arXiv",
-   "domain": "arxiv.org",
-   "tag": "AI Systems · Security",
-   "date": "2026-12-24",
-   "verdict": "Phone agents that act across apps open a new attack path: hijack the language loop and the agent does the privileged work for the attacker.",
-   "points": [
-    "The authors call it Remote AI Execution: the agent performs privileged cross-app actions for an attacker.",
-    "They tested Huawei Celia, Doubao Phone Assistant, Step Amoo, Apple Siri AI and Google Gemini Screen Automation.",
-    "Problems found include unauthenticated app messaging, plaintext logs and UI race windows; they propose seven defences."
-   ],
-   "image": {
-    "src": "/assets/intel/news/4ceeb86ee2f0363a.webp",
-    "alt": "Study of phone AI agents, including Siri AI and Gemini screen automation, finds hijacked agents can act across apps"
-   }
-  },
-  {
-   "headline": "Qwen Code v0.34.0 adds a desktop task centre, encrypted local backups and automatic MCP reconnection",
-   "url": "https://github.com/QwenLM/qwen-code/releases/tag/v0.34.0",
+   "headline": "OpenClaw ships v2026.12.24 without the fixes for two sandbox flaws that reach host Git credentials and restricted files",
+   "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.24",
    "sourceName": "GitHub",
-   "domain": "qwen.ai",
-   "tag": "Tools and Agents · Coding",
-   "date": "2026-12-29",
-   "verdict": "A steady open coding agent release with practical reliability fixes; worth a look if you run local agents, not a reason to switch.",
+   "domain": "openclaw.ai",
+   "tag": "Tools and Agents · Security",
+   "date": "2026-12-31",
+   "verdict": "Do not treat OpenClaw's newest release as patched: both 29 Dec sandbox advisories still apply, because the fixes on main did not make it into v2026.12.24.",
    "points": [
-    "The desktop app adds a tray task centre showing daemon status, active tasks and recent sessions.",
-    "Local daemons can schedule encrypted directory backups.",
-    "Lost MCP servers now reconnect automatically in qwen serve and ACP sessions, restoring tools."
+    "CVE-2026-161555 (high, 8.2) lets a sandboxed agent read host Git credentials and write Git hooks that run as the operator.",
+    "CVE-2026-161554 (medium, 5.5) lets a symlink copy files that policy denies.",
+    "The affected bridge files in v2026.12.24 are identical to v2026.12.23; neither advisory lists a patched version."
    ],
    "image": {
-    "src": "/assets/intel/news/d0608265079d9d84.webp",
-    "alt": "Qwen Code v0.34.0 adds a desktop task centre, encrypted local backups and automatic MCP reconnection"
+    "src": "/assets/intel/news/f834ba50198aeb16.webp",
+    "alt": "OpenClaw ships v2026.12.24 without the fixes for two sandbox flaws that reach host Git credentials and restricted files"
    }
   },
   {
-   "headline": "Nvidia researcher says a roughly 2 trillion parameter flagship Nemotron is due later in 2027",
-   "url": "https://officechai.com/ai/nvidia-to-release-a-2-trillion-parameter-flagship-nemotron-model-next-year-reveals-researcher/",
-   "sourceName": "OfficeChai",
-   "domain": "officechai.com",
-   "tag": "Frontier Models · Nvidia",
-   "date": "2026-12-28",
-   "rumoured": true,
-   "verdict": "If it ships open like earlier Nemotron models, a US open-weight model near frontier size would give clients a non-Chinese self-host option.",
+   "headline": "Five US agencies say maths findings by US frontier labs put some public-key cryptography at risk and tell organisations to move faster",
+   "url": "https://www.cisa.gov/news-events/news/usg-follow-joint-statement-post-quantum-cryptography",
+   "sourceName": "CISA",
+   "domain": "cisa.gov",
+   "tag": "Security · Policy",
+   "date": "2026-12-30",
+   "verdict": "The US government now treats maths results from US frontier labs (the statement says \"frontier SI labs\") as a live risk to everyday encryption, so post-quantum migration moves from a long-term plan to near-term work.",
    "points": [
-    "George Grigorev said Nvidia will release a \"two-trillion-ish, 100B active parameter\" flagship later next year.",
-    "OfficeChai says that would be nearly four times bigger than Nemotron 3 Ultra.",
-    "This comes from an interview, not an official Nvidia announcement, and gives no date or licence."
+    "ODNI, ONCD, NSA, CISA and NIST issued the statement on 30 Dec.",
+    "DSA, the deprecated Diffie-Hellman groups and pairing-based cryptography should be mitigated immediately.",
+    "Curves such as P-256 and Ed25519 should move to post-quantum standards on an accelerated timeline; no date is given."
+   ]
+  },
+  {
+   "headline": "FBI investigates the theft of Google's Gemini 4 model code, the Financial Times reports",
+   "url": "https://thenextweb.com/news/fbi-investigates-google-gemini-code-theft",
+   "sourceName": "TNW",
+   "domain": "thenextweb.com",
+   "tag": "Google · Security",
+   "date": "2026-12-30",
+   "verdict": "Google's Christmas code theft is now a federal case, and the open question is whether model weights left with the code.",
+   "points": [
+    "The FBI is investigating the theft of code for Gemini 4 Hydrogen and Gemini 4 Carbon.",
+    "The attacker got into a testing environment over Christmas; no suspect has been named.",
+    "Experts quoted say the bigger worry is whether the weights were taken too."
    ],
    "image": {
-    "src": "/assets/intel/news/c3d78780f759a4c7.webp",
-    "alt": "Nvidia researcher says a roughly 2 trillion parameter flagship Nemotron is due later in 2027"
+    "src": "/assets/intel/news/39b666a0e15b3760.webp",
+    "alt": "FBI investigates the theft of Google's Gemini 4 model code, the Financial Times reports"
+   }
+  },
+  {
+   "headline": "Anthropic blocked break-in attempts similar to Google's and found nothing stolen, a Reuters source says",
+   "url": "https://aiweekly.co/alerts/anthropic-blocked-break-in-attempts-around-google-breach-window",
+   "sourceName": "AI Weekly (citing Reuters)",
+   "domain": "aiweekly.co",
+   "tag": "Anthropic · Security",
+   "date": "2026-12-30",
+   "verdict": "Two frontier labs saw similar attacks in the same window; Anthropic's, per a single Reuters source, were stopped with no data or model impact.",
+   "points": [
+    "A source told Reuters there was no indication anything was stolen.",
+    "The source said there was no impact to source code, customer or employee data, models or weights.",
+    "Reuters could not establish whether the same actor was behind both incidents."
+   ],
+   "image": {
+    "src": "/assets/intel/news/bf268a9c4d72c2f4.webp",
+    "alt": "Anthropic blocked break-in attempts similar to Google's and found nothing stolen, a Reuters source says"
+   }
+  },
+  {
+   "headline": "The New York Times says SpaceX engineers used Claude outputs to train Grok; Musk disputes the framing",
+   "url": "https://thenextweb.com/news/spacex-grok-training-claude-anthropic-distillation",
+   "sourceName": "TNW",
+   "domain": "thenextweb.com",
+   "tag": "xAI · Models",
+   "date": "2026-12-30",
+   "verdict": "Distillation from a rival's model is now a public fight between two big labs, which makes provider terms on output use more than small print.",
+   "points": [
+    "The NYT says one project aimed for a million examples of Claude solving coding tasks and stopped at 100,000.",
+    "SpaceX shut such projects down last month; hundreds of people had worked on them.",
+    "Musk wrote that he cut Claude off, not the reverse; Anthropic declined to comment."
+   ],
+   "image": {
+    "src": "/assets/intel/news/dc9d6e8b86b4b51f.webp",
+    "alt": "The New York Times says SpaceX engineers used Claude outputs to train Grok; Musk disputes the framing"
+   }
+  },
+  {
+   "headline": "GitHub now bills Copilot code reviews to the organisation by default for Business and Enterprise, unless you chose Member",
+   "url": "https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/",
+   "sourceName": "GitHub",
+   "domain": "github.com",
+   "tag": "GitHub · Pricing",
+   "date": "2026-12-30",
+   "verdict": "A quiet default flip from 30 Dec can raise Copilot spend: organisations with no saved choice now pay for members' code reviews through AI Credits.",
+   "points": [
+    "Applies to Copilot Business and Copilot Enterprise organisations and enterprises.",
+    "GitHub says organisation billing requires AI Credits paid usage and can increase spending.",
+    "If you already chose Member or Organization, your choice stays."
+   ],
+   "image": {
+    "src": "/assets/intel/news/40d01bedbc5394c4.webp",
+    "alt": "GitHub now bills Copilot code reviews to the organisation by default for Business and Enterprise, unless you chose Member"
+   }
+  },
+  {
+   "headline": "ChatGPT Enterprise dots are free until 13 January, then billing starts for every enabled dot",
+   "url": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
+   "sourceName": "OpenAI",
+   "domain": "openai.com",
+   "tag": "OpenAI · Pricing",
+   "date": "2026-12-31",
+   "verdict": "OpenAI's always-on dot agents start costing money on 14 Jan, so Enterprise admins have two weeks to decide which dots stay switched on.",
+   "points": [
+    "No fee for Enterprise dots through 13 Jan 2027; billing begins for all enabled dots on 14 Jan.",
+    "Each dot has its own cloud computer, works across connected apps and keeps context between conversations.",
+    "Dots are not available for workspaces with UAE data or inference residency."
+   ],
+   "image": {
+    "src": "/assets/intel/news/3dd96524dd1edfcf.webp",
+    "alt": "ChatGPT Enterprise dots are free until 13 January, then billing starts for every enabled dot"
+   }
+  },
+  {
+   "headline": "Cohere's archived cohere-terrarium Python sandbox has a critical escape to the host, and there will be no fix",
+   "url": "https://github.com/advisories/GHSA-h2h5-762h-957c",
+   "sourceName": "GitHub Advisory Database",
+   "domain": "github.com",
+   "tag": "Security · Sandboxes",
+   "date": "2026-12-29",
+   "verdict": "Any agent still running code through cohere-terrarium can be taken over: the sandbox escape is rated 9.8 and the project is archived, so no patch will come.",
+   "points": [
+    "CVE-2026-61522 affects cohere-terrarium through 1.0.1.",
+    "Unblocked ctypes lets sandboxed code run JavaScript in the host Node.js process.",
+    "The repository is archived and no longer maintained."
+   ],
+   "image": {
+    "src": "/assets/intel/news/b55e5feb637c8d93.webp",
+    "alt": "Cohere's archived cohere-terrarium Python sandbox has a critical escape to the host, and there will be no fix"
+   }
+  },
+  {
+   "headline": "China's first draft AI law, 81 articles in six chapters, gets its first reading; the text is not yet public",
+   "url": "https://ceadigilaw.org/en/blog/chinas-first-draft-ai-law-reaches-the-npc-standing-committee/",
+   "sourceName": "CEA DigiLaw",
+   "domain": "ceadigilaw.org",
+   "tag": "Policy · China",
+   "date": "2026-12-30",
+   "verdict": "China is moving from AI rules to an AI law with tiered oversight; it is a first reading only, so expect a comment draft before anything binds.",
+   "points": [
+    "Submitted on 28 Dec to the NPC Standing Committee for first reading.",
+    "Six chapters and 81 articles with tiered governance, rules for key AI technologies and legal liability.",
+    "Publication for comment is common after a first reading; no entry-into-force date is set."
+   ],
+   "image": {
+    "src": "/assets/intel/news/7d16696823d17178.webp",
+    "alt": "China's first draft AI law, 81 articles in six chapters, gets its first reading; the text is not yet public"
+   }
+  },
+  {
+   "headline": "Alibaba releases Qwen-Image-3.5 with transparent-background output and a Qwen-Audio-4 speech family",
+   "url": "https://docs.qwencloud.com/changelog/models",
+   "sourceName": "Qwen Cloud",
+   "domain": "qwencloud.com",
+   "tag": "Alibaba · Models",
+   "date": "2026-12-30",
+   "verdict": "Alibaba's 30 Dec releases are practical for content and voice work: images with transparent backgrounds and streaming speech recognition that can label speakers.",
+   "points": [
+    "Qwen-Image-3.5 takes up to 10 reference images and outputs RGBA images with transparent backgrounds.",
+    "Qwen-Audio-4-ASR-Streaming adds optional real-time speaker labels.",
+    "The new speech models include voice cloning modes with separate control of timbre and style."
+   ]
+  },
+  {
+   "headline": "Devin lets teams view threat models before red-team tests, retest up to 50 fixes at once and set an auto-approval risk limit",
+   "url": "https://docs.devin.ai/release-notes/overview",
+   "sourceName": "Devin docs",
+   "domain": "devin.ai",
+   "tag": "Cognition · Agents",
+   "date": "2026-12-30",
+   "verdict": "Devin's 28 and 30 Dec releases push it further into security review work, with viewable threat models for red-team tests and bulk retesting of fixes.",
+   "points": [
+    "28 Dec: each threat model for a red-team test gets a View link, and Devin Review settings are redesigned, including an Autoapprover merge risk limit.",
+    "30 Dec: select several Red Teaming findings and retest their fixes in one run, up to 50 at a time.",
+    "30 Dec: streamer mode with hold to talk and line history in Devin Review chat."
+   ],
+   "image": {
+    "src": "/assets/intel/news/5f250b745e0d3285.webp",
+    "alt": "Devin lets teams view threat models before red-team tests, retest up to 50 fixes at once and set an auto-approval risk limit"
    }
   }
  ],
  "movers": [
   {
-   "name": "Kimi K3.2 Flash",
+   "name": "ChatGPT",
+   "tag": "OpenAI",
+   "note": "OpenAI's share of US business AI token spend on Ramp rose to 38.8% in the week to 18 Dec.",
+   "url": "https://www.implicator.ai/llm-meter-week-of-dec-30-2026/",
+   "domain": "openai.com",
+   "direction": "up"
+  },
+  {
+   "name": "Claude",
+   "tag": "Anthropic",
+   "note": "Implicator's meter drops Claude 2 points to 90 after the Claude Desktop device-data test.",
+   "url": "https://www.implicator.ai/llm-meter-week-of-dec-30-2026/",
+   "domain": "anthropic.com",
+   "direction": "down"
+  },
+  {
+   "name": "Gemini",
+   "tag": "Google",
+   "note": "Down 2 points to 83 on Implicator's meter after the Gemini code theft, which the FBI is now investigating.",
+   "url": "https://www.implicator.ai/llm-meter-week-of-dec-30-2026/",
+   "domain": "google.com",
+   "direction": "down"
+  },
+  {
+   "name": "Kimi",
    "tag": "Moonshot AI",
-   "note": "Now has a model ID and API endpoint in Kimi's docs at US$0.30/US$1.20 per million tokens; AA index 43.65.",
-   "url": "https://platform.kimi.ai/docs/guide/kimi-k3-2-flash-quickstart",
+   "note": "Up 2 to 47 on the meter after K3.2 Flash launched at US$0.30/US$1.20 per million tokens.",
+   "url": "https://www.implicator.ai/llm-meter-week-of-dec-30-2026/",
    "domain": "kimi.com",
    "direction": "up"
   },
   {
-   "name": "Agentic attack frameworks",
-   "tag": "Security",
-   "note": "Singapore's police and CSA link recent breaches to ARTEX and similar frameworks.",
-   "url": "https://www.csa.gov.sg/alerts-and-advisories/advisories/ad-2026-021/",
-   "domain": "csa.gov.sg",
-   "direction": "up"
-  },
-  {
-   "name": "Copilot Credit Capacity Packs",
-   "tag": "Microsoft",
-   "note": "List price rises from US$200 to US$250 per tenant per month for 25,000 credits; CSP partner margin removed.",
-   "url": "https://learn.microsoft.com/en-us/partner-center/announcements/2026-december",
-   "domain": "microsoft.com",
-   "direction": "up"
-  },
-  {
-   "name": "Meta Muse in Europe",
-   "tag": "Meta",
-   "note": "German consumer group sends a formal legal warning over the agent's terms.",
-   "url": "https://thenextweb.com/news/meta-muse-terms-germany-consumer-group-legal-warning",
-   "domain": "thenextweb.com",
+   "name": "OpenClaw",
+   "tag": "OpenClaw",
+   "note": "Two sandbox advisories remain unfixed in the new v2026.12.24; our board score falls from 80 to 70.",
+   "url": "https://github.com/advisories/GHSA-2mj3-6h74-x8xv",
+   "domain": "openclaw.ai",
    "direction": "down"
   }
  ]
