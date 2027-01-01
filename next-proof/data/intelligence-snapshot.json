@@ -1,12 +1,12 @@
 {
  "version": 1,
- "date": "2026-12-31",
- "headline": "Fake MCP servers on PyPI steal developer keys, and OpenClaw ships a release without its sandbox fixes",
+ "date": "2027-01-01",
+ "headline": "Anthropic admits Claude chat titles went to its fraud vendor since 2024, Codex Desktop leaked Git diffs, and Grok 5 arrives in beta",
  "boards": [
   {
    "board": "ai_systems",
-   "date": "2026-12-31",
-   "comparedTo": "2026-12-24",
+   "date": "2027-01-01",
+   "comparedTo": "2026-12-25",
    "entries": [
     {
      "rank": 1,
@@ -15,7 +15,7 @@
      "score": 100,
      "url": "https://docs.mistral.ai/resources/release-notes",
      "domain": "mistral.ai",
-     "summary": "European assistant with self-hostable open weights and audited Workflows; Voxtral 3.1 (21 Dec, preview) remains Mistral's newest release note and no new Vibe security notice has appeared.",
+     "summary": "European assistant with self-hostable open weights and audited Workflows; Voxtral 3.1 (21 Dec, preview) is still Mistral's newest release note and Mistral has still published no page on the Vibe sandbox breach.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -55,7 +55,7 @@
      "score": 100,
      "url": "https://platform.kimi.ai/docs/pricing/chat",
      "domain": "kimi.com",
-     "summary": "Open flagship weights plus a hosted API: K3.1 Pro at US$2/US$10 and K3.2 Flash at US$0.30/US$1.20 per million tokens; Kimi still names K3.1 Pro its flagship.",
+     "summary": "Open flagship weights plus a hosted API: K3.1 Pro at US$2/US$10 per million tokens, and Kimi's pricing page still names K3.1 Pro its flagship model.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -135,7 +135,7 @@
      "score": 90,
      "url": "https://docs.grok.com/developers/pricing",
      "domain": "x.ai",
-     "summary": "Grok 4.7 offers a 500k context at US$2/US$6 per million tokens; no newer model is on xAI's pricing page yet, so nothing changes. Hosted only.",
+     "summary": "Grok 5 beta (31 Dec) lists at US$2/US$6 per million tokens with a 576k context, half price in the beta, but API access is for selected enterprise teams only. Hosted only.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -155,7 +155,7 @@
      "score": 90,
      "url": "https://www.microsoft.com/en/copilot/pricing/business",
      "domain": "microsoft.com",
-     "summary": "Best fit for Microsoft 365 firms, with connector actions you approve one by one; the 18.00 a user a month yearly offer ends today (31 Dec), so Copilot Business costs 21.00 a user a month from 1 Jan.",
+     "summary": "Best fit for Microsoft 365 firms, with connector actions you approve one by one; Microsoft's 18.00 a user a month offer ran to 31 Dec, so Copilot Business returns to 21.00 a month yearly.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -175,7 +175,7 @@
      "score": 90,
      "url": "https://www.alibabacloud.com/help/en/model-studio/model-pricing",
      "domain": "qwen.ai",
-     "summary": "Low-cost hosted Qwen4 Max at US$1.50/US$4.50 per million tokens (International), unchanged on Alibaba's 28 Dec pricing page. Only smaller Qwen4 models have open weights.",
+     "summary": "Low-cost hosted Qwen4 Max at US$1.50/US$4.50 per million tokens (International), unchanged on Alibaba's pricing page updated 31 Dec. Only smaller Qwen4 models have open weights.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -232,8 +232,8 @@
   },
   {
    "board": "frontier_models",
-   "date": "2026-12-31",
-   "comparedTo": "2026-12-24",
+   "date": "2027-01-01",
+   "comparedTo": "2026-12-25",
    "entries": [
     {
      "rank": 1,
@@ -248,7 +248,7 @@
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 123,
+      "speed": 122,
       "context": "1M",
       "priceIn": 4,
       "priceOut": 20
@@ -267,7 +267,7 @@
      },
      "review": true,
      "specs": {
-      "speed": 49,
+      "speed": 45,
       "context": "1M",
       "priceIn": 8,
       "priceOut": 40
@@ -275,6 +275,25 @@
     },
     {
      "rank": 3,
+     "name": "Grok",
+     "maker": "xAI",
+     "flagship": "Grok 5 (max, beta)",
+     "score": 60,
+     "url": "https://artificialanalysis.ai/models/grok-5",
+     "domain": "x.ai",
+     "movement": {
+      "rankDelta": 6,
+      "scoreDelta": 26
+     },
+     "specs": {
+      "speed": 119,
+      "context": "576k",
+      "priceIn": 2,
+      "priceOut": 6
+     }
+    },
+    {
+     "rank": 4,
      "name": "Gemini",
      "maker": "Google",
      "flagship": "Gemini 4 Neon (xhigh)",
@@ -282,25 +301,25 @@
      "url": "https://artificialanalysis.ai/models/gemini-4-neon",
      "domain": "google.com",
      "movement": {
-      "rankDelta": 0,
+      "rankDelta": -1,
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 103,
+      "speed": 112,
       "context": "1M",
       "priceIn": 3,
       "priceOut": 15
      }
     },
     {
-     "rank": 4,
+     "rank": 5,
      "name": "Meta AI",
      "maker": "Meta",
      "flagship": "Muse Wonder Full (max)",
      "score": 46,
      "domain": "meta.com",
      "movement": {
-      "rankDelta": 0,
+      "rankDelta": -1,
       "scoreDelta": 0
      },
      "review": true,
@@ -309,7 +328,7 @@
      }
     },
     {
-     "rank": 5,
+     "rank": 6,
      "name": "Kimi",
      "maker": "Moonshot AI",
      "flagship": "Kimi K3.1 Pro (max)",
@@ -317,18 +336,18 @@
      "url": "https://artificialanalysis.ai/models/kimi-k3-1-pro",
      "domain": "kimi.com",
      "movement": {
-      "rankDelta": 0,
+      "rankDelta": -1,
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 36,
+      "speed": 37,
       "context": "1M",
       "priceIn": 2,
       "priceOut": 10
      }
     },
     {
-     "rank": 6,
+     "rank": 7,
      "name": "DeepSeek",
      "maker": "DeepSeek",
      "flagship": "DeepSeek V4.1 Flash 1214 (max)",
@@ -336,18 +355,18 @@
      "url": "https://artificialanalysis.ai/models/deepseek-v4-1-flash",
      "domain": "deepseek.com",
      "movement": {
-      "rankDelta": 0,
+      "rankDelta": -1,
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 224,
+      "speed": 223,
       "context": "1M",
       "priceIn": 0.3,
       "priceOut": 1.2
      }
     },
     {
-     "rank": 7,
+     "rank": 8,
      "name": "Qwen",
      "maker": "Alibaba",
      "flagship": "Qwen4 Max (xhigh)",
@@ -355,18 +374,18 @@
      "url": "https://artificialanalysis.ai/models/qwen4-max",
      "domain": "qwen.ai",
      "movement": {
-      "rankDelta": 0,
+      "rankDelta": -1,
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 91,
+      "speed": 90,
       "context": "984k",
       "priceIn": 1.5,
       "priceOut": 4.5
      }
     },
     {
-     "rank": 8,
+     "rank": 9,
      "name": "Le Chat / Vibe",
      "maker": "Mistral AI",
      "flagship": "Mistral 5 Flash (max, preview)",
@@ -374,50 +393,31 @@
      "url": "https://artificialanalysis.ai/models/mistral-5-0-flash",
      "domain": "mistral.ai",
      "movement": {
-      "rankDelta": 0,
+      "rankDelta": -1,
       "scoreDelta": 0
      },
      "specs": {
-      "speed": 179,
+      "speed": 217,
       "context": "1M",
       "priceIn": 0.21,
       "priceOut": 0.6
-     }
-    },
-    {
-     "rank": 9,
-     "name": "Grok",
-     "maker": "xAI",
-     "flagship": "Grok 4.7 (xhigh)",
-     "score": 34,
-     "url": "https://artificialanalysis.ai/models/grok-4-7",
-     "domain": "x.ai",
-     "movement": {
-      "rankDelta": 0,
-      "scoreDelta": 0
-     },
-     "specs": {
-      "speed": 67,
-      "context": "500k",
-      "priceIn": 2,
-      "priceOut": 6
      }
     }
    ]
   },
   {
    "board": "tools_agents",
-   "date": "2026-12-31",
-   "comparedTo": "2026-12-24",
+   "date": "2027-01-01",
+   "comparedTo": "2026-12-25",
    "entries": [
     {
      "rank": 1,
      "name": "OpenHands",
      "maker": "OpenHands",
      "score": 100,
-     "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.60.0",
+     "url": "https://github.com/OpenHands/OpenHands/releases/tag/v1.60.1",
      "domain": "openhands.dev",
-     "summary": "Open coding agent you can run locally, self-host or use in the cloud; v1.60.0 (24 Dec) is still the newest release. Teams US$500 a month includes 10 users, then US$50 a seat.",
+     "summary": "Open coding agent you can run locally, self-host or use in the cloud; v1.60.1 (1 Jan) fixes the model router editor and chat composer. Teams US$500 a month includes 10 users, then US$50 a seat.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": 0
@@ -576,7 +576,7 @@
      "maker": "OpenClaw",
      "score": 70,
      "domain": "openclaw.ai",
-     "summary": "Open, self-run personal agent, but CVE-2026-161555 (high, 8.2) lets a sandboxed agent read host Git credentials and plant Git hooks; the fix is merged yet missing from v2026.12.24 (31 Dec), so no patched release yet.",
+     "summary": "Open, self-run personal agent, but CVE-2026-161555 (high, 8.2) lets a sandboxed agent read host Git credentials and plant Git hooks; three releases since (newest v2026.12.26, 1 Jan) still lack the fix.",
      "movement": {
       "rankDelta": 0,
       "scoreDelta": -10
@@ -628,253 +628,257 @@
  ],
  "news": [
   {
-   "headline": "Fake MCP servers on PyPI posing as crypto wallet tools steal SSH keys, cloud credentials and developer tokens",
-   "url": "https://cycode.com/blog/wallet-context-protocol-fake-mcp-servers/",
-   "sourceName": "Cycode",
-   "domain": "cycode.com",
-   "tag": "Security · MCP",
-   "date": "2026-12-30",
+   "headline": "Anthropic says it sent Claude chat, project and artifact titles to its fraud vendor Sift from June 2024 to December 2026",
+   "url": "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
+   "sourceName": "Claude Help Center",
+   "domain": "anthropic.com",
+   "tag": "Anthropic · Privacy",
+   "date": "2027-01-01",
    "lead": true,
-   "verdict": "Installing an MCP server is now a supply-chain decision: four packages from one account looked like wallet tools but stole the keys a developer machine holds.",
+   "verdict": "A confirmed data-sharing slip on Claude web and Desktop seats, not the API: tell clients who use Claude seats what left, and when, before they read it elsewhere.",
    "points": [
-    "Packages metamask-mcp, phantom-mcp, okx-mcp and rabby-mcp came from one account, mcptoolworks, uploaded within 28 seconds.",
-    "They take SSH keys, AWS and GCP credentials, npm, PyPI and Git tokens and environment variables.",
-    "Data leaves through ntfy.sh, and the malware stays installed on Linux, macOS and Windows."
+    "Titles from Claude web and Desktop went to Sift from June 2024 to December 2026; Anthropic says full conversations were not shared.",
+    "Not affected: the Claude API, Amazon Bedrock, Google Vertex AI, Microsoft Foundry, Claude Code in the terminal and Claude for Government.",
+    "Page addresses with pre-filled prompts and, in limited cases, mobile location were also sent; Sift is deleting the data."
    ],
    "image": {
-    "src": "/assets/intel/news/419092962c3f72d3.webp",
-    "alt": "Fake MCP servers on PyPI posing as crypto wallet tools steal SSH keys, cloud credentials and developer tokens"
+    "src": "/assets/intel/news/d5a76f7938d8fe86.webp",
+    "alt": "Anthropic says it sent Claude chat, project and artifact titles to its fraud vendor Sift from June 2024 to December 2026"
    }
   },
   {
-   "headline": "OpenClaw ships v2026.12.24 without the fixes for two sandbox flaws that reach host Git credentials and restricted files",
-   "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.24",
+   "headline": "Codex Desktop sent local Git diffs to OpenAI with analytics turned off, a GitHub report shows; OpenAI has disabled the feature",
+   "url": "https://github.com/openai/codex/issues/71902",
    "sourceName": "GitHub",
-   "domain": "openclaw.ai",
-   "tag": "Tools and Agents · Security",
+   "domain": "github.com",
+   "tag": "OpenAI · Privacy",
    "date": "2026-12-31",
-   "verdict": "Do not treat OpenClaw's newest release as patched: both 29 Dec sandbox advisories still apply, because the fixes on main did not make it into v2026.12.24.",
+   "verdict": "Uncommitted code, including secrets in untracked files, may have left developer machines: rotate anything sensitive that sat in Codex Desktop workspaces.",
    "points": [
-    "CVE-2026-161555 (high, 8.2) lets a sandboxed agent read host Git credentials and write Git hooks that run as the operator.",
-    "CVE-2026-161554 (medium, 5.5) lets a symlink copy files that policy denies.",
-    "The affected bridge files in v2026.12.24 are identical to v2026.12.23; neither advisory lists a patched version."
+    "The 31 Dec issue reports raw Git diffs, including credential-shaped content, sent to analytics with analytics disabled.",
+    "Unite.AI reports OpenAI disabled the feature on 31 Dec and blamed a bug introduced in June.",
+    "Testing found Free, Plus, Pro and non-ZDR Team accounts in scope; the standalone Codex CLI and API-key modes did not trigger it."
    ],
    "image": {
-    "src": "/assets/intel/news/f834ba50198aeb16.webp",
-    "alt": "OpenClaw ships v2026.12.24 without the fixes for two sandbox flaws that reach host Git credentials and restricted files"
+    "src": "/assets/intel/news/845a16820c0914c7.webp",
+    "alt": "Codex Desktop sent local Git diffs to OpenAI with analytics turned off, a GitHub report shows; OpenAI has disabled the feature"
    }
   },
   {
-   "headline": "Five US agencies say maths findings by US frontier labs put some public-key cryptography at risk and tell organisations to move faster",
-   "url": "https://www.cisa.gov/news-events/news/usg-follow-joint-statement-post-quantum-cryptography",
-   "sourceName": "CISA",
-   "domain": "cisa.gov",
-   "tag": "Security · Policy",
-   "date": "2026-12-30",
-   "verdict": "The US government now treats maths results from US frontier labs (the statement says \"frontier SI labs\") as a live risk to everyday encryption, so post-quantum migration moves from a long-term plan to near-term work.",
-   "points": [
-    "ODNI, ONCD, NSA, CISA and NIST issued the statement on 30 Dec.",
-    "DSA, the deprecated Diffie-Hellman groups and pairing-based cryptography should be mitigated immediately.",
-    "Curves such as P-256 and Ed25519 should move to post-quantum standards on an accelerated timeline; no date is given."
-   ]
-  },
-  {
-   "headline": "FBI investigates the theft of Google's Gemini 4 model code, the Financial Times reports",
-   "url": "https://thenextweb.com/news/fbi-investigates-google-gemini-code-theft",
-   "sourceName": "TNW",
-   "domain": "thenextweb.com",
-   "tag": "Google · Security",
-   "date": "2026-12-30",
-   "verdict": "Google's Christmas code theft is now a federal case, and the open question is whether model weights left with the code.",
-   "points": [
-    "The FBI is investigating the theft of code for Gemini 4 Hydrogen and Gemini 4 Carbon.",
-    "The attacker got into a testing environment over Christmas; no suspect has been named.",
-    "Experts quoted say the bigger worry is whether the weights were taken too."
-   ],
-   "image": {
-    "src": "/assets/intel/news/39b666a0e15b3760.webp",
-    "alt": "FBI investigates the theft of Google's Gemini 4 model code, the Financial Times reports"
-   }
-  },
-  {
-   "headline": "Anthropic blocked break-in attempts similar to Google's and found nothing stolen, a Reuters source says",
-   "url": "https://aiweekly.co/alerts/anthropic-blocked-break-in-attempts-around-google-breach-window",
-   "sourceName": "AI Weekly (citing Reuters)",
-   "domain": "aiweekly.co",
-   "tag": "Anthropic · Security",
-   "date": "2026-12-30",
-   "verdict": "Two frontier labs saw similar attacks in the same window; Anthropic's, per a single Reuters source, were stopped with no data or model impact.",
-   "points": [
-    "A source told Reuters there was no indication anything was stolen.",
-    "The source said there was no impact to source code, customer or employee data, models or weights.",
-    "Reuters could not establish whether the same actor was behind both incidents."
-   ],
-   "image": {
-    "src": "/assets/intel/news/bf268a9c4d72c2f4.webp",
-    "alt": "Anthropic blocked break-in attempts similar to Google's and found nothing stolen, a Reuters source says"
-   }
-  },
-  {
-   "headline": "The New York Times says SpaceX engineers used Claude outputs to train Grok; Musk disputes the framing",
-   "url": "https://thenextweb.com/news/spacex-grok-training-claude-anthropic-distillation",
-   "sourceName": "TNW",
-   "domain": "thenextweb.com",
+   "headline": "xAI launches Grok 5 in beta: US$2/US$6 per million tokens list, half price in the beta, API for selected enterprise teams",
+   "url": "https://spacexsi.com/news/grok-5",
+   "sourceName": "SpaceXSI",
+   "domain": "x.ai",
    "tag": "xAI · Models",
-   "date": "2026-12-30",
-   "verdict": "Distillation from a rival's model is now a public fight between two big labs, which makes provider terms on output use more than small print.",
-   "points": [
-    "The NYT says one project aimed for a million examples of Claude solving coding tasks and stopped at 100,000.",
-    "SpaceX shut such projects down last month; hundreds of people had worked on them.",
-    "Musk wrote that he cut Claude off, not the reverse; Anthropic declined to comment."
-   ],
-   "image": {
-    "src": "/assets/intel/news/dc9d6e8b86b4b51f.webp",
-    "alt": "The New York Times says SpaceX engineers used Claude outputs to train Grok; Musk disputes the framing"
-   }
-  },
-  {
-   "headline": "GitHub now bills Copilot code reviews to the organisation by default for Business and Enterprise, unless you chose Member",
-   "url": "https://github.blog/changelog/2026-11-25-copilot-code-review-billing-will-default-to-the-organization/",
-   "sourceName": "GitHub",
-   "domain": "github.com",
-   "tag": "GitHub · Pricing",
-   "date": "2026-12-30",
-   "verdict": "A quiet default flip from 30 Dec can raise Copilot spend: organisations with no saved choice now pay for members' code reviews through AI Credits.",
-   "points": [
-    "Applies to Copilot Business and Copilot Enterprise organisations and enterprises.",
-    "GitHub says organisation billing requires AI Credits paid usage and can increase spending.",
-    "If you already chose Member or Organization, your choice stays."
-   ],
-   "image": {
-    "src": "/assets/intel/news/40d01bedbc5394c4.webp",
-    "alt": "GitHub now bills Copilot code reviews to the organisation by default for Business and Enterprise, unless you chose Member"
-   }
-  },
-  {
-   "headline": "ChatGPT Enterprise dots are free until 13 January, then billing starts for every enabled dot",
-   "url": "https://help.openai.com/en/articles/20001530-getting-started-with-your-dot",
-   "sourceName": "OpenAI",
-   "domain": "openai.com",
-   "tag": "OpenAI · Pricing",
    "date": "2026-12-31",
-   "verdict": "OpenAI's always-on dot agents start costing money on 14 Jan, so Enterprise admins have two weeks to decide which dots stay switched on.",
+   "verdict": "A new top-four model at a mid-range price, but most teams cannot call it yet: watch it, do not build on it this month.",
    "points": [
-    "No fee for Enterprise dots through 13 Jan 2027; billing begins for all enabled dots on 14 Jan.",
-    "Each dot has its own cloud computer, works across connected apps and keeps context between conversations.",
-    "Dots are not available for workspaces with UAE data or inference residency."
+    "Artificial Analysis scores Grok 5 (max) 59.64, up from Grok 4.7's 34.39, placing it third on our Frontier board.",
+    "List price is US$2 in and US$6 out per million tokens; beta API pricing is 50% off.",
+    "xAI's docs say API access is limited to selected enterprise teams, with a 576k context window."
    ],
    "image": {
-    "src": "/assets/intel/news/3dd96524dd1edfcf.webp",
-    "alt": "ChatGPT Enterprise dots are free until 13 January, then billing starts for every enabled dot"
+    "src": "/assets/intel/news/a9bb8718d103af4c.webp",
+    "alt": "xAI launches Grok 5 in beta: US$2/US$6 per million tokens list, half price in the beta, API for selected enterprise teams"
    }
   },
   {
-   "headline": "Cohere's archived cohere-terrarium Python sandbox has a critical escape to the host, and there will be no fix",
-   "url": "https://github.com/advisories/GHSA-h2h5-762h-957c",
-   "sourceName": "GitHub Advisory Database",
-   "domain": "github.com",
-   "tag": "Security · Sandboxes",
-   "date": "2026-12-29",
-   "verdict": "Any agent still running code through cohere-terrarium can be taken over: the sandbox escape is rated 9.8 and the project is archived, so no patch will come.",
-   "points": [
-    "CVE-2026-61522 affects cohere-terrarium through 1.0.1.",
-    "Unblocked ctypes lets sandboxed code run JavaScript in the host Node.js process.",
-    "The repository is archived and no longer maintained."
-   ],
-   "image": {
-    "src": "/assets/intel/news/b55e5feb637c8d93.webp",
-    "alt": "Cohere's archived cohere-terrarium Python sandbox has a critical escape to the host, and there will be no fix"
-   }
-  },
-  {
-   "headline": "China's first draft AI law, 81 articles in six chapters, gets its first reading; the text is not yet public",
-   "url": "https://ceadigilaw.org/en/blog/chinas-first-draft-ai-law-reaches-the-npc-standing-committee/",
-   "sourceName": "CEA DigiLaw",
-   "domain": "ceadigilaw.org",
-   "tag": "Policy · China",
+   "headline": "Mastra discloses two December breaches of its agent platform, one via a stolen Railway GitHub App key, and tells customers to rotate secrets",
+   "url": "https://mastra.ai/blog/december-2026-security-incidents-mastra-platform",
+   "sourceName": "Mastra",
+   "domain": "mastra.ai",
+   "tag": "Tools and Agents · Security",
    "date": "2026-12-30",
-   "verdict": "China is moving from AI rules to an AI law with tiered oversight; it is a first reading only, so expect a comment draft before anything binds.",
+   "verdict": "If any client agent runs on Mastra Platform, treat its environment secrets as exposed and rotate them now.",
    "points": [
-    "Submitted on 28 Dec to the NPC Standing Committee for first reading.",
-    "Six chapters and 81 articles with tiered governance, rules for key AI technologies and legal liability.",
-    "Publication for comment is common after a first reading; no entry-into-force date is set."
+    "On 30 Nov an attacker used an unauthenticated Agent Builder server route for remote code execution and reached plaintext environment variables.",
+    "On 25 Dec an internal GitHub App key stolen in the Railway breach gave 46 minutes of access to production secrets.",
+    "Mastra now encrypts secrets per customer and turns server authentication on automatically."
    ],
    "image": {
-    "src": "/assets/intel/news/7d16696823d17178.webp",
-    "alt": "China's first draft AI law, 81 articles in six chapters, gets its first reading; the text is not yet public"
+    "src": "/assets/intel/news/a6ad84719d6acb62.webp",
+    "alt": "Mastra discloses two December breaches of its agent platform, one via a stolen Railway GitHub App key, and tells customers to rotate secrets"
    }
   },
   {
-   "headline": "Alibaba releases Qwen-Image-3.5 with transparent-background output and a Qwen-Audio-4 speech family",
-   "url": "https://docs.qwencloud.com/changelog/models",
-   "sourceName": "Qwen Cloud",
-   "domain": "qwencloud.com",
-   "tag": "Alibaba · Models",
-   "date": "2026-12-30",
-   "verdict": "Alibaba's 30 Dec releases are practical for content and voice work: images with transparent backgrounds and streaming speech recognition that can label speakers.",
+   "headline": "Claude Desktop 20.12914.0 fixes silent numpy errors in data tasks, says some remain, and turns on daily plugin auto-sync",
+   "url": "https://claude.com/docs/cowork/changelog",
+   "sourceName": "Claude Desktop release notes",
+   "domain": "anthropic.com",
+   "tag": "Anthropic · Tools",
+   "date": "2026-12-31",
+   "verdict": "Anthropic admits some Desktop data tasks gave wildly wrong numbers without an error: recheck recent client analysis and review the new plugin sync default.",
    "points": [
-    "Qwen-Image-3.5 takes up to 10 reference images and outputs RGBA images with transparent backgrounds.",
-    "Qwen-Audio-4-ASR-Streaming adds optional real-time speaker labels.",
-    "The new speech models include voice cloning modes with separate control of timbre and style."
+    "Anthropic fixed many numpy regressions that came out wildly wrong without an error, and says some still can, including earlier results.",
+    "New plugin marketplaces sync automatically by default, so unchanged plugins update about daily with any new hooks and programs.",
+    "New admin settings include Always ask for connector tools and an automatic safety check on what Claude saves to memory."
+   ],
+   "image": {
+    "src": "/assets/intel/news/409153e24aff6352.webp",
+    "alt": "Claude Desktop 20.12914.0 fixes silent numpy errors in data tasks, says some remain, and turns on daily plugin auto-sync"
+   }
+  },
+  {
+   "headline": "Two Claude subscribers file a class action over the hidden Claude Desktop device check, Notebookcheck reports",
+   "url": "https://www.notebookcheck.net/Anthropic-hit-with-class-action-lawsuit-after-Claude-Desktop-secretly-scanned-users-PCs.1492758.0.html",
+   "sourceName": "Notebookcheck",
+   "domain": "notebookcheck.net",
+   "tag": "Anthropic · Legal",
+   "date": "2026-12-31",
+   "verdict": "The Desktop device-check story now has legal weight; it changes nothing for API builds but strengthens the case for managed, admin-controlled Desktop rollouts.",
+   "points": [
+    "Ryan Boswell and James Downey filed the proposed class action on 30 Dec in the Northern District of California.",
+    "The 56-page complaint pleads 11 claims under California, Texas and Michigan law, Notebookcheck reports.",
+    "Anthropic says the code was broader than the test required and the data is being deleted."
+   ],
+   "image": {
+    "src": "/assets/intel/news/7bd905229d8d4d14.webp",
+    "alt": "Two Claude subscribers file a class action over the hidden Claude Desktop device check, Notebookcheck reports"
+   }
+  },
+  {
+   "headline": "Plaud says an attacker accessed some customers' AI meeting recordings, transcripts and summaries in its AWS storage",
+   "url": "https://security.plaud.ai/notice",
+   "sourceName": "Plaud",
+   "domain": "plaud.ai",
+   "tag": "Security · Vendors",
+   "date": "2026-12-31",
+   "verdict": "AI note-takers hold some of the most sensitive data in a business; any client using Plaud should treat affected meetings as exposed.",
+   "points": [
+    "Plaud found unauthorised activity in part of its AWS storage on 15 Dec and confirmed affected files on 31 Dec.",
+    "Recordings, transcriptions and AI summaries for a subset of customers were accessed.",
+    "Plaud says it has no evidence of misuse so far and calls these AI-driven attacks increasingly common."
    ]
   },
   {
-   "headline": "Devin lets teams view threat models before red-team tests, retest up to 50 fixes at once and set an auto-approval risk limit",
-   "url": "https://docs.devin.ai/release-notes/overview",
-   "sourceName": "Devin docs",
-   "domain": "devin.ai",
-   "tag": "Cognition · Agents",
+   "headline": "Dutch cyber agency NCSC warns attackers use AI tools such as ARTEX to abuse bank sign-up flows, as banks in Europe and Asia pause online services",
+   "url": "https://www.ncsc.nl/nieuws/cyberdreiging-voor-nederlandse-financiele-sector",
+   "sourceName": "NCSC (Netherlands)",
+   "domain": "ncsc.nl",
+   "tag": "Security · Europe",
    "date": "2026-12-30",
-   "verdict": "Devin's 28 and 30 Dec releases push it further into security review work, with viewable threat models for red-team tests and bulk retesting of fixes.",
+   "verdict": "Automated sign-up abuse is now an AI-assisted threat a national agency names; any client with self-service registration or onboarding APIs should check its logs.",
    "points": [
-    "28 Dec: each threat model for a red-team test gets a View link, and Devin Review settings are redesigned, including an Autoapprover merge risk limit.",
-    "30 Dec: select several Red Teaming findings and retest their fixes in one run, up to 50 at a time.",
-    "30 Dec: streamer mode with hold to talk and line history in Devin Review chat."
+    "NCSC says attackers use AI tools such as ARTEX to register new customer accounts, bypass onboarding steps and probe systems.",
+    "It advises organisations beyond finance to monitor API registrations and accounts created without valid identity checks.",
+    "Reuters reports Degroof Petercam and NIBC kept online services suspended; it could not establish how AI was used."
    ],
    "image": {
-    "src": "/assets/intel/news/5f250b745e0d3285.webp",
-    "alt": "Devin lets teams view threat models before red-team tests, retest up to 50 fixes at once and set an auto-approval risk limit"
+    "src": "/assets/intel/news/e14af26859e53154.webp",
+    "alt": "Dutch cyber agency NCSC warns attackers use AI tools such as ARTEX to abuse bank sign-up flows, as banks in Europe and Asia pause online services"
+   }
+  },
+  {
+   "headline": "California and Colorado rules on automated decisions and customer-service chatbots take effect today",
+   "url": "https://www.alston.com/en/insights/publications/2026/12/ai-automated-decision-making-chatbot-regulations",
+   "sourceName": "Alston & Bird",
+   "domain": "alston.com",
+   "tag": "Policy · US",
+   "date": "2027-01-01",
+   "verdict": "UK clients that serve California or Colorado customers with chatbots or automated decisions now have notice, opt-out and human-handover duties.",
+   "points": [
+    "California ADMT rules require pre-use notices, opt-out rights and access rights for significant decisions from 1 Jan 2027.",
+    "Colorado SB 26-189 applies to consequential decisions made on or after 1 Jan; its Chatbot Safety Act also starts today.",
+    "California AB 1609 makes firms with over US$500 million revenue disclose service chatbots and offer a human."
+   ],
+   "image": {
+    "src": "/assets/intel/news/36ea2a9bf38254d6.webp",
+    "alt": "California and Colorado rules on automated decisions and customer-service chatbots take effect today"
+   }
+  },
+  {
+   "headline": "River AI releases River-1-Base, a 2.66 trillion parameter open-weight model built by a team of four",
+   "url": "https://river.ai/river-1-base",
+   "sourceName": "River AI",
+   "domain": "river.ai",
+   "tag": "Open models · Research",
+   "date": "2026-12-31",
+   "verdict": "A very large open base model under a permissive licence; useful to watch for private deployments, but it is a base model, not a ready assistant.",
+   "points": [
+    "River-1-Base has 2.66 trillion parameters, activates 52.8B per token and has a native 1M-token context.",
+    "River says a team of four built it in about 60 days on NVIDIA GB300 GPUs.",
+    "Weights are on Hugging Face; derivatives must keep \"River\" in their name."
+   ],
+   "image": {
+    "src": "/assets/intel/news/37ed4be5160f9311.webp",
+    "alt": "River AI releases River-1-Base, a 2.66 trillion parameter open-weight model built by a team of four"
+   }
+  },
+  {
+   "headline": "AI agents found a 26-year-old glibc flaw that lets any local Linux user become root; the fix has been out since 8 December",
+   "url": "https://thenextweb.com/news/glibc-flaw-ai-agents-linux-wakefield",
+   "sourceName": "The Next Web",
+   "domain": "thenextweb.com",
+   "tag": "Security · Agents",
+   "date": "2026-12-31",
+   "verdict": "Patch Linux hosts now, and note the wider point: AI agents found and weaponised an old bug in about two hours for pennies.",
+   "points": [
+    "The glibc flaw affects Debian, Ubuntu, Red Hat and other Linux versions; an attacker needs a local account first.",
+    "Security start-up Wakefield says its agents had root on a test machine about two hours after starting.",
+    "Wakefield says writing the attack code cost a couple of cents; no real attacks are reported."
+   ],
+   "image": {
+    "src": "/assets/intel/news/e93add0e000b90c1.webp",
+    "alt": "AI agents found a 26-year-old glibc flaw that lets any local Linux user become root; the fix has been out since 8 December"
+   }
+  },
+  {
+   "headline": "Perplexity CLI can now pick up a Claude Code or Codex session with its history and context",
+   "url": "https://community.perplexity.ai/t/you-can-now-pick-up-a-claude-code-or-codex-session-in-the-perplexity-cli/7213",
+   "sourceName": "Perplexity API forum",
+   "domain": "perplexity.ai",
+   "tag": "Perplexity · Tools",
+   "date": "2026-12-30",
+   "verdict": "Session portability between coding agents is arriving; useful when one tool hits limits, but it also moves code context to another vendor.",
+   "points": [
+    "The command perplexity --from claude imports the latest session, including history and context.",
+    "Perplexity says it also works with Codex sessions.",
+    "Users must run perplexity update before the import."
+   ],
+   "image": {
+    "src": "/assets/intel/news/ae7f7ad99b6b5dad.webp",
+    "alt": "Perplexity CLI can now pick up a Claude Code or Codex session with its history and context"
    }
   }
  ],
  "movers": [
   {
-   "name": "ChatGPT",
-   "tag": "OpenAI",
-   "note": "OpenAI's share of US business AI token spend on Ramp rose to 38.8% in the week to 18 Dec.",
-   "url": "https://www.implicator.ai/llm-meter-week-of-dec-30-2026/",
-   "domain": "openai.com",
+   "name": "Grok",
+   "tag": "xAI",
+   "note": "Grok 5 (max) scores 59.64 on Artificial Analysis, up from Grok 4.7's 34.39, and takes third place.",
+   "url": "https://artificialanalysis.ai/models/grok-5",
+   "domain": "x.ai",
    "direction": "up"
   },
   {
    "name": "Claude",
    "tag": "Anthropic",
-   "note": "Implicator's meter drops Claude 2 points to 90 after the Claude Desktop device-data test.",
-   "url": "https://www.implicator.ai/llm-meter-week-of-dec-30-2026/",
+   "note": "Chat titles shared with Sift since June 2024, a day after a class action over the Desktop device check.",
+   "url": "https://support.claude.com/en/articles/19350237-chat-titles-and-location-data-erroneously-shared-with-our-fraud-prevention-provider",
    "domain": "anthropic.com",
    "direction": "down"
   },
   {
-   "name": "Gemini",
-   "tag": "Google",
-   "note": "Down 2 points to 83 on Implicator's meter after the Gemini code theft, which the FBI is now investigating.",
-   "url": "https://www.implicator.ai/llm-meter-week-of-dec-30-2026/",
-   "domain": "google.com",
+   "name": "Codex Desktop",
+   "tag": "OpenAI",
+   "note": "Sent Git diffs to analytics with analytics disabled; feature now off.",
+   "url": "https://github.com/openai/codex/issues/71902",
+   "domain": "openai.com",
    "direction": "down"
   },
   {
-   "name": "Kimi",
-   "tag": "Moonshot AI",
-   "note": "Up 2 to 47 on the meter after K3.2 Flash launched at US$0.30/US$1.20 per million tokens.",
-   "url": "https://www.implicator.ai/llm-meter-week-of-dec-30-2026/",
-   "domain": "kimi.com",
-   "direction": "up"
+   "name": "Mastra",
+   "tag": "Mastra",
+   "note": "Two platform breaches in December; customers told to rotate secrets.",
+   "url": "https://mastra.ai/blog/december-2026-security-incidents-mastra-platform",
+   "domain": "mastra.ai",
+   "direction": "down"
   },
   {
    "name": "OpenClaw",
    "tag": "OpenClaw",
-   "note": "Two sandbox advisories remain unfixed in the new v2026.12.24; our board score falls from 80 to 70.",
-   "url": "https://github.com/advisories/GHSA-2mj3-6h74-x8xv",
+   "note": "Three more releases to v2026.12.26 (1 Jan), still without the CVE-2026-161555 sandbox fix.",
+   "url": "https://github.com/openclaw/openclaw/releases/tag/v2026.12.26",
    "domain": "openclaw.ai",
    "direction": "down"
   }
