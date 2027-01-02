@@ -86,17 +86,35 @@ jobs:
           hdr=(-H "Authorization: Bearer $GH_TOKEN" -H "Accept: application/vnd.github+json")
           curl -fsS -X POST "${hdr[@]}" "$api/actions/workflows/ci.yml/dispatches" -d '{"ref":"insights-refresh"}'
           echo "CI started on insights-refresh for $SHA."
-          for attempt in $(seq 1 60); do
+          # Only these two jobs decide. The accessibility job in the same run only warns, so a slow one must not hold the
+          # snapshot back (GRE-10734). A missing job or an unreadable answer counts as not finished, never as a pass.
+          required=("build-test" "Netlify Database migrations and RLS (Postgres 18)")
+          state="wait no answer from GitHub yet"
+          end=$((SECONDS + 1200))
+          while [ "$SECONDS" -lt "$end" ]; do
             sleep 20
-            run=$(curl -fsS "${hdr[@]}" "$api/actions/workflows/ci.yml/runs?head_sha=$SHA&event=workflow_dispatch&per_page=1" \
-              | node -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>{const r=JSON.parse(s).workflow_runs[0];console.log(r?`${r.status} ${r.conclusion}`:"none")})')
-            echo "CI: $run"
-            case "$run" in
-              "completed success") exit 0 ;;
-              completed*) echo "CI did not pass on $SHA; main is unchanged."; exit 1 ;;
+            run=$(curl -fsS --max-time 30 "${hdr[@]}" "$api/actions/workflows/ci.yml/runs?head_sha=$SHA&event=workflow_dispatch&per_page=1" \
+              | node -e 'let s="";process.stdin.on("data",(d)=>s+=d).on("end",()=>console.log(JSON.parse(s).workflow_runs[0].id))' 2>/dev/null) \
+              || { state="wait no readable CI run for this commit"; echo "CI: $state"; continue; }
+            state=$(curl -fsS --max-time 30 "${hdr[@]}" "$api/actions/runs/$run/jobs?per_page=100" \
+              | node -e '
+                let s = ""; process.stdin.on("data", (d) => s += d).on("end", () => {
+                  const [sha, ...names] = process.argv.slice(1);
+                  const jobs = JSON.parse(s).jobs.filter((j) => j.head_sha === sha);
+                  const seen = names.map((name) => ({ name, job: jobs.find((j) => j.name === name) }));
+                  const say = (list) => list.map(({ name, job }) => `${name}: ${job ? job.conclusion || job.status : "missing"}`).join("; ");
+                  const failed = seen.filter(({ job }) => job?.status === "completed" && job.conclusion !== "success");
+                  const open = seen.filter(({ job }) => job?.status !== "completed");
+                  console.log(failed.length ? `fail ${say(failed)}` : open.length ? `wait ${say(open)}` : `pass ${say(seen)}`);
+                });' "$SHA" "${required[@]}" 2>/dev/null) \
+              || state="wait no readable job list for CI run $run"
+            echo "CI: $state"
+            case "$state" in
+              "pass "*) exit 0 ;;
+              "fail "*) echo "CI did not pass on $SHA (${state#fail }); main is unchanged."; exit 1 ;;
             esac
           done
-          echo "CI did not finish in 20 minutes; main is unchanged."; exit 1
+          echo "CI did not finish in 20 minutes (${state#wait }); main is unchanged."; exit 1
       - name: Move main to the checked commit
         if: steps.commit.outputs.sha != ''
         run: git push origin "${{ steps.commit.outputs.sha }}:refs/heads/main"
