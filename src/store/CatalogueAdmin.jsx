@@ -15,6 +15,7 @@ import InquiriesManager from './InquiriesManager.jsx';
 import FrontDoorLeadsManager from './FrontDoorLeadsManager.jsx';
 import FxRateEditor from './FxRateEditor.jsx';
 import ClientsManager from './ClientsManager.jsx';
+import { gsamAdminUrl, wantsLegacyAdmin } from './gsam-admin.mjs';
 import './store.css';
 import './admin.css';
 
@@ -41,6 +42,14 @@ export default function CatalogueAdmin({ initialTab = 'offerings', onHub, onStaf
       <h2>Not authorised</h2>
       <p>{session.user?.email} isn't a catalogue editor on this organisation.</p>
       <button className="gs-btn ghost" onClick={() => signOut()}>Sign out</button>
+    </div></div>
+  );
+  if (!wantsLegacyAdmin()) return (
+    <div className="ca-wrap"><div className="ca-center" data-testid="admin-moved-to-gsam">
+      <h2>The admin has moved to GSAM</h2>
+      <p>Offerings, pricing, currency, orders, quotes, enquiries, leads, clients, activation and import/export are all managed in GSAM now.</p>
+      <p><a className="gs-btn" href={gsamAdminUrl(tab)} target="_blank" rel="noopener">Open in GSAM</a></p>
+      <button className="gs-btn ghost sm" onClick={() => signOut()}>Sign out</button>
     </div></div>
   );
   return (
